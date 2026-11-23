@@ -1,0 +1,29 @@
+PASSED P-TASK-01 No responsible person rejected
+PASSED P-TASK-02 Trim, literal title, multiple assignees and deadline
+PASSED P-TASK-03 Cancel task deletion
+PASSED P-TASK-04 Homepage toggle preserves added task fields
+PASSED P-TASK-05-1 Task title boundary 1
+PASSED P-TASK-05-80 Task title boundary 80
+PASSED P-CAL-01 Block calendar link opens calendar
+FAILED P-CAL-02 Highlighted calendar day matches today
+PASSED P-SHOP-01 Whitespace list title rejected
+PASSED P-SHOP-02 Empty quantity rejected
+PASSED P-SHOP-03 Editing a bought item preserves its status
+PASSED P-SHOP-04 Cancel item deletion
+PASSED P-SHOP-05 Shopping values survive navigation/reload
+FAILED P-EVENT-01-0 Invalid capacity 0
+FAILED P-EVENT-01-101 Invalid capacity 101
+FAILED P-EVENT-01-1.5 Invalid capacity 1.5
+FAILED P-EVENT-02 Creator occupies one seat
+FAILED P-EVENT-03 Cancel then rejoin updates seat count
+FAILED P-EVENT-04 Rejoin fills the seat once
+PASSED P-NOTIF-01 Disabled task notifications are not added
+PASSED P-NOTIF-02 Read all survives navigation and unread filter is empty
+FAILED P-KEY-01 Enter opens task dialog with field focus
+SUMMARY {"passed": 14, "failed": 8, "blocked": 0}
+Traceback (most recent call last):
+  File "C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\docs\qa\tools\prototype_extra_checks.py", line 147, in <module>
+    js("document.querySelector('dialog .close').focus()")
+    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "reviewed-interface-helpers", line 42, in js
+RuntimeError: {'exceptionId': 1, 'text': 'Uncaught', 'lineNumber': 0, 'columnNumber': 39, 'scriptId': '73', 'stackTrace': {'callFrames': [{'functionName': '', 'scriptId': '73', 'url': '', 'lineNumber': 0, 'columnNumber': 39}]}, 'exception': {'type': 'object', 'subtype': 'error', 'className': 'TypeError', 'description': "TypeError: Cannot read properties of null (reading 'focus')\n    at <anonymous>:1:40", 'objectId': '7672525803372343856.15.2'}}
