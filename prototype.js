@@ -47,7 +47,8 @@
   } catch { taskWritable = false; }
   let taskStatus='all', taskCategory='all', taskOwner='all', taskView='list', taskSearch='', selectedList=state.lists[0]?.id, selectedChat='block', eventCategory='Все', noticeFilter='all';
   selectedChat=new URLSearchParams(location.search).get('chat')||'block';
-  let calendarDate=new Date(2026,10,1), returnFocus, toastTimer;
+  const initialToday = new Date();
+  let calendarDate=new Date(initialToday.getFullYear(),initialToday.getMonth(),1), returnFocus, toastTimer;
   const money = cents => new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:cents%100?2:0}).format(cents/100);
   const dateText = (date,options={day:'numeric',month:'long'}) => date ? new Intl.DateTimeFormat('ru-RU',options).format(new Date(`${date}T12:00:00`)).replace(/\.$/,'') : 'Без срока';
   const inferCategory = title => /куп|покуп|магазин|продукт/i.test(title)?'shopping':/кухн|посуд|стол|готов|чай/i.test(title)?'kitchen':/мусор|вынести|убра|убор|пол|мыть|помы|чист/i.test(title)?'cleaning':'general';
@@ -144,12 +145,14 @@
     openDialog(t?'Договоримся по-новому':'Новое общее дело',`${field('Название задачи','title',t?.title||'','text','required placeholder="Например, помыть посуду"')}${select('Категория','category',Object.entries(categories),t?taskCat(t):'general')}<fieldset class="checkbox-group"><legend>Ответственные — выбери хотя бы одного</legend>${owners.map((n,i)=>`<label class="checkbox-line"><input type="checkbox" name="assignees" value="${n}" ${selected.includes(n)?'checked':''}>${n}</label>`).join('')}</fieldset>${field('Срок выполнения','due',t?.due||'','date')}<p class="field-help">Срок и несколько исполнителей доступны в этом макете · На главной останется первый ответственный</p>${actions(t?'Сохранить изменения':'Создать задачу')}`,'task',id||'');
   }
   function calendarView() {
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
     const year=calendarDate.getFullYear(),month=calendarDate.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
     const monthLabel=`${new Intl.DateTimeFormat('ru-RU',{month:'long'}).format(calendarDate)} ${year}`;
     const cells=[];
     for(let i=0;i<Math.ceil((offset+days)/7)*7;i++) {
       const day=i-offset+1,outside=day<1||day>days,date=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`,items=outside?[]:taskItems.filter(t=>t.due===date);
-      cells.push(`<div class="calendar-cell${outside?' outside':''}${date==='2026-11-19'?' today':''}"><span>${outside?'':day}</span>${items.map(t=>`<button class="calendar-task" data-action="edit-task" data-id="${h(t.id)}" aria-label="${h(t.title)}, ${dateText(date)}">${h(t.title)}</button>`).join('')}</div>`);
+      cells.push(`<div class="calendar-cell${outside?' outside':''}${!outside&&date===todayKey?' today':''}"><span>${outside?'':day}</span>${items.map(t=>`<button class="calendar-task" data-action="edit-task" data-id="${h(t.id)}" aria-label="${h(t.title)}, ${dateText(date)}">${h(t.title)}</button>`).join('')}</div>`);
     }
     const agenda=taskItems.filter(t=>t.due&&Number(t.due.slice(0,4))===year&&Number(t.due.slice(5,7))===month+1).sort((a,b)=>a.due.localeCompare(b.due));
     return `<section class="paper-panel"><div class="calendar-heading"><button class="icon-button" data-action="calendar-prev" aria-label="Предыдущий месяц">‹</button><h3>${h(monthLabel)}</h3><button class="icon-button" data-action="calendar-next" aria-label="Следующий месяц">›</button></div><div class="calendar-grid" aria-label="Календарь задач">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<div class="calendar-day-name">${d}</div>`).join('')}${cells.join('')}</div><div class="calendar-agenda"><h3>Дежурства в этом месяце</h3>${agenda.length?agenda.map(t=>`<div class="agenda-row"><span class="agenda-date">${dateText(t.due,{day:'numeric',month:'short'})}</span><div><strong>${h(t.title)}</strong><p class="small muted">${h((t.assignees||[t.owner]).join(', '))} · ${h(categories[taskCat(t)])}</p></div></div>`).join(''):'<p class="muted small">Пока нет задач со сроком в этом месяце — добавь дату в форме задачи</p>'}</div></section>`;

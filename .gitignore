@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.disposable-dormly-test-profile*/
+.env
+.env.*
+!.env.example
+/backups/dormly-before-platform-prototypes-2026-11-19-05bee78b.zip

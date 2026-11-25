@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-23",
+  "timezone": "Europe/Moscow",
+  "sourceCommit": "ab5163c798fb3f7259fc7ccfa7fde70e15121959",
+  "sourceRef": "origin/interface",
+  "browser": "Edg/158.0.4370.33",
+  "python": "3.14.5 (main, May 12 2026, 01:59:30)  [MINGW GCC UCRT 16.1.0 64 bit (AMD64)]",
+  "baselineCommand": "python -X utf8 checks/prototype_browser_check.py",
+  "extraCommand": "python -X utf8 docs/qa/tools/prototype_extra_checks.py --source CHECKOUT --output EVIDENCE",
+  "extraExitCode": 1
+}

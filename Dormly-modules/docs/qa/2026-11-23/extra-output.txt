@@ -1,0 +1,32 @@
+PASSED P-TASK-01 No responsible person rejected
+PASSED P-TASK-02 Trim, literal title, multiple assignees and deadline
+PASSED P-TASK-03 Cancel task deletion
+PASSED P-TASK-04 Homepage toggle preserves added task fields
+PASSED P-TASK-05-1 Task title boundary 1
+PASSED P-TASK-05-80 Task title boundary 80
+PASSED P-CAL-01 Block calendar link opens calendar
+FAILED P-CAL-02 Highlighted calendar day matches today
+PASSED P-SHOP-01 Whitespace list title rejected
+PASSED P-SHOP-02 Empty quantity rejected
+PASSED P-SHOP-03 Editing a bought item preserves its status
+PASSED P-SHOP-04 Cancel item deletion
+PASSED P-SHOP-05 Shopping values survive navigation/reload
+PASSED P-EVENT-01-0 Invalid capacity 0
+PASSED P-EVENT-01-101 Invalid capacity 101
+PASSED P-EVENT-01-1.5 Invalid capacity 1.5
+PASSED P-EVENT-02 Creator occupies one seat
+PASSED P-EVENT-03 Cancel then rejoin updates seat count
+PASSED P-EVENT-04 Rejoin fills the seat once
+PASSED P-NOTIF-01 Disabled task notifications are not added
+PASSED P-NOTIF-02 Read all survives navigation and unread filter is empty
+PASSED P-KEY-01 Enter opens task dialog with field focus
+PASSED P-KEY-02 Reverse Tab does not activate background controls
+PASSED P-KEY-03 Forward Tab does not activate background controls
+PASSED P-KEY-04 Escape closes and returns focus
+PASSED P-UI-360-tasks No horizontal overflow at 360: tasks
+PASSED P-UI-360-shopping No horizontal overflow at 360: shopping
+PASSED P-UI-360-events No horizontal overflow at 360: events
+PASSED P-UI-360-notifications No horizontal overflow at 360: notifications
+PASSED P-STORAGE-01 Damaged task storage is preserved with warning
+PASSED P-STORAGE-02 Write failure warns and leaves current-page task usable
+SUMMARY {"passed": 30, "failed": 1, "blocked": 0}
