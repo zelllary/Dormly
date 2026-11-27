@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dormly — макеты рабочей версии</title>
+<link rel="stylesheet" href="../../assets/fonts/caveat.css">
+<link rel="stylesheet" href="../../assets/fonts/comfortaa.css">
+<link rel="stylesheet" href="mockups.css">
+<body>
+<a class="skip" href="#content">К содержимому</a>
+<div class="review"><label for="scenario">Состояние макета</label> <select id="scenario"><option value="ready">Обычное</option><option value="guest">Без блока</option><option value="invite">Приглашение</option><option value="request">Заявка на рассмотрении¹</option><option value="empty">Нет данных</option><option value="filtered">Пустой фильтр</option><option value="loading">Загрузка</option><option value="error">Ошибка</option><option value="partial">Часть данных недоступна</option><option value="revoked">Нет доступа</option><option value="member">Обычный участник</option></select></div>
+<header class="bar">
+  <a class="brand" href="#home" aria-label="Dormly — главная"><svg viewBox="0 0 45 48" aria-hidden="true"><path d="m5 24 17-18 18 17-2 22-31-1Z" fill="#B9D6C6"/><path d="m1 24 21-22 22 22M18 44V29h9v15M12 20h5m11 0h5" fill="none"/></svg>Dormly</a>
+  <div class="account"><a href="#notices">Уведомления <span class="count">3</span></a><a href="#profile" aria-label="Профиль Ани"><img src="../../assets/portrait-anya.svg" alt=""></a></div>
+</header>
+<div class="shell">
+  <nav class="rail" aria-label="Разделы" id="rail"></nav>
+  <main id="content" tabindex="-1"></main>
+</div>
+<nav class="bottom" aria-label="Основные разделы" id="bottom"></nav>
+<dialog id="editor" aria-labelledby="dialog-title"></dialog>
+<script>
+const content = document.querySelector('#content');
+const scenario = document.querySelector('#scenario');
+const editor = document.querySelector('#editor');
+const assets = '../../assets/';
+const names = {home:'Главная',block:'Мой блок',tasks:'Задачи',calendar:'Дежурства',shopping:'Покупки',expenses:'Расходы',chats:'Чаты',events:'Мероприятия',people:'Студенты',profile:'Профиль',settings:'Настройки',notices:'Уведомления',life:'Быт',social:'Общение',thread:'Чат блока',login:'Вход',register:'Регистрация',public:'Публичная главная',verify:'Подтверждение почты',forgot:'Восстановление доступа',compare:'Сравнение'};
+names.reset='Новый пароль';
+const life = ['tasks','calendar','shopping','expenses'];
+const social = ['chats','events','people'];
+let page;
+let mode;
+let dialogTrigger;
+const illustration = (name, css='art') => `<img class="${css}" src="${assets}${name}.svg" alt="">`;
+const badge = (label, tone='') => `<span class="badge ${tone}">${label}</span>`;
+const link = (id, label=names[id], css='') => `<a class="${css}" href="#${id}"${id===page?' aria-current="page"':''}>${label}</a>`;
+const button = (label, dialog, css='') => `<button class="button ${css}" type="button" data-dialog="${dialog}">${label}</button>`;
+const primary = (label, dialog) => button(label,dialog,'primary');
+const panel = (title, body, css='') => `<section class="paper ${css}"><h2>${title}</h2>${body}</section>`;
+const row = (title, meta, action='') => `<div class="entry"><div><strong>${title}</strong>${meta?'<p>'+meta+'</p>':''}</div>${action}</div>`;
+const heading = (title, detail='', action='') => `<div class="heading"><div><h1>${title}</h1>${detail?'<p>'+detail+'</p>':''}</div>${action}</div>`;
+const field = (label, input) => `<label class="field"><span>${label}</span>${input}</label>`;
+const tabs = (labels) => `<div class="tabs" role="group" aria-label="Представление">${labels.map((label,index)=>`<button type="button" data-tab="${index}" aria-pressed="${index===0}">${label}</button>`).join('')}</div>`;
+const menu = (label, body) => `<details class="menu"><summary>${label}</summary><div>${body}</div></details>`;
+const group = ids => ids.map(id=>link(id,id==='chats'?'Чаты <span class="count">2</span>':names[id])).join('');
+const tasks = [
+  ['Убрать кухню','Аня Лисова · Вчера, 19:00',badge('Просрочено','urgent')],
+  ['Протереть столы','Аня Лисова · Сегодня, 20:00',badge('Активна','sage')],
+  ['Вынести стекло','Без исполнителя · Завтра, 12:00',badge('Без исполнителя','sand')],
+  ['Сверить список покупок','Соня Орлова · Без срока',badge('Выполнена','sage')]
+];
+const taskRow = ([title,meta,status]) => row(title,meta+'<br>'+status,
+  `<div class="actions">${title==='Вынести стекло'?primary('Взять себе','claim'):button(title==='Сверить список покупок'?'Возобновить':'Выполнить','task-action')}
+  ${menu('Действия',button('Изменить','task')+button('История','detail')+button('Удалить',title==='Убрать кухню'?'delete-task':'danger'))}</div>`);
+function home() {
+  const hello = `<section class="welcome"><div><h1>Привет, Аня!</h1><p>${['guest','invite','request'].includes(mode)?'Твои дела и жизнь общежития':'Суббота, 28 ноября · Блок 3Б'}</p></div>${illustration('together')}</section>`;
+  if(mode==='guest'||mode==='invite'||mode==='request') {
+    const states = {guest:['Подключи свой блок','Можно создать блок или отправить заявку по коду соседей','Открыть «Мой блок»'],invite:['Тебя пригласили в блок 3Б','Миша Ветров отправил приглашение','Посмотреть приглашение'],request:['Заявка на рассмотрении¹','Доступ откроется после одобрения администратором','Открыть «Мой блок»']};
+    const [title,detail,action]=states[mode];
+    return hello+panel(title,`<p>${detail}</p>`+link('block',action,'button primary'),'sage')+
+      `<div class="grid">${panel('Ближайшие мероприятия',row('Вечер настольных игр','Завтра, 19:00 · Общая гостиная',link('events','Открыть')))}${panel('Уведомления',link('notices','Открыть уведомления'))}</div>`+
+      (mode==='request'?'<p>¹ Длительный статус заявки требует согласования и источника данных</p>':'');
+  }
+  const empty = mode==='empty';
+  const partial = mode==='partial';
+  return hello+(empty?'':panel('Требует внимания',row('Убрать кухню','Вчера, 19:00 · Уборка',badge('Просрочено','urgent'))+link('tasks-mine','К моим задачам','button'),'peach'))+
+    `<div class="grid">
+    ${panel('Мои дела',empty?'<p>На ближайшие дни дел нет</p>':row('Протереть столы','Сегодня, 20:00 · Задача')+row('Дежурство на кухне','Завтра, 18:00 · Повторяется'), 'sage').replace('</section>',link('tasks-mine','Мои задачи')+' · '+link('calendar','Календарь')+'</section>')}
+    ${panel('Покупки',partial?'<p role="alert">Не удалось загрузить покупки</p><button class="button" data-retry>Повторить</button>':empty?'<p>В активных списках всё куплено</p>'+link('shopping','Открыть покупки'):row('Овсяное молоко','2 л · Аня Лисова')+row('Чай с бергамотом','1 пачка · Без назначения')+link('shopping','Открыть покупки'),'blue')}
+    ${panel('Мои расчёты','<div class="figures"><div>Вы должны<b>286,67 ₽</b></div><div>Вам должны<b>900,00 ₽</b></div></div>'+link('expenses','Открыть расходы'))}
+    ${panel('Ближайшие мероприятия',(empty?'<p>Ближайших встреч пока нет</p>':row('Вечер настольных игр','Завтра, 19:00 · Общая гостиная'))+link('events','Открыть мероприятия'))}
+    ${panel('Уведомления',row('Срок задачи «Убрать кухню»','Сегодня, 10:30',badge('Новое','sage'))+link('notices','Все уведомления'))}</div>`;
+}
+function taskScreen() {
+  return heading('Задачи','Блок 3Б',primary('Новая задача','task'))+
+    `<div class="toolbar">${tabs(['Все задачи','Мои задачи'])}${menu('Фильтры',field('Статус','<select><option>Все статусы</option><option>Активные</option><option>Выполненные</option></select>')+field('Категория','<select><option>Все категории</option><option>Уборка</option></select>')+field('Исполнитель','<select><option>Все участники</option><option>Аня Лисова</option></select>')+field('С даты','<input type="date">')+field('По дату','<input type="date">')+field('Сортировка','<select><option>По сроку</option><option>По дате создания</option></select>')+button('Применить','filter'))}${link('calendar','Календарь','button')}${menu('Ещё',button('Импортировать из демо','import'))}</div>
+    <div data-pane="0">${panel('Список задач',tasks.map(taskRow).join(''))}</div><div data-pane="1" hidden>${panel('Мои задачи',tasks.slice(0,2).map(taskRow).join(''))}</div>`;
+}
+function calendar() {
+  const duty = [['Дежурство на кухне','Миша Ветров · Сегодня, 19:00',badge('Разовое','sand')],['Помыть пол','Аня Лисова · Завтра, 18:00',badge('Повторяется','blue')]];
+  const days = Array.from({length:36},(_,index)=>{
+    const day=index-5;
+    if(day<1) return '<span></span>';
+    if(day===28||day===29) return `<a href="#agenda-${day}"${day===28?' aria-current="date"':''} aria-label="${day} ноября, 1 дежурство">${day}<span aria-hidden="true"> · 1</span></a><span class="compact-day">${day} · 1</span>`;
+    return `<span>${day}</span>`;
+  }).join('');
+  return heading('Дежурства','Блок 3Б · Москва, UTC+3',primary('Разовое дежурство','task'))+
+    `<div class="toolbar">${button('Повторяющееся дежурство','series')}${link('tasks','Список задач','button')}${menu('Категория',field('Категория','<select><option>Все</option><option>Уборка</option><option>Кухня</option></select>'))}</div>
+    <div class="calendar-layout"><div class="day-summary">${panel('Сегодня',row(duty[0][0],duty[0][1],duty[0][2]),'sage')}${panel('Завтра',row(duty[1][0],duty[1][1],duty[1][2]),'blue')}</div>
+    ${panel('Ноябрь 2026',`<div class="toolbar">${button('Предыдущий месяц','detail')}${button('Следующий месяц','detail')}</div><div class="calendar">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>'<b>'+d+'</b>').join('')}${days}</div>`,'month')}
+    ${panel('Повестка','<div id="agenda-28" tabindex="-1"><h3>28 ноября</h3>'+taskRow(duty[0])+'</div><div id="agenda-29" tabindex="-1"><h3>29 ноября</h3>'+taskRow(duty[1])+'</div>'+row('Протереть столы','Соня Орлова · 27 ноября, 17:00',badge('Выполнена','sage')))}
+    </div>${panel('Серии дежурств',row('Помыть пол','Каждое воскресенье в 18:00',menu('Действия',button('Изменить будущие','series')+button('Остановить серию','danger'))))}`;
+}
+function shopping() {
+  return heading('Покупки','Блок 3Б',primary('Добавить товар','item'))+
+    `<div class="toolbar">${tabs(['На общую кухню','Для чистоты'])}${menu('Управление списками',button('Новый список','list')+button('Переименовать','list')+button('Архивировать','danger')+button('История','detail'))}</div>
+    <div data-pane="0">${panel('Нужно купить',row('Овсяное молоко','2 л · Оценка 320,00 ₽ · Аня Лисова',primary('Отметить купленным','bought'))+row('Чай с бергамотом','1 пачка · Без назначения',button('Отметить купленным','bought')))}
+    ${panel('Куплено',row('Хлеб для тостов','1 шт · Соня Орлова',button('Перенести в расходы','transfer'))+row('Губки','2 шт · Миша Ветров',link('expenses','Учтено в расходах')),'sage')}</div>
+    <div data-pane="1" hidden>${panel('Нужно купить',row('Средство для посуды','1 флакон · Без назначения',primary('Отметить купленным','bought')))}</div>`;
+}
+function expenses() {
+  return heading('Расходы','Блок 3Б',primary('Добавить расход','expense'))+
+    `<div class="grid">${panel('Вы должны','<p class="total">286,67 ₽</p>'+row('Мише Ветрову','Продукты для общего ужина',button('Сообщить о погашении','settle')),'peach')}
+    ${panel('Вам должны','<p class="total">900,00 ₽</p>'+row('Три участника','Бытовая химия на месяц',button('Открыть расход','expense-detail')),'sage')}</div>
+    ${panel('История расходов',row('Продукты для общего ужина','27 ноября · Оплатил Миша · 860,00 ₽',button('Подробности','expense-detail'))+row('Бытовая химия на месяц','25 ноября · Оплатила Аня · 1 200,00 ₽',button('Подробности','expense-detail')))}
+    ${panel('Расчёты блока',menu('Все обязательства',row('Аня → Миша','286,67 ₽ · К погашению')+row('Соня → Аня','300,00 ₽ · Ожидает подтверждения')))}`;
+}
+function chats() {
+  const inbox=panel('Диалоги',primary('Начать диалог','direct')+
+    `<div class="conversation active">${illustration('together','avatar')}${link('thread','<strong>Чат блока</strong><small>2 непрочитанных</small>')}${badge('2','sage')}</div>
+    <div class="conversation">${illustration('portrait-misha','avatar')}${button('@misha_v','direct')}</div>
+    <div class="conversation">${illustration('dorm-world','avatar')}${button('Чат общежития','detail')}</div>${button('Блокировки','detail')}`,'inbox');
+  const thread=`<section class="paper thread"><div class="thread-head">${link('chats','← Диалоги','button back')}<h2>Чат блока</h2>${menu('Действия чата',button('Поиск по чату','search')+button('Загрузить более ранние','detail'))}</div>
+    <div class="messages" aria-label="История сообщений" tabindex="0"><p class="date">28 ноября</p>
+    <article class="message"><small>@misha_v · 18:20</small><p>Кто за общий ужин в пятницу? Я могу приготовить пасту</p>${menu('Действия',button('Пожаловаться','danger'))}</article>
+    <article class="message"><small>@sonya_o · 18:24</small><p>Я за! Запишу продукты в наш список</p></article>
+    <article class="message own"><small>Вы · 18:26</small><p>А я возьму на себя салат</p>${menu('Действия',button('Править','detail')+button('Удалить','danger'))}</article></div>
+    <form class="composer">${field('Сообщение','<textarea rows="1" placeholder="Напишите соседям"></textarea>')}<button class="button primary">Отправить</button><span class="result" role="status"></span></form></section>`;
+  return heading('Чаты')+`<div class="chat-layout ${page==='thread'?'open':''}">${inbox}${thread}</div>`;
+}
+function events() {
+  const cards=[
+    ['together','sage','29 ноя · 19:00','Вечер настольных игр','Общая гостиная · Блок','5 из 8 мест занято','Записаться','event-join'],
+    ['kitchen','peach','30 ноя · 18:30','Готовим вместе','Кухня третьего этажа · Этаж','Вы участвуете · 3 из 6','Отменить участие','event-leave'],
+    ['shopping','blue','1 дек · 12:00','Прогулка в парке','Вход в парк · Все аккаунты Dormly','Мест нет · 12 из 12','','detail']
+  ];
+  const card = ([art,tone,date,title,place,status,action,id])=>`<article class="paper event"><div class="event-art ${tone}">${badge(date)}${illustration(art)}</div><div class="event-body"><h2>${title}</h2><p>${place}</p><p>Москва, UTC+3</p>${badge(status,tone)}<div class="actions">${action?button(action,id,id==='event-join'?'primary':''):''}${button('Участники','detail')}</div>${menu('Описание','<p>Встреча для соседей. Подробности можно уточнить у организатора</p>')}${title==='Готовим вместе'?'<p><small>Вы организатор</small></p>':''}</div></article>`;
+  return heading('Мероприятия','',primary('Создать мероприятие','event'))+
+    `<div class="toolbar">${tabs(['Все мероприятия','Мои мероприятия'])}${menu('Тип инициативы',field('Тип инициативы','<input placeholder="Например, настолки">'))}</div>
+    <div class="events" data-pane="0">${cards.map(card).join('')}</div><div class="events" data-pane="1" hidden>${card(cards[1])}</div>`;
+}
+function blockScreen() {
+  if(['guest','invite','request'].includes(mode)) return heading('Мой блок')+
+    (mode==='invite'?panel('Входящее приглашение',row('Блок 3Б','От @misha_v',`<div class="actions">${primary('Принять','detail')}${button('Отклонить','danger')}</div>`),'sage'):'')+
+    `<div class="grid">${panel('Создать блок','<p>Выбери своё общежитие и этаж</p>'+primary('Создать блок','block-create'))}${panel('Вступить по коду',field('Код блока','<input>')+button('Отправить заявку','detail'))}</div>`;
+  return heading('Мой блок')+`<section class="welcome"><div><h2>Блок 3Б</h2><p>Общежитие «Клён» · 3 этаж</p>${badge(mode==='member'?'Участник':'Администратор','sage')} ${link('calendar','Календарь дежурств')}</div>${illustration('dorm-world')}</section>
+    <div class="grid">${panel('Участники',row('Аня Лисова','@anya_lis · Вы')+row('Миша Ветров','@misha_v · Участник',mode==='member'?'':menu('Действия',button('Передать роль','danger')+button('Исключить','danger'))))}
+    ${panel('Приглашения',mode==='member'?'<p>Новых приглашений нет</p>':row('@vika_pr','Исходящее · Ожидает ответа',button('Отозвать','danger'))+link('people','Найти студента'))}
+    ${mode==='member'?'':panel('Заявки на вступление',row('Дима Соколов','@dima_s',`<div class="actions">${primary('Одобрить','detail')}${button('Отклонить','danger')}</div>`))}
+    ${panel('Управление блоком','<p>Код для заявки <code>6be2f1bd-60b1-4db6-8f2f-fb41b1682300</code></p>'+button('Выйти из блока','leave-block')+(mode==='member'?'':button('Архивировать блок','danger')))}</div>`;
+}
+const preferences = () => panel('Приватность',`<p>Выбери, что увидят другие студенты</p><form>${['Вуз','Общежитие','Этаж','Комната','О себе','Интересы'].map(x=>`<label class="check"><input type="checkbox"> ${x}</label>`).join('')}<button class="button primary">Сохранить видимость</button><span class="result" role="status"></span></form>`);
+function profile() {
+  return heading('Профиль','',primary('Редактировать профиль','profile'))+`<section class="welcome"><div><h2>Аня Лисова</h2><p>@anya_lis</p></div>${illustration('portrait-anya','avatar large')}</section>
+    <div class="grid">${panel('О себе','<p>Люблю рисовать и готовить вместе</p>'+badge('Рисование','blue'))}
+    ${panel('Личные данные',row('Почта','anya@example.test')+row('Место проживания','Общежитие «Клён» · 3 этаж')+link('settings','Настройки аккаунта'))}</div>`;
+}
+function people() {
+  return heading('Студенты')+`<form class="toolbar search">${field('Имя или username','<input type="search" value="Миша" minlength="2">')}${menu('Фильтры',field('Вуз','<input>')+field('Интерес','<input>'))}<button class="button primary">Найти</button><span class="result" role="status"></span></form><div class="grid">
+  ${panel('Миша Ветров',illustration('portrait-misha','avatar large')+row('@misha_v','Лесной университет')+button('Открыть профиль','person')+button('Написать','direct')+(mode==='member'?'':button('Пригласить в блок','detail')))}
+  ${panel('Миша Орлов',row('@misha_o','')+button('Открыть профиль','person')+button('Написать','direct'))}</div>`;
+}
+function notices() {
+  const fresh = row('Приближается срок задачи','Сегодня, 10:30 · '+badge('Новое','sage')+' '+badge('Срок','urgent'),`<div class="actions">${link('tasks','Открыть задачи','button')}${button('Отметить прочитанным','read')}</div>`);
+  return heading('Уведомления','3 непрочитанных',button('Прочитать все','read'))+
+    `<div class="toolbar">${tabs(['Все','Непрочитанные'])}${button('Настройки уведомлений','preferences')}</div><div data-pane="0">${panel('Сегодня',fresh,'sage')}${panel('Вчера',row('Изменились общие покупки','Вчера, 18:40 · Прочитано',link('shopping','Открыть покупки','button')+button('Отметить непрочитанным','read')))}</div><div data-pane="1" hidden>${panel('Сегодня',fresh,'sage')}</div>`;
+}
+function auth() {
+  const register=page==='register';
+  const login=page==='login';
+  const reset=page==='reset';
+  const newPassword=register||reset;
+  const title=register?'Создать аккаунт':login?'Снова дома':names[page];
+  return `<div class="auth"><section class="story">${illustration('dorm-world')}<p>Общие дела, свои люди</p></section>${panel(title,`
+    <div class="toolbar">${link('login','Вход','button')}${link('register','Регистрация','button')}</div>
+    <form>${register?field('Имя <small>Обязательно</small>','<input autocomplete="name" required>')+field('Имя пользователя <small>Обязательно</small>','<input autocomplete="username" required aria-describedby="username-hint"><small id="username-hint">3–24 символа, латинские буквы, цифры и _</small>'):''}
+    ${page==='verify'?'<p>Открой ссылку из письма. Если письма нет, можно запросить новое</p>':reset?'':field('Email <small>Обязательно</small>','<input type="email" autocomplete="email" required>')}
+    ${newPassword||login?field('Пароль <small>Обязательно</small>',`<input type="password" autocomplete="${newPassword?'new-password':'current-password'}" required ${newPassword?'minlength="15" aria-describedby="password-hint"':''}>${newPassword?'<small id="password-hint">От 15 до 128 символов</small>':''}`):''}
+    <button class="button primary">${register?'Зарегистрироваться':login?'Войти':reset?'Сменить пароль':page==='verify'?'Отправить письмо ещё раз':'Отправить ссылку'}</button><span class="result" role="status"></span></form>
+    ${login?link('forgot','Забыли пароль?'):register?link('verify','Экран подтверждения почты'):''}`)}</div>`;
+}
+const inputs = {
+  task: ['Новая задача', field('Название <small>Обязательно</small>','<input required maxlength="80">')+field('Категория','<select><option>Уборка</option><option>Кухня</option><option>Покупки</option><option>Общие дела</option></select>')+field('Срок <small>Необязательно</small>','<input type="datetime-local">')+'<fieldset><legend>Исполнители</legend><label class="check"><input type="checkbox"> Аня Лисова</label><label class="check"><input type="checkbox"> Миша Ветров</label></fieldset>'],
+  series: ['Повторяющееся дежурство',field('Название','<input required>')+field('Частота','<select><option>Еженедельно</option><option>Ежедневно</option></select>')+field('Интервал','<input type="number" value="1" min="1">')+field('Первое дежурство','<input type="datetime-local" required>')+'<fieldset><legend>Дни недели</legend><label class="check"><input type="checkbox" checked> Воскресенье</label></fieldset><p class="badge urgent">В это время уже есть дежурство. Можно сохранить</p>'],
+  item: ['Добавить товар',field('Название товара <small>Обязательно</small>','<input required>')+field('Количество','<input inputmode="decimal" value="1" required>')+field('Единица','<input value="шт" required>')+field('Оценочная стоимость, ₽ <small>Необязательно</small>','<input inputmode="decimal" placeholder="320,00">')+field('Ответственный','<select><option>Без назначения</option><option>Аня Лисова</option></select>')],
+  event: ['Создать мероприятие',field('Название','<input required>')+field('Описание','<textarea required></textarea>')+field('Начало','<input type="datetime-local" required>')+'<p>Время указано для Москвы, UTC+3</p>'+menu('Изменить часовой пояс',field('Часовой пояс','<input value="Europe/Moscow" required>'))+field('Место','<input required>')+field('Тип инициативы','<input value="Встреча" required>')+field('Кто увидит','<select><option>Все аккаунты Dormly</option><option>Блок</option><option>Этаж</option><option>Общежитие</option></select>')+field('Количество мест <small>Необязательно</small>','<input type="number" min="1" max="1000" placeholder="Без ограничения">')+field('Обложка <small>Необязательно</small>','<input type="file" accept="image/jpeg,image/png,image/webp">')],
+  expense: ['Добавить расход',field('Название','<input required>')+expenseFields()],
+  transfer: ['Перенести в расходы','<p>Хлеб для тостов · Укажи фактически уплаченную сумму</p>'+expenseFields()],
+  settle: ['Сообщить о погашении','<p>Получатель подтвердит расчёт</p>'+field('Сумма, ₽','<input inputmode="decimal" required placeholder="286,67">')],
+  'expense-detail': ['Бытовая химия на месяц',row('1 200,00 ₽','25 ноября · Оплатила Аня Лисова')+'<h3>Участники и доли</h3>'+['Аня','Миша','Соня','Дима'].map(name=>row(name,'300,00 ₽')).join('')+'<h3>Погашения</h3>'+row('Соня → Аня','300,00 ₽ · Ожидает подтверждения',button('Подтвердить расчёт','detail'))+button('История ревизий','detail')+button('Исправить расход','expense')+button('Сторнировать расход','danger')],
+  profile: ['Редактировать профиль',field('Имя','<input required value="Аня Лисова">')+field('Имя пользователя','<input required value="anya_lis">')+field('Вуз','<select><option>Лесной университет</option></select>')+field('Общежитие','<select><option>Клён</option></select>')+field('Этаж','<input value="3">')+field('Комната','<input value="3Б">')+'<p><small>Эти сведения отображаются в профиле. Доступ к блоку определяется отдельно</small></p>'+field('О себе','<textarea>Люблю рисовать и готовить вместе</textarea>')+field('Интересы','<input value="Рисование">')+field('Аватар','<input type="file" accept="image/jpeg,image/png,image/webp">')],
+  'block-create': ['Создать блок',field('Вуз','<select><option>Лесной университет</option></select>')+field('Общежитие','<select><option>Клён</option></select>')+field('Этаж','<select><option>3</option></select>')+field('Номер блока','<input required>')],
+  person: ['Миша Ветров',row('@misha_v','Лесной университет')+button('Написать','direct')],
+  direct: ['Личный диалог',field('Имя пользователя','<input required placeholder="misha_v">')],
+  search: ['Поиск по чату',field('Запрос','<input type="search" minlength="2" required>')],
+  list: ['Название списка',field('Название','<input required>')],
+  preferences: ['Настройки уведомлений',['Назначения задач','Сроки задач и дежурств','Покупки','Расходы','Приглашения','Сообщения','Мероприятия','Начало мероприятий'].map(label=>`<label class="check"><input type="checkbox" checked> ${label}</label>`).join('')],
+  danger: ['Подтвердить действие','<p>Проверь объект и последствия перед подтверждением</p>'],
+  'delete-task': ['Удалить задачу «Убрать кухню»?','<p>Задача исчезнет из списка блока</p>'],
+  'leave-block': ['Выйти из блока 3Б?','<p>Доступ к задачам, покупкам, расходам и чату блока закроется</p>'],
+  import: ['Импорт из демо','<p>Выбери задачи и проверь сопоставление исполнителей перед импортом</p>'],
+  detail: ['Подробности','<p>Дополнительное действие рабочего раздела</p>']
+};
+function expenseFields() {
+  return field('Фактическая сумма, ₽','<input inputmode="decimal" required placeholder="1 200,00">')+field('Категория','<input value="Общее" required>')+field('Дата','<input type="date" value="2026-11-28" required>')+field('Плательщик','<select><option>Аня Лисова</option><option>Миша Ветров</option></select>')+field('Распределение','<select data-split><option>Поровну</option><option>Вручную</option></select>')+
+    '<fieldset><legend>Участники</legend><label class="check"><input type="checkbox" checked> Аня Лисова</label><label class="check"><input type="checkbox"> Миша Ветров</label><div data-shares hidden>'+field('Доля Ани, ₽','<input inputmode="decimal" placeholder="600,00">')+field('Доля Миши, ₽','<input inputmode="decimal" placeholder="600,00">')+'</div></fieldset>';
+}
+function compare() {
+  const examples = [
+    ['home','После входа','Мой блок → Общие задачи','Требует внимания · Мои дела · Покупки','Ближайшее личное действие появляется до данных всего блока'],
+    ['life','Мобильное меню','Все разделы ⌄ · 11 рабочих ссылок и «Демо»','Главная · Мой блок · Быт · Общение','Стабильные позиции ускоряют переходы'],
+    ['tasks','Мои задачи','Исполнитель: Аня → Применить','Все задачи | Мои задачи','Своя выдача открывается в один шаг'],
+    ['calendar','Дежурства','Месяц → 2026-11-28 → карточка','Сегодня · Миша · 19:00','Имя и время видно до сетки месяца'],
+    ['shopping','Купленные товары','Молоко · Нужно купить / Хлеб · Куплено','Нужно купить → Молоко | Куплено → Хлеб','Купленное отделено, перенос расположен у товара'],
+    ['expenses','Личные долги','Аня → Миша · 286,67 ₽ / Балансы','Вы должны 286,67 ₽ | Вам должны 900,00 ₽','Направление долга читается в заголовке'],
+    ['thread','Переписка','Кнопки диалогов → Поиск → История','Чат блока · История · Отправить','В телефоне текущий диалог занимает экран'],
+    ['events','Заполненное событие','12 / 12 участников · Записаться','Мест нет · 12 из 12','Статус заранее объясняет доступность записи']
+  ];
+  return heading('Сравнение экранов','Слева схематичная реконструкция live по коду, справа ключевое изменение и переход к полному макету')+
+    examples.map(([screen,title,before,after,why])=>panel(title,`<div class="grid"><div class="comparison"><small>Текущее</small><p>${before}</p></div><div class="comparison sage"><small>Предложение</small><p>${after}</p>${link(screen,'Открыть макет')}</div></div><p>${why}</p>`)).join('');
+}
+const screens = {home,block:blockScreen,tasks:taskScreen,calendar,shopping,expenses,chats,thread:chats,events,people,profile,notices,compare,
+  settings:()=>heading('Настройки')+`<div class="grid">${preferences()}${panel('Безопасность',field('Текущий пароль','<input type="password" autocomplete="current-password">')+field('Новый пароль','<input type="password" autocomplete="new-password">')+button('Изменить пароль','detail')+button('Выйти','danger'))}</div>`,
+  life:()=>heading('Быт')+panel('Разделы блока',`<div class="directory">${group(life)}</div>`),
+  social:()=>heading('Общение')+panel('Разделы общения',`<div class="directory">${group(social)}</div>`),
+  login:auth,register:auth,verify:auth,forgot:auth,reset:auth,
+  public:()=>`<div class="public"><h1>Общие дела, свои люди</h1><p>Место для жизни твоего общежития</p><div class="actions">${link('login','Войти','button primary')}${link('register','Зарегистрироваться','button')}</div>${illustration('dorm-world')}<footer>${link('home','Макет личной главной')} · <a href="../../index.html">Открыть исходное демо</a></footer></div>`
+};
+function choosePane(tab) {
+  if(!tab) return;
+  tab.parentElement.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button===tab)));
+  content.querySelectorAll('[data-pane]').forEach(pane=>pane.hidden=pane.dataset.pane!==tab.dataset.tab);
+}
+function render() {
+  const route=location.hash.slice(1);
+  if(route.startsWith('agenda-')) return;
+  page=route==='tasks-mine'?'tasks':Object.hasOwn(screens,route)?route:'home';
+  mode=scenario.value;
+  const external=['public','login','register','verify','forgot','reset'].includes(page);
+  const brand=document.querySelector('.brand');
+  brand.href=external?'#public':'#home';
+  brand.setAttribute('aria-label',external?'Dormly — публичная главная':'Dormly — персональная главная');
+  document.body.classList.toggle('external',external);
+  document.querySelector('.account').innerHTML=external?link('login','Войти','button'):
+    `${link('notices','<span class="notice-text">Уведомления</span><svg class="notice-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V9a6 6 0 0 1 12 0v7l2 3H4l2-3Zm4 6h4"/></svg> '+(mode==='loading'||mode==='error'?'':badge('3','sage')))}<a href="#profile" aria-label="Профиль Ани"${page==='profile'||page==='settings'?' aria-current="page"':''}>${illustration('portrait-anya','avatar')}</a>`;
+  const toolbar=document.querySelector('.review');
+  toolbar.querySelectorAll('a').forEach(item=>item.remove());
+  toolbar.insertAdjacentHTML('beforeend',(external?link('home','Личный кабинет'):link('public','Публичная главная'))+link('compare','Сравнить экраны'));
+  document.querySelector('#rail').innerHTML=group(['home','block'])+`<div class="navgroup"><h2>Быт</h2>${group(life)}</div><div class="navgroup"><h2>Общение</h2>${group(social)}</div>`;
+  if(page==='thread') document.querySelector('#rail a[href="#chats"]').setAttribute('aria-current','location');
+  const currentGroup=life.includes(page)?'life':social.includes(page)||page==='thread'?'social':page;
+  const icons={home:'⌂',block:'▣',life:'☷',social:'▤'};
+  document.querySelector('#bottom').innerHTML=['home','block','life','social'].map(id=>`<a href="#${id}" ${currentGroup===id?'aria-current="'+(page===id?'page':'location')+'"':''}><span aria-hidden="true">${icons[id]}</span>${names[id]}${id==='social'?'<span class="count" aria-label="2 непрочитанных сообщения">2</span>':''}</a>`).join('');
+  let body;
+  if(!external&&mode==='loading') body=heading(names[page])+panel('Загрузка','<div class="skeleton" aria-hidden="true"></div><p role="status">Загружаем данные</p>');
+  else if(!external&&mode==='error') body=heading(names[page])+panel('Не удалось загрузить данные','<p role="alert">Проверь соединение и попробуй снова</p><button class="button primary" data-retry>Повторить</button>');
+  else if(!external&&mode==='revoked') body=heading(names[page])+panel('Раздел недоступен','<p>Доступ к этому разделу изменился</p>'+link('home','На главную','button primary'));
+  else if(!external&&page!=='home'&&mode==='filtered') body=heading(names[page])+panel('Ничего по этим условиям','<button class="button" data-retry>Сбросить фильтры</button>');
+  else if(!external&&page!=='home'&&mode==='empty') body=heading(names[page])+panel('Здесь пока пусто',page==='tasks'?primary('Новая задача','task'):page==='shopping'?primary('Новый список','list'):page==='events'?primary('Создать мероприятие','event'):link('home','На главную','button'));
+  else if(['guest','invite','request'].includes(mode)&&life.includes(page)) body=heading(names[page])+panel('Подключи свой блок','<p>Раздел доступен после вступления</p>'+link('block','Открыть «Мой блок»','button primary'));
+  else body=screens[page]();
+  content.innerHTML=body;
+  if(route==='tasks-mine') choosePane(content.querySelector('[data-tab="1"]'));
+  document.title='Dormly — '+names[page];
+}
+const confirmations={claim:['Взять задачу себе','Задача появится в списке «Мои задачи»'],'task-action':['Изменить статус задачи','Статус увидят участники блока'],bought:['Отметить купленным','Товар перейдёт в купленные'],'event-join':['Записаться на мероприятие','Место подтверждается после ответа сервера'],'event-leave':['Отменить участие','Место освободится'],read:['Изменить статус уведомлений','Изменение относится к выбранным уведомлениям'],filter:['Применить фильтры','Список будет обновлён']};
+document.addEventListener('click',event=>{
+  const trigger=event.target.closest('[data-dialog]');
+  if(trigger) {
+    const id=trigger.dataset.dialog;
+    const item=inputs[id];
+    const [title,body]=item??confirmations[id]??inputs.detail;
+    if(!editor.open) dialogTrigger=trigger;
+    const readOnly=['detail','person','expense-detail'].includes(id);
+    const submitLabel={'delete-task':'Удалить задачу','leave-block':'Выйти из блока',task:'Сохранить задачу',item:'Сохранить товар',expense:'Сохранить расход',transfer:'Перенести в расходы',event:'Сохранить мероприятие'}[id]??'Подтвердить';
+    editor.innerHTML=`<h2 id="dialog-title">${title}</h2><form>${item?body:'<p>'+body+'</p>'}<div class="actions"><button type="button" class="button" data-close>${readOnly?'Закрыть':'Отмена'}</button>${readOnly?'':'<button class="button primary">'+submitLabel+'</button>'}</div><span class="result" role="status"></span></form>`;
+    if(!editor.open) editor.showModal();
+    editor.querySelector('input, textarea, select, [data-close]').focus();
+  }
+  if(event.target.closest('[data-close]')) editor.close();
+  choosePane(event.target.closest('[data-tab]'));
+  if(event.target.closest('[data-retry]')) {scenario.value='ready';render();content.focus();}
+});
+document.addEventListener('change',event=>{
+  if(event.target===scenario) render();
+  if(event.target.matches('[data-split]')) editor.querySelector('[data-shares]').hidden=event.target.selectedIndex===0;
+});
+document.addEventListener('submit',event=>{
+  event.preventDefault();
+  event.target.querySelector('.result').textContent='Пример отправки в макете';
+});
+editor.addEventListener('close',()=>dialogTrigger?.focus());
+window.addEventListener('hashchange',()=>{
+  if(location.hash.startsWith('#agenda-')) document.getElementById(location.hash.slice(1))?.focus();
+  else {render();content.focus({preventScroll:true});window.scrollTo(0,0);}
+});
+render();
+</script>
+</body>
+</html>
