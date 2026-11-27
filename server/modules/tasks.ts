@@ -84,11 +84,12 @@ async function task(tx:Database,id:string) {
   return result.rows[0];
 }
 
-async function record(tx:Database,row:{id:string;blockId:string;version:number},actor:string|null,action:string,before?:unknown,after?:unknown) {
+async function record(tx:Database,row:{id:string;blockId:string;version:number},actor:string|null,action:string,before?:Task|null,after?:Task|null) {
   await tx.query('INSERT INTO task_history(task_id,actor_id,action,before,after) VALUES($1,$2,$3,$4,$5)',
     [row.id,actor,action,before?JSON.stringify(before):null,after?JSON.stringify(after):null]);
-  await tx.query('INSERT INTO outbox_events(type,block_id,resource_id,version) VALUES($1,$2,$3,$4)',
-    [action==='delete'?'task.deleted':'task.changed',row.blockId,row.id,row.version]);
+  const newAssignees=after?.assigneeIds.filter(id=>!before?.assigneeIds.includes(id))??[];
+  await tx.query('INSERT INTO outbox_events(type,block_id,resource_id,version,actor_id,details) VALUES($1,$2,$3,$4,$5,$6)',
+    [action==='delete'?'task.deleted':'task.changed',row.blockId,row.id,row.version,actor,{newAssignees}]);
 }
 
 async function warnings(tx:Database,blockId:string,dueAt:Date|string|null,exclude:string) {

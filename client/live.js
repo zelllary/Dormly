@@ -1,4 +1,5 @@
-import { api, request, csrfToken } from './api.js';
+import { api, request } from './api.js';
+import { connectRealtime } from './realtime.js';
 
 const $=selector=>document.querySelector(selector);
 const main=()=>$('#prototype-main');
@@ -56,7 +57,8 @@ function profileChip() {
   header.innerHTML=`<span>${actor?view.h(actor.name):'Войти'}</span>`;
   $('.block-label').textContent=block?'Блок '+block.label:'Dormly';
   const links=actor?.emailVerified?[
-    ['/app','Мой блок'],['/app/tasks','Задачи'],['/app/tasks/calendar','Календарь'],['/app/people','Люди'],['/app/profile','Профиль'],['/app/settings','Настройки']
+    ['/app','Мой блок'],['/app/tasks','Задачи'],['/app/tasks/calendar','Календарь'],['/app/people','Люди'],['/app/shopping','Покупки'],['/app/expenses','Расходы'],['/app/chats','Чаты'],
+    ['/app/events','Мероприятия'],['/app/notifications','Уведомления'],['/app/profile','Профиль'],['/app/settings','Настройки']
   ]:[['/login','Вход'],['/register','Регистрация']];
   links.push(['/index.html','Демо']);
   $('#preview-navigation').innerHTML=links.map(([url,name])=>`<li><a href="${url}"${url===path?' aria-current="page"':''}>${name}</a></li>`).join('');
@@ -128,7 +130,7 @@ async function showPeople(query) {
   if (!query) return;
   const result=await request('/users?'+query);
   $('#live-people').innerHTML=result.data.length?result.data.map(user=>panel(h(user.name),`<p>@${h(user.username)}</p>${user.university?`<p>${h(user.university)}</p>`:''}
-      ${action('person','Открыть профиль',user.username)}${block?.role==='admin'&&user.id!==actor.id?action('invite-person','Пригласить в блок',user.id):''}`)).join('')+
+      ${action('person','Открыть профиль',user.username)}${user.id!==actor.id?action('chat-person','Написать',user.id):''}${block?.role==='admin'&&user.id!==actor.id?action('invite-person','Пригласить в блок',user.id):''}`)).join('')+
       (result.meta.nextCursor?action('people-next','Следующая страница',result.meta.nextCursor):''):'<p>Никого не нашли</p>';
 }
 
@@ -475,6 +477,7 @@ async function onClick(event) {
           .filter(([key])=>user[key]).map(([key,name])=>`<p>${name} · ${h(Array.isArray(user[key])?user[key].join(', '):user[key])}</p>`).join(''));
     }
     if (code==='people-next') return await showPeople(lastPeopleQuery+'&cursor='+id);
+    if (code==='chat-person') {const chat=await write('/chats/direct',{peerId:id});return navigate('/app/chats?select='+chat.id);}
     if (code==='invite-person') {await write('/blocks/'+block.id+'/invitations',{inviteeId:id}); return view.toast('Приглашение отправлено');}
     if (code==='choose-block') {
       const input=$('[data-live-form=join] [name=blockId]');
@@ -574,18 +577,13 @@ function refreshTasks() {
 async function startSocket() {
   if (!block) return;
   const blockId=block.id;
-  const client=document.createElement('script');
-  client.src='/socket.io/socket.io.js';
-  client.onload=async()=>{
-    socket=window.io({transports:['websocket'],auth:async callback=>{
-      try {callback({csrf:await csrfToken(true)});} catch {callback({});}
-    }});
+  void connectRealtime().then(connection=>{
+    socket=connection;
     socket.on('connect',()=>socket.emit('scope:subscribe',blockId,()=>refreshTasks()));
     socket.on('task:event',refreshTasks);
     socket.on('scope:revoked',refreshTasks);
     socket.on('disconnect',refreshTasks);
-  };
-  document.head.append(client);
+  }).catch(()=>{});
   // Refetch also covers a failed connection or a missed event.
   const poll=setInterval(()=>{if (!socket?.connected&&!$('#preview-dialog').open) refreshTasks();},4000);
   window.addEventListener('pagehide',()=>{clearInterval(poll);socket?.disconnect();},{once:true});
@@ -600,6 +598,12 @@ export async function mount(components) {
   document.title='Dormly';
   actor=await session();
   profileChip();
+  if (['/app/shopping','/app/expenses','/app/chats','/app/events','/app/notifications'].includes(path)) {
+    if (!actor?.emailVerified) return navigate('/login');
+    await refreshBlock();
+    const {mountSocial}=await import('./social.js');
+    return mountSocial({view,actor,block,members,main});
+  }
   document.addEventListener('submit',onSubmit);
   document.addEventListener('click',onClick);
   document.addEventListener('change',changeDirectory);

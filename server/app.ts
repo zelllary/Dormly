@@ -10,13 +10,19 @@ import { migrations, pool } from './db/index.ts';
 import { authRoutes, identity } from './modules/auth.ts';
 import { groupRoutes } from './modules/groups.ts';
 import { taskRoutes } from './modules/tasks.ts';
+import { shoppingRoutes } from './modules/shopping.ts';
+import { expenseRoutes } from './modules/expenses.ts';
+import { chatRoutes } from './modules/chats.ts';
+import { eventRoutes } from './modules/events.ts';
+import { notificationRoutes } from './modules/notifications.ts';
 import { realtime } from './realtime.ts';
 
 const demo=['index','login','register','profile','people','block','tasks','shopping','expenses','chats','events','notifications'];
 const screens:Record<string,string>={
   '/login':'login','/register':'register','/verify-email':'login','/forgot-password':'login','/reset-password':'login',
   '/app':'block','/app/block':'block','/app/block/setup':'block','/app/tasks':'tasks','/app/tasks/calendar':'tasks',
-  '/app/profile':'profile','/app/settings':'profile','/app/people':'people'
+  '/app/profile':'profile','/app/settings':'profile','/app/people':'people',
+  '/app/shopping':'shopping','/app/expenses':'expenses','/app/chats':'chats','/app/events':'events','/app/notifications':'notifications'
 };
 const root=new URL('../',import.meta.url);
 const read=(file:string)=>readFile(new URL(file,root),'utf8');
@@ -59,6 +65,11 @@ export async function buildApp(config:Config,{logs=true,sockets=true}={}) {
     await authRoutes(api,db,config,auth);
     await groupRoutes(api,db,auth);
     await taskRoutes(api,db,auth);
+    await shoppingRoutes(api,db,auth);
+    await expenseRoutes(api,db,auth);
+    await chatRoutes(api,db,auth);
+    await eventRoutes(api,db,auth);
+    await notificationRoutes(api,db,auth);
   },{prefix:'/api/v1'});
   await app.register(staticFiles,{root:fileURLToPath(new URL('assets/',root)),prefix:'/assets/',decorateReply:false,index:false});
   await app.register(staticFiles,{root:fileURLToPath(new URL('client/',root)),prefix:'/client/',decorateReply:false,index:false});
@@ -77,7 +88,7 @@ export async function buildApp(config:Config,{logs=true,sockets=true}={}) {
         if (!actor.email_verified_at) return reply.redirect('/verify-email');
       }
       const html=(await read(screen+'.html')).replace('<head>','<head><base href="/">').replace('<body ','<body data-live="true" ');
-      const page=path.startsWith('/app/tasks')
+      const page=(path.startsWith('/app/tasks')||path==='/app/events')
         ? html.replace('</head>','<script src="/vendor/temporal.js" defer></script></head>').replace(
           '<script src="prototype.js" defer></script>','').replace('</head>','<script src="/prototype.js" defer></script></head>')
         : html;

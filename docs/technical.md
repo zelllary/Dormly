@@ -1,6 +1,6 @@
 # Dormly — техническая спецификация
 
-Спецификация backend. Реализация этапов 2–4 и рабочие отклонения описаны в [local-platform.md](local-platform.md). Продуктовые правила утверждены в [product.md](product.md); технические предложения подтверждаются с backend до соответствующего этапа
+Спецификация backend. Реализация этапов 2–9 и рабочие отклонения описаны в [local-platform.md](local-platform.md). Продуктовые правила утверждены в [product.md](product.md); технические предложения подтверждаются с backend до соответствующего этапа
 Код текущего клиента и финансовые гипотезы [business.md](business.md) этим документом не изменяются
 
 ## Архитектура и границы
@@ -262,7 +262,7 @@ Idempotency-Key — UUID, кеш предложен на 24 часа; финан
 | Task create | title, category, assigneeIds, dueAt; сервер назначает id/createdBy/blockId/version; [] допустим, назначения только active того же блока |
 | Пример task | `{"title":"Убрать кухню","category":"kitchen","assigneeIds":["uuid-A","uuid-B"],"dueAt":"2026-12-01T18:00:00+03:00"}`; uuid-A/B — обозначения, не валидные UUID |
 | Shopping item | title, quantity decimal string, unit, estimatedMinor integer string или null, assigneeId или null |
-| POST /shopping-items/:id/expense | actualAmountMinor, payerId, participantIds/доли, Idempotency-Key; active membership того же блока; одна транзакция и UNIQUE source_shopping_item_id |
+| POST /shopping-items/:id/expense | actualAmountMinor, payerId, participantIds/доли, operationId и Idempotency-Key; active membership того же блока; одна транзакция и UNIQUE source_shopping_item_id |
 | Повтор переноса | Новый ключ или истёкший кеш не создаёт второй expense; изменённые параметры — явная ревизия существующего расхода, не тихая перезапись |
 | Expense | Amount >0; equal считает сервер, manual shares точно сходятся; confirmed settlement блокирует простую коррекцию до согласованного reversal |
 | Settlement reversal | Запрос в settlement_reversal_requests с requester/approver/status; переходы согласовать до этапа 6 |

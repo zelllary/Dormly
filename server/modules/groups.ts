@@ -61,7 +61,7 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
         const next = { ...before,...patch };
         if (next.universityId && !(await tx.query('SELECT 1 FROM universities WHERE id=$1',[next.universityId])).rowCount) throw missing();
         if (next.dormitoryId && !(await tx.query('SELECT 1 FROM dormitories WHERE id=$1 AND university_id=$2',[next.dormitoryId,next.universityId])).rowCount) throw missing();
-        if (next.avatarFileId && !(await tx.query('SELECT 1 FROM files WHERE id=$1 AND owner_id=$2',[next.avatarFileId,actor.id])).rowCount) throw missing();
+        if (next.avatarFileId && !(await tx.query("SELECT 1 FROM files WHERE id=$1 AND owner_id=$2 AND purpose='avatar'",[next.avatarFileId,actor.id])).rowCount) throw missing();
         await tx.query('UPDATE users SET name=$2,username=$3,username_key=$3,version=version+1 WHERE id=$1',[actor.id,next.name,next.username]);
         await tx.query(`UPDATE user_profiles SET university_id=$2,dormitory_id=$3,floor_label=$4,room_label=$5,
           about=$6,interests=$7,avatar_file_id=$8 WHERE user_id=$1`,
@@ -109,6 +109,7 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
   });
   app.post('/files',{config:{rateLimit:{max:12,timeWindow:'1 minute'}}},async (req,reply) => {
     const actor = await auth.requireActor(req);
+    const {purpose}=parse(z.strictObject({purpose:z.enum(['avatar','event-cover']).default('avatar')}),req.query);
     const file = await req.file({ limits:{files:1,fileSize:5*1024*1024} });
     if (!file) throw new HttpError(422,'FILE_INVALID','Выберите изображение');
     const bytes = await file.toBuffer();
@@ -119,14 +120,15 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
       if (!['png','jpeg','webp'].includes(metadata.format ?? '') || (metadata.pages ?? 1)>1) throw new Error();
       avatar=await image.rotate().resize(384,384,{fit:'inside',withoutEnlargement:true}).webp().toBuffer();
     } catch { throw new HttpError(422,'FILE_INVALID','Выберите JPEG, PNG или WebP допустимого размера'); }
-    const row=(await db.query('INSERT INTO files(owner_id,content) VALUES($1,$2) RETURNING id',[actor.id,avatar])).rows[0];
+    const row=(await db.query('INSERT INTO files(owner_id,content,purpose) VALUES($1,$2,$3) RETURNING id',[actor.id,avatar,purpose])).rows[0];
     return reply.code(201).send(data({fileId:row.id}));
   });
   app.get('/files/:id',async (req,reply) => {
     const actor=await auth.requireActor(req);
     const result=await db.query(`SELECT f.content FROM files f WHERE f.id=$1 AND
       (f.owner_id=$2 OR EXISTS(SELECT 1 FROM user_profiles p JOIN users u ON u.id=p.user_id
-       WHERE p.avatar_file_id=f.id AND u.email_verified_at IS NOT NULL))`,[idParam(req),actor.id]);
+       WHERE p.avatar_file_id=f.id AND u.email_verified_at IS NOT NULL) OR EXISTS(
+       SELECT 1 FROM events e JOIN event_access a ON a.event_id=e.id WHERE e.cover_file_id=f.id AND a.user_id=$2))`,[idParam(req),actor.id]);
     if (!result.rowCount) throw missing();
     return reply.type('image/webp').header('Cache-Control','private, no-store').send(result.rows[0].content);
   });
@@ -246,6 +248,7 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
       const result=await tx.query(`INSERT INTO block_invitations(block_id,inviter_id,invitee_id) VALUES($1,$2,$3)
         ON CONFLICT(block_id,invitee_id) WHERE status='pending' DO NOTHING RETURNING id,status,expires_at AS "expiresAt"`,[id,actor.id,inviteeId]);
       if (!result.rowCount) throw conflict('Приглашение уже отправлено');
+      await tx.query("INSERT INTO outbox_events(type,block_id,resource_id,version,actor_id,recipient_id) VALUES('invite.created',$1,$2,1,$3,$4)",[id,result.rows[0].id,actor.id,inviteeId]);
       return result.rows[0];
     });
     return reply.code(201).send(data(row));
@@ -289,14 +292,19 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
       await membership(tx,blockId,caller,remove);
       const member=await membership(tx,blockId,target);
       const {rows:[count]}=await tx.query("SELECT count(*)::int AS total FROM block_memberships WHERE block_id=$1 AND role='admin' AND left_at IS NULL",[blockId]);
+      let departed:string[];
       if (member.role==='admin' && count.total===1) {
         if (!archive || remove || caller!==target) throw conflict('Передайте роль администратора или подтвердите архивирование блока');
         await tx.query('UPDATE blocks SET archived_at=now() WHERE id=$1',[blockId]);
-        await tx.query('UPDATE block_memberships SET left_at=now() WHERE block_id=$1 AND left_at IS NULL',[blockId]);
+        departed=(await tx.query<{user_id:string}>('UPDATE block_memberships SET left_at=now() WHERE block_id=$1 AND left_at IS NULL RETURNING user_id',[blockId])).rows.map(row=>row.user_id);
       } else {
         if (archive) throw conflict('Архивирование доступно последнему администратору');
         await tx.query('UPDATE block_memberships SET left_at=now() WHERE id=$1',[member.id]);
+        departed=[target];
       }
+      await revokeEventParticipation(tx,departed,caller);
+      await tx.query(`INSERT INTO outbox_events(type,resource_id,version,recipient_id)
+        SELECT 'residence.revoked',id,1,id FROM unnest($1::uuid[]) AS changed(id)`,[departed]);
       const affected=await tx.query(`UPDATE tasks t SET version=version+1,updated_at=now() WHERE t.block_id=$1 AND t.status='active'
         AND t.deleted_at IS NULL AND EXISTS(SELECT 1 FROM task_assignees a JOIN block_memberships m ON m.id=a.membership_id
         WHERE a.task_id=t.id AND m.left_at IS NOT NULL) RETURNING id,version`,[blockId]);
@@ -353,7 +361,7 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
       const status=decision==='verify'?'verified':'rejected';
       const result=await tx.query("UPDATE blocks SET affiliation_status=$2 WHERE id=$1 AND affiliation_status='pending' RETURNING id",[id,status]);
       if (!result.rowCount) throw conflict();
-      await tx.query("INSERT INTO audit_log(actor_id,action,entity_id) VALUES($1,$2,$3)",[actor.id,'block.affiliation.'+status,id]);
+      await tx.query("INSERT INTO audit_log(actor_id,action,entity_id,created_at) VALUES($1,$2,$3,clock_timestamp())",[actor.id,'block.affiliation.'+status,id]);
       return {id,status};
     }));
   });
@@ -385,7 +393,22 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
 }
 
 async function addMember(tx:Database,blockId:string,userId:string,role='member') {
-  const result=await tx.query(`INSERT INTO block_memberships(block_id,user_id,role) VALUES($1,$2,$3)
+  const result=await tx.query(`INSERT INTO block_memberships(block_id,user_id,role,joined_at) VALUES($1,$2,$3,clock_timestamp())
     ON CONFLICT(user_id) WHERE left_at IS NULL DO NOTHING RETURNING id`,[blockId,userId,role]);
   if (!result.rowCount) throw conflict('Сначала выйдите из текущего блока');
+}
+
+async function revokeEventParticipation(tx:Database,departed:string[],actor:string) {
+  const {rows:events}=await tx.query<{id:string}>(`SELECT id FROM events e WHERE e.visibility<>'platform'
+    AND EXISTS(SELECT 1 FROM event_participants p WHERE p.event_id=e.id AND p.user_id=ANY($1::uuid[]) AND p.status='joined')
+    ORDER BY e.id FOR UPDATE`,[departed]);
+  if(!events.length) return;
+  const {rows:changes}=await tx.query<{event_id:string}>(`UPDATE event_participants p SET status='cancelled',updated_at=now()
+    WHERE p.event_id=ANY($1::uuid[]) AND p.user_id=ANY($2::uuid[]) AND p.status='joined'
+    AND NOT EXISTS(SELECT 1 FROM event_access a WHERE a.event_id=p.event_id AND a.user_id=p.user_id)
+    RETURNING p.event_id`,[events.map(row=>row.id),departed]);
+  for(const id of new Set(changes.map(row=>row.event_id))) {
+    await tx.query("INSERT INTO event_history(event_id,actor_id,action) VALUES($1,$2,'scope.revoked')",[id,actor]);
+    await tx.query("INSERT INTO outbox_events(type,resource_id,actor_id,version) SELECT 'event.left',id,$2,version FROM events WHERE id=$1",[id,actor]);
+  }
 }

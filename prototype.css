@@ -128,3 +128,9 @@ body[data-live] .profile-chip > span { display: block; max-width: 10rem; overflo
   body[data-live] .profile-chip > span { max-width: 6rem }
   body[data-live] .calendar-heading button { padding: 8px }
 }
+
+body[data-live] .social-item { padding: 12px 0; border-bottom: 1px dashed var(--line) }
+body[data-live] .social-panel .row-actions { flex-wrap: wrap }
+body[data-live] .social-events { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)); gap: 18px }
+body[data-live] .social-cover { display: block; width: 100%; max-height: 210px; object-fit: contain; border-radius: 12px }
+body[data-live] .social-message { white-space: pre-wrap; overflow-wrap: anywhere }

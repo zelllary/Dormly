@@ -2,6 +2,7 @@ import { config } from '../server/core.ts';
 import { testDatabase } from './database.ts';
 import { buildApp } from '../server/app.ts';
 import { mailWorker } from '../server/mail.ts';
+import { processNotifications, reminders } from '../server/modules/notifications.ts';
 import { randomBytes } from 'node:crypto';
 
 const testDb=await testDatabase();
@@ -10,8 +11,16 @@ const db=testDb.db;
 const app=await buildApp(settings);
 const deliver=mailWorker(db,settings);
 let pending:Promise<void>|undefined;
+let reminderCheck=0;
 const timer=setInterval(()=>{
-  pending??=deliver().catch(()=>console.error('Test mail worker failed')).finally(()=>{pending=undefined;});
+  pending??=(async()=>{
+    await deliver();
+    await processNotifications(db);
+    if(Date.now()>reminderCheck) {
+      reminderCheck=Date.now()+3000;
+      await reminders(db);
+    }
+  })().catch(()=>console.error('Test mail worker failed')).finally(()=>{pending=undefined;});
 },150);
 async function stop() {
   clearInterval(timer);

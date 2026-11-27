@@ -38,12 +38,14 @@ export function realtime(app:FastifyInstance,db:pg.Pool,config:Config,auth:Ident
     if (busy) return;
     busy=true;
     try {
-      const result=await db.query(`SELECT id AS "eventId",type,block_id AS scope,resource_id AS "resourceId",version,occurred_at AS "occurredAt"
+      const result=await db.query(`SELECT id AS "eventId",type,block_id AS scope,resource_id AS "resourceId",version,occurred_at AS "occurredAt",recipient_id AS "recipientId",details
         FROM outbox_events WHERE published_at IS NULL ORDER BY occurred_at,id LIMIT 200`);
       const active=new Map<string,Set<string>>();
+      const listeners=new Map<string,string>();
       for (const socket of io.sockets.sockets.values()) {
         const actor=await auth.lookupCookies(cookies(socket.request.headers.cookie));
         if (!actor?.email_verified_at) { socket.disconnect(true); continue; }
+        listeners.set(socket.id,actor.id);
         for (const room of socket.rooms) {
           if (!room.startsWith('block:')) continue;
           try {
@@ -57,14 +59,34 @@ export function realtime(app:FastifyInstance,db:pg.Pool,config:Config,auth:Ident
         }
       }
       for (const event of result.rows) {
-        for (const socketId of active.get('block:'+event.scope)??[]) {
-          // Recheck at delivery; a leave can commit after the room sweep.
+        const {recipientId,details,...envelope}=event;
+        if (event.type.startsWith('task.')) {
+          for (const socketId of active.get('block:'+event.scope)??[]) {
+            const socket=io.sockets.sockets.get(socketId);
+            if (!socket) continue;
+            const actor=await auth.lookupCookies(cookies(socket.request.headers.cookie));
+            if (!actor?.email_verified_at) continue;
+            try { await membership(db,event.scope,actor.id); } catch { continue; }
+            socket.emit('task:event',envelope);
+          }
+          continue;
+        }
+        for (const [socketId,userId] of listeners) {
           const socket=io.sockets.sockets.get(socketId);
-          if (!socket) continue;
+          if (!socket || recipientId && recipientId!==userId) continue;
           const actor=await auth.lookupCookies(cookies(socket.request.headers.cookie));
           if (!actor?.email_verified_at) continue;
-          try { await membership(db,event.scope,actor.id); } catch { continue; }
-          socket.emit('task:event',event);
+          if (event.type.startsWith('message.')) {
+            if (!(await db.query(`SELECT 1 FROM chat_access a JOIN messages m ON m.chat_id=a.chat_id
+              WHERE a.chat_id=$1 AND a.user_id=$2 AND m.id=$3 AND m.created_at>=a.since`,
+              [event.resourceId,userId,details.messageId])).rowCount) continue;
+          } else if (event.type.startsWith('event.')) {
+            if (!(await db.query('SELECT 1 FROM event_access WHERE event_id=$1 AND user_id=$2',[event.resourceId,userId])).rowCount) continue;
+          } else if (!recipientId) {
+            if (!event.scope) continue;
+            try { await membership(db,event.scope,userId); } catch { continue; }
+          }
+          socket.emit('platform:event',envelope);
         }
       }
       if (result.rows.length) await db.query('UPDATE outbox_events SET published_at=now() WHERE id=ANY($1::uuid[])',[result.rows.map(row=>row.eventId)]);
