@@ -1,0 +1,60 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#FFF9F1">
+<title>Dormly — здесь начинается твой уют</title><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#our-tasks">К нашим делам</a>
+<header class="header">
+<a class="brand" href="#main" aria-label="Dormly — в начало"><svg viewBox="0 0 45 48" fill="none" aria-hidden="true"><path d="m5 24 17-18 18 17-2 22-31-1Z" fill="#B9D6C6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m1 24 21-22 22 22M18 44V29h9v15M12 20h5m11 0h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Dormly</a>
+<nav aria-label="Навигация по странице"><a href="#our-tasks">Наши дела</a><a href="#our-world">Наш маленький мир</a><a href="#neighbors">Соседи</a><a href="block.html">Все разделы</a></nav><span class="block-label">Блок 3Б <span>демо</span></span>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="welcome">
+<p class="eyebrow">ОБЩЕЖИТИЕ, КОТОРОЕ СТАЛО ДОМОМ</p>
+<h1 id="welcome"><span>Dormly —</span> здесь начинается<br>твой <em>уют</em></h1>
+<p class="subtitle">Общие дела, новые друзья и маленькие события<br class="desktop-break"> большой студенческой жизни</p>
+<a class="button primary hero-cta" href="#our-tasks">Перейти к нашим делам <span aria-hidden="true">↘</span></a>
+<div class="hero-scene reveal"><img class="world-image" src="assets/dorm-world.svg" alt="Рисованное общежитие с тёплыми окнами, деревьями и соседями у входа" width="1100" height="470"><span class="margin-note note-left">кажется, мы дома<svg viewBox="0 0 100 55" fill="none" aria-hidden="true"><path d="M5 6c70-15 86 16 68 40m-8-10 8 12 12-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="margin-note note-right">место для своих<br>и общих историй</span></div>
+<div class="hero-caption"><span>01 / наш блок, наша история</span><span>Чуть больше заботы — чуть больше дома</span></div>
+</section>
+<section class="map-section page-width" id="our-world" aria-labelledby="map-heading">
+<div class="map-intro reveal"><p class="eyebrow">МАЛЕНЬКИЙ МИР</p><h2 id="map-heading">Между парами<br>и чашкой чая</h2><p>У каждого места — своя история<br>А уют начинается с нас</p><span class="map-label">Рисованная карта для настроения</span></div>
+<figure class="campus-figure reveal"><img src="assets/campus-map.svg" width="1000" height="340" alt="Декоративная карта городка: общежитие, общая кухня, прачечная и место для отдыха соединены дорожками"><figcaption>Не маршрут и не сервисы — просто наш воображаемый городок</figcaption></figure>
+</section>
+<section class="chores-section page-width" id="our-tasks" aria-labelledby="tasks-heading" tabindex="-1">
+<div class="section-heading reveal"><div><p class="eyebrow">БЫТЬ СОСЕДЯМИ — БЫТЬ КОМАНДОЙ</p><h2 id="tasks-heading">Наши общие дела</h2><p id="active-summary"></p></div><button class="button primary" id="add-task"><span aria-hidden="true">＋</span> Добавить задачу</button></div>
+<div class="category-grid" role="group" aria-label="Категории задач">
+<button class="category-card cleaning reveal" data-category="cleaning" aria-pressed="false"><span class="category-number" aria-hidden="true">01</span><img src="assets/cleaning.svg" alt="" width="180" height="140"><span class="category-name">Уборка</span><span class="category-description">Чисто там, где мы вместе</span><span class="category-bottom"><span data-category-count="cleaning">0 задач</span><span aria-hidden="true">↗</span></span></button>
+<button class="category-card kitchen reveal" data-category="kitchen" aria-pressed="false"><span class="category-number" aria-hidden="true">02</span><img src="assets/kitchen.svg" alt="" width="180" height="140"><span class="category-name">Кухня</span><span class="category-description">Всё начинается с чая</span><span class="category-bottom"><span data-category-count="kitchen">0 задач</span><span aria-hidden="true">↗</span></span></button>
+<button class="category-card shopping reveal" data-category="shopping" aria-pressed="false"><span class="category-number" aria-hidden="true">03</span><img src="assets/shopping.svg" alt="" width="180" height="140"><span class="category-name">Покупки</span><span class="category-description">Не забыть самое нужное</span><span class="category-bottom"><span data-category-count="shopping">0 задач</span><span aria-hidden="true">↗</span></span></button>
+<button class="category-card general reveal" data-category="general" aria-pressed="false"><span class="category-number" aria-hidden="true">04</span><img src="assets/together.svg" alt="" width="180" height="140"><span class="category-name">Общие дела</span><span class="category-description">Маленький вклад каждого</span><span class="category-bottom"><span data-category-count="general">0 задач</span><span aria-hidden="true">↗</span></span></button>
+</div>
+<div class="workspace"><div class="tasks-panel">
+<div class="list-heading"><h3 id="list-heading">Все дела блока</h3><button class="reset-category" id="reset-category" hidden>Все категории <span aria-hidden="true">×</span></button></div>
+<div class="filters" role="group" aria-label="Фильтр по статусу"><button class="filter" data-filter="all" aria-pressed="true">Все <span id="count-all">0</span></button><button class="filter" data-filter="active" aria-pressed="false">Активные <span id="count-active">0</span></button><button class="filter" data-filter="done" aria-pressed="false">Выполненные <span id="count-done">0</span></button></div>
+<p id="storage-warning" class="warning" role="alert" hidden>Не удалось сохранить изменения в этом браузере — они могут потеряться после обновления страницы</p>
+<div id="task-list" class="task-list" aria-labelledby="list-heading"></div><p id="results-announcement" class="sr-only" role="status" aria-live="polite"></p>
+</div><aside class="sidebar" aria-label="Общие успехи"><section class="progress-card reveal"><span class="pin" aria-hidden="true"></span><p class="eyebrow">ПО ЧУТЬ-ЧУТЬ, КАЖДЫЙ ДЕНЬ</p><h3>Уют складывается<br>из мелочей</h3><p>Спасибо за каждое общее дело</p><div class="progress-label"><span>Уже сделали</span><strong id="progress-text">0 из 0</strong></div><progress id="progress" max="1" value="0" aria-label="Выполнено задач"></progress><p id="progress-caption"></p><svg class="progress-doodle" viewBox="0 0 90 65" fill="none" aria-hidden="true"><path d="M45 55S7 34 15 17c10-17 25-3 30 4C54 5 72 7 77 21c5 17-32 34-32 34Z" stroke="currentColor" stroke-width="2"/><path d="m5 6 5 5m72-9-4 9M4 36l7-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></section><p class="demo-note">Учебное демо с вымышленными соседями<br>Задачи хранятся в этом браузере</p></aside></div>
+</section>
+<section class="neighbors-section page-width" id="neighbors" aria-labelledby="neighbors-heading">
+<div class="neighbors-title reveal"><p class="eyebrow">ЗА КАЖДЫМ ОКНОМ — СВОЙ ЧЕЛОВЕК</p><h2 id="neighbors-heading">Твои люди рядом</h2><p>Четыре соседа, один блок<br>И много поводов договориться</p></div>
+<ul class="neighbor-list">
+<li class="neighbor reveal"><span class="portrait anya" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M19 74c-3-22-3-58 29-60 36-1 37 37 31 61" fill="#6E594A"/><path d="M15 100c0-37 68-39 72 0" fill="#A7B8D8"/><ellipse cx="50" cy="47" rx="21" ry="25" fill="#E9C6AE"/><path d="M28 38c-3-30 41-30 45 2L51 25 28 38Z" fill="#6E594A"/><path d="M41 47h1m16 0h1m-15 13q6 6 12-1" fill="none" stroke="#5C5045" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Аня</h3><p>Соседка по блоку</p><span class="neighbor-room">Блок 3Б</span></li>
+<li class="neighbor reveal"><span class="portrait misha" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M12 100c2-35 72-36 77 0" fill="#B9D6C6"/><ellipse cx="50" cy="46" rx="23" ry="27" fill="#E3BC9F"/><path d="M26 40c-5-30 42-39 48-9l-18-5-7 9-23 5Z" fill="#71614F"/><path d="M40 46h1m18 0h1m-17 14q7 5 13-2" fill="none" stroke="#5C5045" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Миша</h3><p>Сосед по блоку</p><span class="neighbor-room">Блок 3Б</span></li>
+<li class="neighbor reveal"><span class="portrait sonya" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M17 78C0 32 28 7 51 12c34-5 47 42 29 67" fill="#A17D59"/><path d="M12 100c5-36 72-37 78 0" fill="#E9A7A0"/><ellipse cx="50" cy="47" rx="21" ry="26" fill="#F0CDB3"/><path d="M28 39c0-30 42-33 45 0-16 0-24-11-27-16-2 10-11 15-18 16Z" fill="#A17D59"/><path d="M40 47h1m18 0h1m-16 13q6 6 12-1" fill="none" stroke="#5C5045" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Соня</h3><p>Соседка по блоку</p><span class="neighbor-room">Блок 3Б</span></li>
+<li class="neighbor reveal"><span class="portrait dima" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M12 100c4-36 72-37 77 0" fill="#C3B4A0"/><ellipse cx="50" cy="46" rx="23" ry="27" fill="#E2BA9C"/><path d="M25 38c-1-34 49-35 51-3l-14-8-14 5-9-4-14 10Z" fill="#514E45"/><path d="M33 43h13v10H33Zm22 0h13v10H55Zm-9 4h9m-13 14q7 4 13-1" fill="none" stroke="#514E45" stroke-width="2" stroke-linecap="round"/></svg></span><h3>Дима</h3><p>Сосед по блоку</p><span class="neighbor-room">Блок 3Б</span></li>
+</ul></section>
+<footer class="page-width"><a class="brand" href="#main">Dormly</a><p>Уют — это когда вместе</p><span>Сделано для студенческой жизни<br>Учебный прототип · Блок 3Б</span></footer>
+</main>
+<div id="notice" class="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+<dialog id="task-dialog" aria-labelledby="dialog-title"><form id="task-form" novalidate>
+<div class="dialog-heading"><div><p class="eyebrow">ЗАПИШЕМ, ЧТОБЫ НЕ ЗАБЫТЬ</p><h2 id="dialog-title">Новое общее дело</h2></div><button type="button" class="close" id="close-dialog" aria-label="Закрыть форму">×</button></div>
+<p class="form-intro">Договоритесь о деле и выберите ответственного</p>
+<label for="task-title">Название задачи <span aria-hidden="true">*</span></label><input id="task-title" name="title" required aria-describedby="title-hint title-error" placeholder="Например, убрать кухню" autocomplete="off"><div class="field-hint" id="title-hint"><span>От 1 до 80 символов без пробелов по краям</span><span id="char-count">0/80</span></div><p id="title-error" class="field-error" aria-live="polite"></p>
+<label for="task-owner">Ответственный <span aria-hidden="true">*</span></label><select id="task-owner" name="owner" required aria-describedby="owner-error"><option value="">Выберите участника</option><option>Аня</option><option>Миша</option><option>Соня</option><option>Дима</option></select><p id="owner-error" class="field-error" aria-live="polite"></p>
+<div class="form-actions"><button type="submit" class="button primary">Создать задачу</button><button type="button" id="cancel-dialog" class="button secondary">Отмена</button></div>
+</form></dialog>
+</body></html>
+

@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-24",
+  "timezone": "Europe/Moscow",
+  "sourceCommit": "working-tree-calendar-fix",
+  "sourceRef": "current workspace snapshot; see source-hashes.json",
+  "browser": "Edg/158.0.4370.33",
+  "python": "3.12.2 (tags/v3.12.2:6abddd9, Feb  6 2024, 21:26:36) [MSC v.1937 64 bit (AMD64)]",
+  "extraExitCode": 0,
+  "extraScriptSha256": "9f235bed57814291852d4a2c31c888f151028ca0d36d1fef8cdb9bdd7fe0566c",
+  "temporaryCheckout": "C:\\Users\\73B5~1\\AppData\\Local\\Temp\\dormly-qa-repeat-db0wmvl4",
+  "baselineReused": false
+}

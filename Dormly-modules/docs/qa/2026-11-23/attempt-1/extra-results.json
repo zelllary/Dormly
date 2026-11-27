@@ -1,0 +1,269 @@
+{
+  "sourceCommit": "ab5163c798fb3f7259fc7ccfa7fde70e15121959",
+  "timezone": "Europe/Moscow",
+  "observations": [
+    {
+      "id": "P-TASK-01",
+      "title": "No responsible person rejected",
+      "expected": "Dialog remains open with an error",
+      "actual": {
+        "open": true,
+        "error": "Выбери хотя бы одного ответственного"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-TASK-02",
+      "title": "Trim, literal title, multiple assignees and deadline",
+      "expected": "Trimmed literal title and all selected fields persisted",
+      "actual": {
+        "title": "QA <b>задача</b>.",
+        "assignees": [
+          "Аня",
+          "Миша"
+        ],
+        "due": "2026-12-01",
+        "category": "kitchen",
+        "html": false
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-TASK-03",
+      "title": "Cancel task deletion",
+      "expected": "Task remains after cancel",
+      "actual": "QA <b>задача</b>.",
+      "status": "passed"
+    },
+    {
+      "id": "P-TASK-04",
+      "title": "Homepage toggle preserves added task fields",
+      "expected": "Status changes, added fields remain",
+      "actual": {
+        "id": "4db75b86-7432-4bf9-a222-523d81761e25",
+        "title": "QA <b>задача</b>.",
+        "owner": "Аня",
+        "assignees": [
+          "Аня",
+          "Миша"
+        ],
+        "category": "kitchen",
+        "due": "2026-12-01",
+        "done": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-TASK-05-1",
+      "title": "Task title boundary 1",
+      "expected": "Title accepted at length 1",
+      "actual": {
+        "open": false,
+        "title": "x"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-TASK-05-80",
+      "title": "Task title boundary 80",
+      "expected": "Title accepted at length 80",
+      "actual": {
+        "open": false,
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-CAL-01",
+      "title": "Block calendar link opens calendar",
+      "expected": "Calendar displayed after the block link",
+      "actual": {
+        "hash": "#calendar",
+        "calendar": true,
+        "pressed": "true"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-CAL-02",
+      "title": "Highlighted calendar day matches today",
+      "expected": "Today uses browser date, not a fixed demo day; inspect month separately",
+      "actual": {
+        "browserDate": "2026-11-23",
+        "month": "ноябрь 2026",
+        "highlight": "19"
+      },
+      "status": "failed"
+    },
+    {
+      "id": "P-SHOP-01",
+      "title": "Whitespace list title rejected",
+      "expected": "List is not created; field error appears",
+      "actual": {
+        "open": true,
+        "error": "Заполните это поле"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-SHOP-02",
+      "title": "Empty quantity rejected",
+      "expected": "Item is not created; quantity error appears",
+      "actual": {
+        "open": true,
+        "error": "Заполните это поле"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-SHOP-03",
+      "title": "Editing a bought item preserves its status",
+      "expected": "Edited quantity; bought remains true",
+      "actual": {
+        "id": "1352892d-9cb8-4706-b14b-80c859021f3a",
+        "name": "QA молоко",
+        "quantity": "3 литра",
+        "owner": "Аня",
+        "changedBy": "Аня Лисова",
+        "bought": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-SHOP-04",
+      "title": "Cancel item deletion",
+      "expected": "One item remains",
+      "actual": 1,
+      "status": "passed"
+    },
+    {
+      "id": "P-SHOP-05",
+      "title": "Shopping values survive navigation/reload",
+      "expected": "Saved list, item, quantity and state retained",
+      "actual": {
+        "id": "1352892d-9cb8-4706-b14b-80c859021f3a",
+        "name": "QA молоко",
+        "quantity": "3 литра",
+        "owner": "Аня",
+        "changedBy": "Аня Лисова",
+        "bought": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-EVENT-01-0",
+      "title": "Invalid capacity 0",
+      "expected": "Invalid capacity rejected",
+      "actual": {
+        "open": true,
+        "error": ""
+      },
+      "status": "failed"
+    },
+    {
+      "id": "P-EVENT-01-101",
+      "title": "Invalid capacity 101",
+      "expected": "Invalid capacity rejected",
+      "actual": {
+        "open": true,
+        "error": ""
+      },
+      "status": "failed"
+    },
+    {
+      "id": "P-EVENT-01-1.5",
+      "title": "Invalid capacity 1.5",
+      "expected": "Invalid capacity rejected",
+      "actual": {
+        "open": true,
+        "error": ""
+      },
+      "status": "failed"
+    },
+    {
+      "id": "P-EVENT-02",
+      "title": "Creator occupies one seat",
+      "expected": "Creator joined; one of one occupied",
+      "actual": {
+        "id": "boardgames",
+        "title": "Вечер без «ещё одну партию»",
+        "description": "Достаём любимые настолки, завариваем чай и знакомимся с соседями",
+        "date": "2026-11-22",
+        "time": "19:00",
+        "place": "Общая гостиная",
+        "category": "Настолки",
+        "capacity": 8,
+        "attendees": 5,
+        "joined": false,
+        "image": "together",
+        "color": "sage"
+      },
+      "status": "failed"
+    },
+    {
+      "id": "P-EVENT-03",
+      "title": "Cancel then rejoin updates seat count",
+      "expected": "Cancellation leaves zero of one occupied",
+      "actual": {
+        "id": "boardgames",
+        "title": "Вечер без «ещё одну партию»",
+        "description": "Достаём любимые настолки, завариваем чай и знакомимся с соседями",
+        "date": "2026-11-22",
+        "time": "19:00",
+        "place": "Общая гостиная",
+        "category": "Настолки",
+        "capacity": 8,
+        "attendees": 6,
+        "joined": true,
+        "image": "together",
+        "color": "sage"
+      },
+      "status": "failed"
+    },
+    {
+      "id": "P-EVENT-04",
+      "title": "Rejoin fills the seat once",
+      "expected": "One of one occupied after rejoin",
+      "actual": {
+        "id": "boardgames",
+        "title": "Вечер без «ещё одну партию»",
+        "description": "Достаём любимые настолки, завариваем чай и знакомимся с соседями",
+        "date": "2026-11-22",
+        "time": "19:00",
+        "place": "Общая гостиная",
+        "category": "Настолки",
+        "capacity": 8,
+        "attendees": 5,
+        "joined": false,
+        "image": "together",
+        "color": "sage"
+      },
+      "status": "failed"
+    },
+    {
+      "id": "P-NOTIF-01",
+      "title": "Disabled task notifications are not added",
+      "expected": "Notification count unchanged after task creation",
+      "actual": 12,
+      "status": "passed"
+    },
+    {
+      "id": "P-NOTIF-02",
+      "title": "Read all survives navigation and unread filter is empty",
+      "expected": "No unread notifications",
+      "actual": 0,
+      "status": "passed"
+    },
+    {
+      "id": "P-KEY-01",
+      "title": "Enter opens task dialog with field focus",
+      "expected": "Dialog open, title field focused",
+      "actual": {
+        "open": false,
+        "field": ""
+      },
+      "status": "failed"
+    }
+  ],
+  "runtimeErrors": []
+}

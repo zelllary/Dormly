@@ -1,0 +1,116 @@
+PASS registration page navigation
+PASS login page navigation
+PASS login renders
+PASS login links to all sections
+PASS login layout 375
+PASS login layout 768
+PASS login layout 1440
+PASS login illustrations
+PASS register renders
+PASS register links to all sections
+PASS register layout 375
+PASS register layout 768
+PASS register layout 1440
+PASS register illustrations
+PASS profile renders
+PASS profile links to all sections
+PASS profile layout 375
+PASS profile layout 768
+PASS profile layout 1440
+PASS profile illustrations
+PASS people renders
+PASS people links to all sections
+PASS people layout 375
+PASS people layout 768
+PASS people layout 1440
+PASS people illustrations
+PASS block renders
+PASS block links to all sections
+PASS block layout 375
+PASS block layout 768
+PASS block layout 1440
+PASS block illustrations
+PASS tasks renders
+PASS tasks links to all sections
+PASS tasks layout 375
+PASS tasks layout 768
+PASS tasks layout 1440
+PASS tasks illustrations
+PASS shopping renders
+PASS shopping links to all sections
+PASS shopping layout 375
+PASS shopping layout 768
+PASS shopping layout 1440
+PASS shopping illustrations
+PASS expenses renders
+PASS expenses links to all sections
+PASS expenses layout 375
+PASS expenses layout 768
+PASS expenses layout 1440
+PASS expenses illustrations
+PASS chats renders
+PASS chats links to all sections
+PASS chats layout 375
+PASS chats layout 768
+PASS chats layout 1440
+PASS chats illustrations
+PASS events renders
+PASS events links to all sections
+PASS events layout 375
+PASS events layout 768
+PASS events layout 1440
+PASS events illustrations
+PASS notifications renders
+PASS notifications links to all sections
+PASS notifications layout 375
+PASS notifications layout 768
+PASS notifications layout 1440
+PASS notifications illustrations
+PASS registration demo navigation
+PASS password never persisted
+PASS demo profile saved
+PASS duplicate demo username rejected
+PASS profile literal text and punctuation
+PASS people search
+PASS public profile privacy
+PASS start direct chat
+PASS local message literal and sent
+PASS task whitespace rejected
+PASS task length rejected
+PASS task created
+PASS task completed
+PASS homepage sees shared task
+PASS task edit
+PASS calendar task visible
+PASS delete confirmation
+PASS task deleted
+PASS shopping list and item
+PASS shopping bought
+PASS exact expense split
+PASS negative expense rejected
+PASS event join
+PASS event created
+PASS notifications read
+PASS settings saved
+PASS mobile navigation opens
+PASS mobile navigation Escape
+PASS reduced motion
+PASS no uncaught JavaScript exceptions
+PASS homepage mobile layout
+PASS original task creation
+PASS original task toggle
+PASS original task persistence
+PASS login email validation
+PASS login demo navigation
+PASS dialog initial focus
+PASS dialog Escape focus return
+PASS university filter
+PASS interest filter
+PASS invitation acceptance
+PASS shopping edit
+PASS shopping delete confirmation
+PASS manual split sum validation
+PASS manual split created
+PASS debt settlement
+PASS final runtime exceptions
+TOTAL 115
