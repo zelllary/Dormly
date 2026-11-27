@@ -1,9 +1,10 @@
-/* Interactive design previews only — no server, real accounts or remote messages */
+/* Shared Dormly presentation and standalone interactive previews */
 (() => {
   'use strict';
   const PREVIEW_KEY = 'dormly.platform-preview.v1';
   const TASK_KEY = 'dormly.tasks.v1';
   const page = document.body.dataset.page;
+  const live = document.body.dataset.live === 'true';
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const h = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -29,7 +30,7 @@
   };
   let state = copy(defaults), canPersist = true, taskWritable = true;
   let taskItems = [ {id:'demo-1',title:'Убрать кухню',owner:'Аня',done:false,due:'2026-11-20'}, {id:'demo-2',title:'Вынести мусор',owner:'Миша',done:false,due:'2026-11-19'}, {id:'demo-3',title:'Помыть пол в коридоре',owner:'Соня',done:false,due:'2026-11-21'}, {id:'demo-4',title:'Протереть общий стол',owner:'Дима',done:true,due:'2026-11-18'} ];
-  try {
+  if (!live) try {
     const raw = localStorage.getItem(PREVIEW_KEY);
     if (raw !== null) {
       const saved = JSON.parse(raw);
@@ -37,7 +38,7 @@
       state = { ...copy(defaults), ...saved, profile:{...defaults.profile,...saved.profile}, noticeSettings:{...defaults.noticeSettings,...saved.noticeSettings} };
     }
   } catch { canPersist = false; }
-  try {
+  if (!live) try {
     const raw = localStorage.getItem(TASK_KEY);
     if (raw !== null) {
       const saved = JSON.parse(raw);
@@ -70,7 +71,9 @@
   function select(label,name,options,value='',extra='') {return `<div><label for="field-${name}">${h(label)}</label><select id="field-${name}" name="${name}" ${extra}>${options.map(o=>{const v=typeof o==='string'?o:o[0],text=typeof o==='string'?o:o[1];return `<option value="${h(v)}"${v===value?' selected':''}>${h(text)}</option>`;}).join('')}</select><p class="field-error" id="error-${name}" aria-live="polite"></p></div>`;}
   function intro() { const m=pageMeta[page];return `<section class="page-intro"><div><p class="eyebrow">${m[0]}</p><h1>${m[1]}</h1><p>${m[2]}</p></div><img src="assets/${m[3]}.svg" alt="" width="190" height="150"></section>`; }
   function shell() {
-    document.body.innerHTML=`<a class="skip-link" href="#prototype-main">К содержимому</a><header class="header"><a class="brand" href="index.html" aria-label="Dormly — главная"><svg viewBox="0 0 45 48" fill="none" aria-hidden="true"><path d="m5 24 17-18 18 17-2 22-31-1Z" fill="#B9D6C6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m1 24 21-22 22 22M18 44V29h9v15M12 20h5m11 0h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Dormly</a><p class="header-note">Общие дела, свои люди</p><span class="block-label">Блок 3Б <span>пример</span></span><a class="profile-chip" href="profile.html"><img class="tiny-avatar" src="${h(state.profile.avatar)}" alt="" width="36" height="36"><span>${h(state.profile.name.split(' ')[0])}</span></a></header><nav class="prototype-nav" aria-label="Разделы Dormly"><button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-expanded="false" aria-controls="preview-navigation">Все разделы ${icon('menu')}</button><ul class="nav-links" id="preview-navigation">${routes.map(([id,url,label])=>`<li><a href="${url}"${id===page?' aria-current="page"':''}>${label}</a></li>`).join('')}</ul></nav><div class="prototype-badge"><strong>Интерактивный прототип</strong><span>Вымышленные примеры · Изменения только в этом браузере · Без сервера</span></div><p class="prototype-storage-warning" id="prototype-storage-warning" role="alert" hidden>Не удалось сохранить данные в браузере — изменения могут потеряться после обновления, прежние записи не удалены</p><main id="prototype-main" class="proto-main" tabindex="-1"></main><footer class="page-width"><a class="brand" href="index.html">Dormly</a><p>Уют — это когда вместе</p><span>Макет для согласования интерфейса<br>Не настоящие аккаунты и переписки</span></footer><div id="prototype-toast" class="notice" role="status" aria-live="polite" aria-atomic="true"></div><dialog id="preview-dialog" aria-labelledby="preview-dialog-title"></dialog>`;
+    const userLabel=live?'Загрузка…':state.profile.name.split(' ')[0];
+    const userIcon=live?'':`<img class="tiny-avatar" src="${h(state.profile.avatar)}" alt="" width="36" height="36">`;
+    document.body.innerHTML=`<a class="skip-link" href="#prototype-main">К содержимому</a><header class="header"><a class="brand" href="index.html" aria-label="Dormly — главная"><svg viewBox="0 0 45 48" fill="none" aria-hidden="true"><path d="m5 24 17-18 18 17-2 22-31-1Z" fill="#B9D6C6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m1 24 21-22 22 22M18 44V29h9v15M12 20h5m11 0h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Dormly</a><p class="header-note">Общие дела, свои люди</p><span class="block-label">${live?'Dormly':'Блок 3Б <span>пример</span>'}</span><a class="profile-chip" href="profile.html">${userIcon}<span>${h(userLabel)}</span></a></header><nav class="prototype-nav" aria-label="Разделы Dormly"><button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-expanded="false" aria-controls="preview-navigation">Все разделы ${icon('menu')}</button><ul class="nav-links" id="preview-navigation">${routes.map(([id,url,label])=>`<li><a href="${url}"${id===page?' aria-current="page"':''}>${label}</a></li>`).join('')}</ul></nav><div class="prototype-badge"${live?' hidden':''}><strong>Интерактивный прототип</strong><span>Вымышленные примеры · Изменения только в этом браузере · Без сервера</span></div><p class="prototype-storage-warning" id="prototype-storage-warning" role="alert" hidden>Не удалось сохранить данные в браузере — изменения могут потеряться после обновления, прежние записи не удалены</p><main id="prototype-main" class="proto-main" tabindex="-1"></main><footer class="page-width"><a class="brand" href="index.html">Dormly</a><p>Уют — это когда вместе</p><span>Макет для согласования интерфейса<br>Не настоящие аккаунты и переписки</span></footer><div id="prototype-toast" class="notice" role="status" aria-live="polite" aria-atomic="true"></div><dialog id="preview-dialog" aria-labelledby="preview-dialog-title"></dialog>`;
     if(!canPersist||!taskWritable)storageWarning();
     $('#mobile-nav-toggle').addEventListener('click',()=>{const open=$('#mobile-nav-toggle').getAttribute('aria-expanded')!=='true';$('#mobile-nav-toggle').setAttribute('aria-expanded',String(open));$('#preview-navigation').classList.toggle('is-open',open);});
     $('#preview-dialog').addEventListener('close',()=>{const node=returnFocus?.isConnected?returnFocus:$('#prototype-main');node.focus();});
@@ -99,9 +102,8 @@
     }
     return true;
   }
-  function authView() {
-    const registration=location.hash==='#register'||(!location.hash&&document.body.dataset.authmode==='register');
-    return `<div class="auth-layout"><section class="auth-story"><p class="eyebrow">ЗДЕСЬ НАЧИНАЕТСЯ ТВОЙ УЮТ</p><h1>Добро пожаловать<br>в свой маленький мир</h1><img src="assets/dorm-world.svg" width="550" height="235" alt="Уютное рисованное общежитие"><p>Общие дела, тёплые разговоры и люди, с которыми хорошо рядом</p><a class="proto-link" href="block.html">Посмотреть прототип без входа</a></section><section class="paper-panel auth-card"><div class="tabs" role="group" aria-label="Вход или регистрация"><button data-action="auth-mode" data-mode="login" aria-pressed="${!registration}">Войти</button><button data-action="auth-mode" data-mode="register" aria-pressed="${registration}">Создать аккаунт</button></div><h2>${registration?'Давай знакомиться':'Снова дома'}</h2><p class="small muted">${registration?'Четыре поля — и можно осмотреться':'Рады видеть тебя в Dormly'}</p><form class="proto-form" data-form="auth" data-mode="${registration?'register':'login'}" novalidate>${registration?field('Имя','name','','text','required autocomplete="given-name"')+field('Username','username','','text','required placeholder="vika_pr" autocomplete="username"'):''}${field('Email','email','','email','required placeholder="student@example.com" autocomplete="off"')}${field('Пароль для макета','password','','password','required autocomplete="off" placeholder="Любой пробный пароль от 8 символов"')}<p class="field-help">Это только прототип — не вводи настоящий пароль<br>Пароли не сохраняются, письма не отправляются</p><p class="form-error" role="alert"></p><button class="button primary" type="submit">${registration?'Попробовать регистрацию':'Попробовать вход'}</button>${!registration?'<button class="text-button" type="button" data-action="forgot-password">Не помню пароль</button>':''}</form></section></div>`;
+  function authView(registration=location.hash==='#register'||(!location.hash&&document.body.dataset.authmode==='register')) {
+    return `<div class="auth-layout"><section class="auth-story"><p class="eyebrow">ЗДЕСЬ НАЧИНАЕТСЯ ТВОЙ УЮТ</p><h1>Добро пожаловать<br>в свой маленький мир</h1><img src="assets/dorm-world.svg" width="550" height="235" alt="Уютное рисованное общежитие"><p>Общие дела, тёплые разговоры и люди, с которыми хорошо рядом</p><a class="proto-link" href="block.html">Посмотреть прототип без входа</a></section><section class="paper-panel auth-card"><div class="tabs" role="group" aria-label="Вход или регистрация"><button data-action="auth-mode" data-mode="login" aria-pressed="${!registration}">Войти</button><button data-action="auth-mode" data-mode="register" aria-pressed="${registration}">Создать аккаунт</button></div><h2>${registration?'Давай знакомиться':'Снова дома'}</h2><p class="small muted">${registration?'Четыре поля — и можно осмотреться':'Рады видеть тебя в Dormly'}</p><form class="proto-form" data-form="auth" data-mode="${registration?'register':'login'}" novalidate>${registration?field('Имя','name','','text','required autocomplete="given-name"')+field('Username','username','','text','required placeholder="vika_pr" autocomplete="username"'):''}${field('Email','email','','email','required placeholder="student@example.com" autocomplete="off"')}${field(live?'Пароль':'Пароль для макета','password','','password',live?(registration?'required autocomplete="new-password" minlength="15" maxlength="256"':'required autocomplete="current-password" maxlength="256"'):'required autocomplete="off" placeholder="Любой пробный пароль от 8 символов"')}${live?registration?'<p class="field-help">От 15 до 128 символов</p>':'':'<p class="field-help">Это только прототип — не вводи настоящий пароль<br>Пароли не сохраняются, письма не отправляются</p>'}<p class="form-error" role="alert"></p><button class="button primary" type="submit">${live?(registration?'Зарегистрироваться':'Войти'):(registration?'Попробовать регистрацию':'Попробовать вход')}</button>${!registration?'<button class="text-button" type="button" data-action="forgot-password">Не помню пароль</button>':''}</form></section></div>`;
   }
   function profileView() {
     const p=state.profile;
@@ -220,6 +222,14 @@
     $('#preview-dialog form').dataset.operation=operation;$('#preview-dialog form').dataset.person=person;
   }
   function rerender(message) {renderPage();if(message)toast(message);}
+  if (live) {
+    shell();
+    $('#prototype-main').innerHTML='<p role="status">Загрузка…</p>';
+    import('/client/live.js').then(({mount})=>mount({ h,field,select,intro,authView,openDialog,closeDialog,toast }))
+      .catch(()=>{$('#prototype-main').innerHTML='<p role="alert">Не удалось открыть страницу · Обновите страницу</p>';});
+    return;
+  }
+
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-action]');if(!button)return;
     const id=button.dataset.id,action=button.dataset.action;

@@ -1,21 +1,49 @@
 # Dormly
 
-Локальный интерактивный прототип платформы для студентов общежитий: 12 страниц на HTML/CSS/JavaScript
-Реальных аккаунтов, серверной БД, межпользовательских прав, доставки сообщений и банковских операций нет
-Демонстрационные записи вымышлены; не вводите настоящие пароли
+Dormly — платформа для студентов общежитий. Локальная многопользовательская версия включает аккаунты, профили, закрытые блоки, задачи и календарь дежурств. Покупки, расходы, чаты, мероприятия и уведомления доступны в деморежиме.
 
-## Запуск
+## Локальный запуск
 
-В VS Code откройте **внешнюю рабочую папку** Dormly и запустите index.html через **Open with Live Server**
-На главной нажмите «Все разделы»; на телефоне разделы доступны через меню
-Альтернатива без установки зависимостей:
+Нужны Node.js 24, npm и запущенный Docker с Compose. Все порты примера привязаны к loopback. Команды для Bash/Zsh из корня проекта:
 
-```powershell
-python -m http.server 8000 --bind 127.0.0.1
+```sh
+npm ci
+cp config/.env.example config/.env
+node -e 'const fs=require("node:fs");const f="config/.env";const key=require("node:crypto").randomBytes(32).toString("hex");fs.writeFileSync(f, fs.readFileSync(f,"utf8").replace(/^MAIL_JOB_KEY=$/m,"MAIL_JOB_KEY="+key));fs.chmodSync(f,0o600)'
+docker compose --env-file config/.env -f ops/compose.yml up -d --wait db mail
+npm run db:migrate
+npm run db:seed
 ```
 
-Откройте http://127.0.0.1:8000; остановка — Ctrl+C
-Используйте один адрес/порт: file://, localhost и 127.0.0.1 могут иметь разные localStorage
+Команду создания `config/.env` выполняйте один раз. API и worker используют общий `MAIL_JOB_KEY` для очереди писем. `db:seed` добавляет учебный вуз, общежитие и этаж, аккаунты создаются через формы. В двух терминалах:
+
+```sh
+npm run dev:api
+npm run dev:worker
+```
+
+- [Регистрация](http://127.0.0.1:3000/register) и [вход](http://127.0.0.1:3000/login)
+- [Письма Mailpit](http://127.0.0.1:8025) и [готовность API](http://127.0.0.1:3000/api/v1/health/ready)
+- После подтверждения почты войдите, выберите учебные вуз, общежитие и этаж, создайте блок. Второму аккаунту передайте код блока для заявки или отправьте приглашение из поиска людей. Используйте отдельные профили браузера для разных аккаунтов.
+
+Остановка API и worker — Ctrl+C в обоих терминалах. `docker compose --env-file config/.env -f ops/compose.yml --profile test stop` останавливает контейнеры с сохранением базы.
+
+## Проверки платформы
+
+```sh
+npm run typecheck
+npm test
+docker compose --env-file config/.env -f ops/compose.yml --profile test up -d --wait test-db mail
+npx playwright install chromium
+npm run test:integration
+npm run test:e2e
+```
+
+Playwright можно запустить с уже установленным Chrome командой `DORMLY_BROWSER=chrome npm run test:e2e`. Интеграция и Playwright мигрируют свои временные схемы на отдельной БД `TEST_DATABASE_URL`. Тесты используют API на портах 3210/3211 и локальный Mailpit, без настоящей почты. Рабочие предположения и инструкция QA находятся в [docs/local-platform.md](docs/local-platform.md).
+
+## Демо без сервера приложения
+
+Демо открывается на `/index.html` и других маршрутах с расширением `.html`. Для статического запуска без API скопируйте HTML, CSS, `app.js`, `prototype.js` и `assets/` в отдельный каталог и запустите там `python3 -m http.server 8000 --bind 127.0.0.1`. Затем откройте [главную](http://127.0.0.1:8000/index.html). Демозаписи остаются в браузере. Чтобы предложить перенос своих задач, откройте серверный раздел «Задачи» на том же origin, где они были сохранены, и выберите «Импортировать мои задачи из демо». Разные адреса и порты имеют разные localStorage.
 
 ## Страницы прототипа
 
@@ -56,9 +84,9 @@ python -m http.server 8000 --bind 127.0.0.1
 
 ## Проверки и история
 
-Последний сохранённый браузерный прогон — [24 ноября, проверка переноса](docs/qa/2026-11-24-transfer-check-230604-3166d6/run-metadata.json): 115 основных и 31 дополнительная проверка
+Последний сохранённый исторический браузерный прогон прототипа — [24 ноября, проверка переноса](docs/qa/2026-11-24-transfer-check-230604-3166d6/run-metadata.json): 115 основных и 31 дополнительная проверка
 Это проверка локального прототипа, не backend; полный ручной keyboard/zoom/screen-reader аудит не заявлен пройденным
 [Команды и ограничения](docs/testing.md#воспроизведение); [материалы участницы № 3](Dormly-modules/docs/README.md) сохраняются отдельно
 
-Папка проекта — корень Git-репозитория, ветка interface; вложенная копия устранена
+Папка проекта — корень Git-репозитория. Многопользовательская разработка ведётся в feature/developer поверх interface
 Резервный ZIP хранится вне репозитория; [хеши исходного снимка](backups/before-platform-manifest.json) сохранены
