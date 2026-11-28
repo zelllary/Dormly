@@ -46,8 +46,10 @@ export function mountHome({ main, actor, h, shell, onExpired }) {
   const heading = (key, title) => { cards[key].firstElementChild.textContent = title; };
   const context = text => { main.querySelector('#home-context').textContent = text; };
   const content = key => cards[key].querySelector('[data-home-content]');
+  const rendered = new Map();
   const show = (key, html) => {
-    if (content(key).innerHTML === html) return;
+    if (rendered.get(key) === html) return;
+    rendered.set(key, html);
     const focused = document.activeElement;
     const href = content(key).contains(focused) && focused.getAttribute('href');
     const restore = content(key).contains(focused);

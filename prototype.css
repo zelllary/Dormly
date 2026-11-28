@@ -46,7 +46,8 @@
 .tabs button:hover { background:#eee7dc }
 .proto-form { display:grid; gap:18px }
 .proto-form label,.prototype dialog label { font-size:14px; margin:0 0 8px; font-weight:700 }
-.proto-form input,.proto-form select,.proto-form textarea,.prototype dialog input,.prototype dialog select,.prototype dialog textarea { font-size:16px; min-height:48px; padding:12px; background:#fffdf8; border:1px solid #b9b49e; border-radius:10px; width:100%; color:var(--ink) }
+.proto-form :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea),
+.prototype dialog :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea) { font-size:16px; min-height:48px; padding:12px; background:#fffdf8; border:1px solid #b9b49e; border-radius:10px; width:100%; color:var(--ink) }
 .proto-form select,.prototype dialog select { appearance:none; padding-right:38px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23393B38' stroke-width='1.6'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E"); background-position:right 12px center; background-repeat:no-repeat; background-size:18px }
 .proto-form textarea,.prototype dialog textarea { resize:vertical; min-height:110px; font-family:var(--ui) }
 .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
@@ -56,7 +57,7 @@
 .form-error { padding:12px 14px; background:#f7e7df; border:1px solid #d4a89b; border-radius:9px; color:#8b3c2c!important; font-size:14px!important; margin:0 }
 .form-error:empty { display:none }
 .checkbox-line { display:flex!important; align-items:flex-start; gap:10px; font-size:14px!important; font-weight:500!important; line-height:1.65; margin:0!important }
-.checkbox-line input { min-height:22px!important; width:22px!important; height:22px; accent-color:#537451; flex-shrink:0; margin:2px 0 0; padding:0!important }
+.checkbox-line input { width:22px; height:22px; accent-color:#537451; flex-shrink:0; margin:2px 0 0; padding:0 }
 .checkbox-group { display:flex; flex-wrap:wrap; gap:12px 18px; border:1px dashed #bdbba6; border-radius:12px; padding:14px; margin:0 }
 .checkbox-group legend { font-size:14px; font-weight:700; padding:0 5px }
 .form-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px }
@@ -131,8 +132,6 @@ body[data-live] .profile-chip > span { display: block; max-width: 10rem; overflo
 
 body[data-live] .social-item { padding: 12px 0; border-bottom: 1px dashed var(--line) }
 body[data-live] .social-panel .row-actions { flex-wrap: wrap }
-body[data-live] .social-events { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)); gap: 18px }
-body[data-live] .social-cover { display: block; width: 100%; max-height: 210px; object-fit: contain; border-radius: 12px }
 body[data-live] .social-message { white-space: pre-wrap; overflow-wrap: anywhere }
 .cabinet { overflow-wrap:anywhere }
 .cabinet .cabinet-bar {

@@ -9,6 +9,7 @@
 .live-toolbar .proto-form { margin:0; min-width:0 }
 .prototype[data-live] .button { min-height:44px; padding:7px 13px; box-shadow:none }
 .prototype[data-live] .button:hover { box-shadow:inset 0 0 0 1px var(--green) }
+.prototype[data-live] :is(.button,summary,input,select,textarea):focus-visible { outline-offset:3px }
 .prototype[data-live] .paper-panel:not(.home-card) { padding:clamp(14px,2vw,22px) }
 .prototype[data-live] .paper-panel:not(.home-card) h2 { font-size:clamp(32px,4vw,40px); margin-bottom:8px }
 .prototype[data-live] .form-error:empty,.prototype[data-live] .field-error:empty { display:none }
@@ -67,8 +68,52 @@
 .live-completed .live-row-body h3 { text-decoration:line-through; color:var(--muted) }
 .live-filters > summary { width:fit-content; cursor:pointer; min-height:44px; padding:8px 0; color:var(--green) }
 .live-filters .proto-form { margin-bottom:12px }
-.live-check { display:flex; align-items:center; gap:8px; min-height:44px }
-.live-check input { accent-color:var(--green) }
+.live-disclosure { min-width:0; overflow-wrap:anywhere }
+.live-disclosure > summary { width:fit-content; min-height:44px; cursor:pointer; color:var(--green); padding:16px 0 4px; line-height:24px }
+.live-disclosure > div > p { margin:0 }
+.live-disclosure[open] { margin-bottom:12px }
+.live-event .live-disclosure p { white-space:pre-wrap }
+.expense-entry + .expense-entry { border-top:1px solid var(--line) }
+.expense-breakdown { padding:0 0 12px 12px; border-left:2px solid var(--line); overflow-wrap:anywhere }
+.expense-breakdown h4 { margin:8px 0 4px }
+.expense-breakdown p { margin:4px 0 }
+.prototype[data-live] .proto-form label:has(> input:is([type=checkbox],[type=radio])) {
+  display:flex; align-items:center; gap:10px; min-height:44px; margin:0; cursor:pointer;
+}
+.prototype[data-live] .proto-form input:is([type=checkbox],[type=radio]) {
+  width:18px; height:18px; flex:0 0 auto; margin:0; accent-color:var(--green);
+}
+.prototype[data-live] .proto-form .live-switch {
+  justify-content:space-between; border-bottom:1px solid var(--line); overflow-wrap:normal;
+}
+[data-live-form=privacy] { gap:0 }
+[data-live-form=privacy] button[type=submit] { margin-top:12px }
+.university-picker { min-width:0 }
+.university-label { display:block; margin-bottom:8px; font-size:14px; font-weight:700 }
+.university-picker summary.button { display:flex; justify-content:space-between; text-align:start; list-style:none }
+.university-picker summary::-webkit-details-marker { display:none }
+.university-picker summary::after { content:"▾" }
+.university-results { display:grid; gap:8px; margin-top:6px; padding:10px; border:1px solid var(--line); border-radius:10px }
+.prototype[data-live] .university-results label { margin:0 }
+.university-results ul { padding:0; margin:0; list-style:none; max-height:min(32dvh,15rem); overflow:auto; overscroll-behavior:contain }
+.university-results ul:empty,.university-results [role=status]:empty { display:none }
+.university-results [role=status] { margin:0; font-size:14px }
+.university-results li button {
+  width:100%; padding:6px 8px; background:transparent; border:1px solid transparent; border-radius:7px;
+  color:var(--ink); text-align:start; overflow-wrap:anywhere; font:inherit; font-size:14px;
+}
+.university-results li button:is(:hover,[aria-pressed=true]) { background:var(--sage); border-color:var(--line) }
+.prototype[data-live] .proto-form .live-switch input {
+  appearance:none; display:grid; align-items:center; width:38px; height:22px;
+  padding:2px; border:1px solid var(--green); border-radius:20px;
+  background:var(--cream); color:var(--green); cursor:pointer;
+}
+.live-switch input::before { content:""; width:14px; height:14px; border-radius:50%; background:currentColor }
+.prototype[data-live] .proto-form .live-switch input:checked { justify-items:end; background:var(--sage) }
+@media (forced-colors:active) {
+  .prototype[data-live] .proto-form .live-switch input { appearance:auto; width:18px; height:18px; padding:0 }
+  .live-switch input::before { content:none }
+}
 .live-grid > .paper-panel { margin-bottom:0 }
 .live-grid { margin-bottom:16px }
 .live-block-cover,.live-person-cover { padding:18px 22px; gap:16px }
@@ -81,13 +126,35 @@
 .live-balance > section:last-child { background:#e5eee1 }
 .live-balance .live-row { flex-wrap:wrap }
 .live-balance .live-row .button { max-width:100% }
+.event-controls {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto;
+  align-items:stretch; width:fit-content; max-width:100%;
+}
+.event-controls .button { min-width:0; text-align:center; overflow-wrap:normal }
+.event-controls [aria-expanded="true"] { background:var(--sand); border-color:var(--green) }
+.live-filter-panel { width:min(100%,38rem) }
+.prototype[data-live] .live-filter-panel select { appearance:auto }
+.live-filter-panel .proto-form {
+  grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px 12px; margin:0;
+}
+.live-filter-panel .form-error { grid-column:1/-1; margin:0 }
+.live-filter-panel [data-social-action="event-filter-reset"] { grid-column:2; grid-row:2 }
+.prototype[data-live] .live-filter-panel button[type=submit] { grid-column:2; grid-row:1; min-height:48px }
+.social-events {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));
+  gap:16px; align-items:start;
+}
+.prototype[data-live] .social-events > .live-event { margin:0 }
+.prototype[data-live] .paper-panel.live-event h2 { font-size:clamp(28px,3vw,34px); line-height:1.15; margin:0 0 6px }
+.live-event > p { margin:0 0 6px; line-height:1.45 }
+.live-event .live-event-venue { color:var(--ink); font-weight:700 }
 .live-event[data-selected] { outline:2px solid var(--green) }
 .live-event-art {
-  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; min-height:88px;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; min-height:76px;
   gap:4px; padding:8px; margin-bottom:12px; background:#e8eee5; border-radius:12px;
 }
-.live-event-art img { max-height:96px; object-fit:contain }
-.live-event-art time { align-self:start; padding:4px 6px; border-radius:7px; background:var(--cream); color:var(--green); font-size:12px }
+.live-event-art img { max-height:72px; object-fit:contain }
+.live-event-art time { justify-self:end; padding:4px 6px; border-radius:7px; background:var(--cream); color:var(--green); font-size:12px }
 .live-event .live-actions { justify-content:space-between }
 .live-notice {
   border:1px solid var(--line); border-radius:12px; background:#fffdf7;
@@ -117,16 +184,26 @@
 .live-password > p { grid-column:1/-1; margin:0 }
 .prototype[data-live] .live-password button { align-self:end; margin-bottom:0 }
 .prototype[data-live] #preview-dialog form > .dialog-heading .eyebrow { display:none }
-.cabinet-chat > footer { display:none }
-.cabinet-chat .cabinet-layout > main { min-height:0; padding-bottom:16px }
-.live-chat {
-  display:grid; grid-template-columns:minmax(190px,1fr) minmax(0,2.15fr); gap:16px;
-  height:max(520px,calc(100dvh - 224px)); min-width:0; min-height:0;
+.cabinet-chat {
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto; padding-bottom:0;
+  height:min(100dvh,var(--chat-viewport-height,100dvh)); overflow:hidden;
 }
-.live-chat .paper-panel { min-height:0; min-width:0; padding:12px; overflow:hidden }
-.thread-inbox,.thread-conversation { display:flex; flex-direction:column; gap:8px }
-.thread-head { display:flex; align-items:center; justify-content:space-between; gap:8px }
-.prototype[data-live] .paper-panel .thread-head h2 { font-size:clamp(26px,3vw,36px); margin:0 }
+.cabinet-chat > footer { display:none }
+.cabinet-chat > .cabinet-bar { grid-row:1; width:100%; margin:0 }
+.cabinet-chat .cabinet-layout { grid-row:2; width:calc(100% - 32px); min-height:0; gap:16px }
+.cabinet-chat .cabinet-rail { margin:0; padding-top:8px; height:100%; min-height:0; overflow:auto }
+.cabinet-chat .cabinet-layout > main { display:flex; flex-direction:column; min-height:0; padding:8px 0 }
+.live-chat {
+  flex:1; display:grid; grid-template-columns:clamp(260px,21vw,320px) minmax(0,1fr); gap:8px;
+  min-width:0; min-height:0;
+}
+.live-chat > section { min-height:0; min-width:0; padding:8px; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:#fffdf7 }
+.thread-inbox,.thread-conversation { display:flex; flex-direction:column; gap:6px }
+.thread-head { flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px }
+.prototype[data-live] .thread-head h2 { font-size:clamp(24px,2.5vw,32px); margin:0; min-width:0 }
+.thread-actions { display:flex; align-items:center; gap:2px; flex:none }
+.prototype[data-live] .thread-actions .button { padding-inline:8px; font-size:12px }
+.thread-dialogs { flex:1 }
 .thread-dialogs,.thread-history { min-height:0; overflow:auto; overscroll-behavior:contain }
 .thread-choice {
   width:100%; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
@@ -137,6 +214,8 @@
 .thread-choice small,.thread-choice time { color:var(--muted); font-size:12px; display:block }
 .thread-choice small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .thread-history { position:relative; flex:1; padding:8px; background:#f6eee3; border-radius:12px }
+.thread-history-stack { display:flex; flex-direction:column; min-height:100% }
+.thread-history-stack > :first-child { margin-block-start:auto }
 .thread-date {
   width:fit-content; margin:8px auto; padding:2px 8px; color:var(--muted); background:var(--cream);
   border-radius:8px; font-size:12px;
@@ -156,17 +235,26 @@
 .thread-menu summary { opacity:0 }
 .thread-line:hover .thread-menu summary,.thread-menu:focus-within summary,.thread-menu[open] summary { opacity:1 }
 .thread-conversation [data-social-action=chat-back] { display:none }
-.thread-conversation [data-form=message] { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:end; margin:0 }
+.thread-conversation [data-form=message] { flex:none; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-items:end; margin:0 }
 .thread-conversation [data-form=message] .form-error { grid-column:1/-1; grid-row:2; margin:0 }
 .thread-conversation [data-form=message] .form-error:empty { display:none }
-.thread-conversation textarea { width:100%; min-height:44px; max-height:110px; resize:vertical }
+.prototype[data-live] .thread-conversation [data-form=message] textarea {
+  width:100%; min-height:44px; max-height:110px; resize:vertical; padding:10px;
+}
 .thread-search .proto-form { margin:0; display:flex; flex-wrap:wrap; align-items:end; gap:6px }
+.thread-search { min-height:0; max-height:min(35%,9rem); overflow:auto; overscroll-behavior:contain }
 .thread-search .form-error:empty { display:none }
 .thread-search .proto-form > div { flex:1 1 150px }
 @media (max-width:900px) {
-  .live-chat { height:max(480px,calc(100dvh - 240px - env(safe-area-inset-bottom))); grid-template-columns:minmax(0,1fr) }
+  .cabinet-chat .cabinet-layout { display:grid; grid-template-columns:minmax(0,1fr); width:100%; min-height:0 }
+  .cabinet-chat .cabinet-layout > main { padding:0 }
+  .cabinet-chat > .cabinet-bottom { grid-row:3; position:static }
+  .cabinet-chat :is(a,button,input,select,textarea) { scroll-margin-bottom:0 }
+  .live-chat { grid-template-columns:minmax(0,1fr) }
+  .live-chat > section { border-inline:0; border-radius:0 }
   .live-chat:not(.thread-open) .thread-placeholder,.live-chat.thread-open .thread-inbox { display:none }
-  .thread-conversation [data-social-action=chat-back] { display:inline-flex }
+  .thread-conversation [data-social-action=chat-back] { display:inline-flex; white-space:nowrap; flex:none }
+  .thread-conversation .thread-head h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .thread-menu summary { opacity:1 }
 }
 @media (max-width:600px) {
@@ -175,11 +263,11 @@
   .live-row .live-actions { flex-wrap:wrap }
   .live-auth { grid-template-columns:minmax(0,1fr); margin:12px auto }
   .live-auth aside img { max-height:150px }
+  .prototype[data-live] .event-controls .button { padding-inline:8px }
   .live-password { grid-template-columns:minmax(0,1fr) }
   .live-password button { justify-self:start }
   .calendar-grid { grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px }
   .calendar-grid .live-date,.calendar-grid .calendar-cell.outside { min-height:44px }
-  .live-chat .paper-panel { padding:8px }
   .thread-history { padding:5px }
   .thread-bubble { max-width:calc(100% - 46px) }
 }

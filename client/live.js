@@ -2,6 +2,7 @@ import { api, request } from './api.js';
 import { connectRealtime } from './realtime.js';
 import { mountShell, renderDirectory } from './shell.js';
 import {action as button, avatar, heading, menu, mountMenus} from './ui.js';
+import {mountUniversityPickers, universityPicker} from './university.js';
 
 const $=selector=>document.querySelector(selector);
 const main=()=>$('#prototype-main');
@@ -21,7 +22,10 @@ const submit=text=>`<button class="button primary" type="submit">${text}</button
 const errorBox='<p class="form-error" role="alert"></p>';
 const form=(id,content,text)=>`<form class="proto-form" data-live-form="${id}">${content}${errorBox}${submit(text)}</form>`;
 const panel=(title,content)=>`<section class="paper-panel"><h2>${title}</h2>${content}</section>`;
-const setPage=(html,intro=false)=>{main().innerHTML=(intro?view.intro():'')+html;};
+const setPage=(html,intro=false)=>{
+  main().innerHTML=(intro?view.intro():'')+html;
+  mountUniversityPickers(main());
+};
 const tokenFromLink=()=>new URLSearchParams(location.hash.slice(1)).get('token')??'';
 const options=(rows,display)=>rows.map(item=>[item.id,display(item)]);
 const userOptions=()=>options(members,label);
@@ -100,14 +104,6 @@ function showAuth() {
   }
 }
 
-async function directory() {
-  const universities=await api('/universities');
-  return {
-    universities,
-    dormitories:async id=>id?api('/universities/'+id+'/dormitories'):[],
-    floors:async id=>id?api('/dormitories/'+id+'/floors'):[]
-  };
-}
 const none='— Выбрать —';
 async function showProfile() {
   const {h,field,select}=view;
@@ -119,12 +115,12 @@ async function showProfile() {
       passwordField('newPassword','Новый пароль','new-password',true),'Сменить пароль')));
     return;
   }
-  const [profile,catalog]=await Promise.all([api('/me'),directory()]);
+  const profile=await api('/me');
   shell.updateProfile(profile);
-  const dormitories=await catalog.dormitories(profile.universityId);
+  const dormitories=profile.universityId?await api('/universities/'+profile.universityId+'/dormitories'):[];
   const flags={university:'Вуз',dormitory:'Общежитие',floor:'Этаж',room:'Комната',about:'О себе',interests:'Интересы'};
   const edit=field('Имя','name',profile.name,'text','required maxlength="80"')+field('Username','username',profile.username,'text','required minlength="3" maxlength="24"')+
-    select('Вуз','universityId',[['',none],...options(catalog.universities,x=>x.name)],profile.universityId)+
+    universityPicker(profile.universityId,h)+
     select('Общежитие','dormitoryId',[['',none],...options(dormitories,x=>x.name)],profile.dormitoryId)+
     field('Этаж','floor',profile.floor)+field('Комната','room',profile.room)+field('Интересы через запятую','interests',profile.interests.join(', '))+
     field('О себе','about',profile.about,'text','maxlength="500"')+
@@ -136,17 +132,17 @@ async function showProfile() {
     panel('Личные данные',`<p>${h(profile.email)}</p>`+(profile.floor||profile.room?`<p>${h([profile.floor&&'Этаж '+profile.floor,profile.room&&'Комната '+profile.room].filter(Boolean).join(' · '))}</p>`:''))+'</div>'+
     '<details class="paper-panel live-filters" id="profile-editor"><summary>Редактировать профиль</summary>'+
       form('profile','<div class="form-grid">'+edit+'</div>','Сохранить')+'</details>'+
-    '<details class="paper-panel live-filters"><summary>Видимость профиля</summary>'+form('privacy',Object.entries(flags)
-      .map(([key,text])=>`<label class="live-check"><input type="checkbox" name="${key}"${profile.visibility[key]?' checked':''}> ${text}</label>`).join(''),'Сохранить видимость')+'</details>');
+    '<details class="paper-panel live-filters"><summary>Видимость профиля</summary>'+
+    '<p class="live-muted">Выберите, какие сведения о вас смогут увидеть другие студенты</p>'+form('privacy',Object.entries(flags)
+      .map(([key,text])=>`<label class="live-switch"><span>${text}</span><input type="checkbox" role="switch" name="${key}"${profile.visibility[key]?' checked':''}></label>`).join(''),'Сохранить видимость')+'</details>');
 }
 
 async function showPeople(query) {
   const {h,field}=view;
   const existing=$('[data-live-form=people]');
   if (!existing) {
-    const catalog=await directory();
     setPage(heading('Студенты')+panel('Поиск',form('people',field('Имя или username','query','','search','minlength="2" maxlength="80"')+
-      '<details class="live-filters"><summary>Фильтры</summary>'+view.select('Вуз','universityId',[['','Все вузы'],...options(catalog.universities,x=>x.name)])+
+      '<details class="live-filters"><summary>Фильтры</summary>'+universityPicker(null,h,'Все вузы')+
       field('Интерес','interest')+'</details>','Найти'))+'<div class="live-grid" id="live-people"><p>Введите имя, username или выберите фильтр</p></div>');
   }
   if (!query) return;
@@ -171,8 +167,7 @@ async function showBlock() {
       menu(action('decline','Отклонить',entry.id),'Действия с приглашением'):menu(action('revoke','Отозвать',entry.id),'Действия с приглашением')):''}</div>`).join(''):'<p>Приглашений пока нет</p>'))
     .replace('<section ', '<section id="block-invitations" tabindex="-1" ');
   if (!block) {
-    const {universities}=await directory();
-    const pick=select('Вуз','universityId',[['',none],...options(universities,x=>x.name)])+
+    const pick=universityPicker(null,h)+
       select('Общежитие','dormitoryId',[['',none]])+select('Этаж','floorId',[['',none]],'','required');
     setPage(heading('Мой блок')+invites+'<div class="live-grid">'+panel('Создать блок',form('block',pick+field('Номер блока','label','','text','required maxlength="40"'),'Создать блок')+
       '<div id="live-directory"></div>')+panel('Вступить по коду',form('join',field('Код блока','blockId','','text','required'),'Отправить заявку'))+'</div>'+
@@ -320,7 +315,7 @@ function seriesDialog(plan,occurrence) {
     select('Категория','category',categoryOptions(),plan?.category??'cleaning')+assigneeFields(plan?.assigneeIds)+
     select('Повторение','cadence',[['daily','По дням'],['weekly','По неделям']],plan?.cadence)+
     field('Интервал','interval',plan?.interval??'1','number','required min="1" max="52"')+
-    `<fieldset><legend>Дни при еженедельном повторении</legend>${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((name,i)=>`<label><input type="checkbox" name="weekdays" value="${i+1}"${plan?.weekdays.includes(i+1)?' checked':''}> ${name}</label>`).join('')}</fieldset>`+
+    `<fieldset data-weekdays${plan?.cadence==='weekly'?'':' hidden disabled'}><legend>Дни недели</legend>${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((name,i)=>`<label><input type="checkbox" name="weekdays" value="${i+1}"${plan?.weekdays.includes(i+1)?' checked':''}> ${name}</label>`).join('')}</fieldset>`+
     field('Время · '+block.timezone,'localTime',plan?.localTime??'18:00','time','required')+
     field(plan?'Изменить начиная с даты · ближайшие 30 дней':'Начало','startDate',start,'date','required')+field('Окончание','endDate',plan?.endDate??'','date')+
     (plan?`<input type="hidden" name="version" value="${h(plan.version)}">`:'')+submit('Сохранить'),'series',plan?.id);
@@ -492,11 +487,18 @@ async function onSubmit(event) {
 async function changeDirectory(event) {
   const control=event.target;
   const current=control.form;
+  const weekdays=current?.querySelector('[data-weekdays]');
+  if (control.name==='cadence'&&weekdays) {
+    weekdays.hidden=weekdays.disabled=control.value!=='weekly';
+    return;
+  }
   if (!current||!['profile','block'].includes(current.dataset.liveForm)) return;
+  const blocks=current.parentElement?.querySelector('#live-directory');
   const replace=(name,rows,label)=>current.elements[name].replaceChildren(new Option(none,''),...rows.map(item=>new Option(item[label],item.id)));
   try {
     if (control.name==='universityId') {
       const selected=control.value;
+      blocks?.replaceChildren();
       replace('dormitoryId',[],'name');
       if (current.elements.floorId) replace('floorId',[],'label');
       if (!selected) return;
@@ -505,16 +507,18 @@ async function changeDirectory(event) {
     }
     if (control.name==='dormitoryId'&&current.elements.floorId) {
       const selected=control.value;
+      blocks?.replaceChildren();
       replace('floorId',[],'label');
       if (!selected) return;
       const rows=await api('/dormitories/'+selected+'/floors');
       if (control.value===selected) replace('floorId',rows,'label');
     }
-    if (control.name==='floorId'&&$('#live-directory')) {
+    if (control.name==='floorId'&&blocks) {
       const selected=control.value;
+      blocks.replaceChildren();
       const rows=selected?await api('/floors/'+selected+'/blocks'):[];
       if (control.value!==selected) return;
-      $('#live-directory').innerHTML=rows.length?'<h3>Проверенные блоки на этаже</h3>'+rows.map(item=>`<p>${view.h(item.label)} ${action('choose-block','Подать заявку',item.id)}</p>`).join(''):'';
+      blocks.innerHTML=rows.length?'<h3>Проверенные блоки на этаже</h3>'+rows.map(item=>`<p>${view.h(item.label)} ${action('choose-block','Подать заявку',item.id)}</p>`).join(''):'';
     }
   } catch(error) {setError(current,error);}
 }

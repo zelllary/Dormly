@@ -8,6 +8,8 @@ const param=new URLSearchParams(location.search);
 let view,actor,block,members,main,currentSelection=param.get('select');
 let rows=[],items=[],detail,balances=[],cursor,sessionError,refreshTimer;
 let queryText='',draft='',draftId,unreadOnly=false,throughCursor='0',eventType='',myEvents=false;
+let eventFiltersOpen=false,eventRequest;
+let expenseRequest,eventTypes=[];
 const get=(form,name)=>new FormData(form).get(name)?.toString()??'';
 const keys=new WeakMap();
 function stableKey(form,payload) {
@@ -44,7 +46,9 @@ function render(html) {
 }
 function error(error,form) {
   if(error.status===401) return location.assign('/login');
-  const message=error.message||'Не удалось выполнить действие';
+  const expenseErrors={'Расход уже сторнирован':'Расход уже отменён',
+    'Сначала отмените подтверждённые расчёты':'Сначала отмените подтверждённые погашения'};
+  const message=(page==='expenses'?expenseErrors[error.message]:null)||error.message||'Не удалось выполнить действие';
   const target=form?.querySelector('.form-error')??$('#social-status');
   if(target) target.textContent=message;
   else view.toast(message);
@@ -118,14 +122,20 @@ const showListHistory=async id=>{
     ${entry.after?.title?' · '+h(entry.after.title):''}</p>`).join('')||'<p>Изменений пока нет</p>');
 };
 
-async function showExpenses() {
+async function showExpenses({background=false}={}) {
+  const requestId=expenseRequest=Symbol();
   if(!block) return blankBlock();
-  [rows,balances]=await Promise.all([api(blockPath()+'/expenses'),api(blockPath()+'/balances')]);
-  detail=null;
-  if(currentSelection) {
-    try { detail=await api('/expenses/'+encodeURIComponent(currentSelection)); }
-    catch (error) { if (![400,403,404].includes(error.status)) throw error; }
-  }
+  const selected=currentSelection;
+  const [nextRows,nextBalances,nextDetail]=await Promise.all([
+    api(blockPath()+'/expenses'),api(blockPath()+'/balances'),
+    selected?api('/expenses/'+encodeURIComponent(selected)).catch(error=>{
+      if (![400,403,404].includes(error.status)) throw error;
+      return null;
+    }):null
+  ]);
+  if(expenseRequest!==requestId||background&&refreshBlocked()) return;
+  [rows,balances,detail]=[nextRows,nextBalances,nextDetail];
+  if(detail&&!currentRow(detail.id)) rows.unshift(detail);
   const debtRows=rows=>rows.map(row=>`<div class="live-row"><div class="live-row-body"><p>${h(memberName(row.debtorId))} → ${h(memberName(row.creditorId))} · ${rub(row.amountMinor)}</p>
     <p>${h(currentRow(row.expenseId)?.title??'Расход блока')}</p></div>${row.debtorId===actor.id?
       action('settle','Сообщить о погашении',row.expenseId+':'+row.creditorId):''}</div>`).join('');
@@ -135,30 +145,39 @@ async function showExpenses() {
   const positions=balances.balances.map(row=>`<p>${h(memberName(row.userId))} · ${rub(row.amountMinor)}</p>`).join('');
   render(heading('Расходы',action('expense-new','Добавить расход','',{primary:true}),'Блок '+h(block.label))+
     '<div class="live-grid live-balance">'+total('Вы должны',owed)+total('Вам должны',due)+'</div>'+
-    (detail?`<div id="expense-selected" tabindex="-1">${expenseDetail(detail)}</div>`:currentSelection?unavailable:'')+
-    panel('История расходов',rows.map(row=>`<article class="live-row"><div class="live-row-body"><h3>${h(row.title)}</h3>
-      <p>${h(row.date)} · Оплатил(а) ${h(memberName(row.payerId))}${row.status==='voided'?' · Сторнирован':''}</p>
-      ${action('expense-detail','Подробности',row.id)}</div><strong>${rub(row.amountMinor)}</strong></article>`).join('')||'<p>Расходов пока нет</p>')+
+    (selected&&!detail?unavailable:'')+
+    panel('История расходов',rows.map(row=>`<article class="expense-entry"><div class="live-row"><div class="live-row-body"><h3>${h(row.title)}</h3>
+      <p>${h(row.date)} · Оплатил(а) ${h(memberName(row.payerId))}${row.status==='voided'?' · Отменён':''}</p>
+      ${action('expense-detail',row.id===detail?.id?'Свернуть':'Подробнее',row.id,{attrs:`aria-expanded="${row.id===detail?.id}" aria-controls="expense-${h(row.id)}"`})}</div>
+      <strong>${rub(row.amountMinor)}</strong>${row.id===detail?.id?expenseMenu(detail):''}</div>
+      <div id="expense-${h(row.id)}"${row.id===detail?.id?' class="expense-breakdown"':' hidden'}>${row.id===detail?.id?expenseDetail(detail):''}</div></article>`).join('')||'<p>Расходов пока нет</p>')+
     panel('Расчёты блока',`<details class="live-filters"><summary>Другие обязательства и балансы</summary>${debtRows(balances.debts.filter(row=>row.debtorId!==actor.id&&row.creditorId!==actor.id))||'<p>Других непогашенных долгов нет</p>'}
     ${positions?'<h3>Балансы</h3>'+positions:''}</details>`));
 }
 function expenseDetail(row) {
-  const canRevise=[row.createdBy,row.payerId].includes(actor.id)&&row.status==='active';
   const statuses={pending:'Ожидает подтверждения',confirmed:'Подтверждено',rejected:'Отклонено',reversed:'Отменено'};
   const settlements=row.settlements.map(entry=>{
     const own=actor.id===entry.creditorId||actor.id===entry.debtorId;
     const reversal=row.reversals.find(x=>x.settlementId===entry.id&&x.status==='pending');
+    let actions='';
+    if(entry.status==='pending'&&actor.id===entry.creditorId) {
+      actions=action('settle-confirm','Подтвердить погашение',entry.id)+action('settle-reject','Отклонить',entry.id);
+    } else if(reversal&&own&&actor.id!==reversal.requestedBy) {
+      actions=action('reversal-confirm','Подтвердить отмену',reversal.id)+action('reversal-reject','Отклонить отмену',reversal.id);
+    } else if(entry.status==='confirmed'&&own&&!reversal) {
+      actions=action('reversal-new','Запросить отмену погашения',entry.id);
+    }
     return `<p>${h(memberName(entry.debtorId))} → ${h(memberName(entry.creditorId))} · ${rub(entry.amountMinor)} · ${statuses[entry.status]}${entry.reason?' · '+h(entry.reason):''}
-    ${entry.status==='pending'&&actor.id===entry.creditorId?action('settle-confirm','Подтвердить расчёт',entry.id)+action('settle-reject','Отклонить',entry.id):''}
-    ${entry.status==='confirmed'&&own&&!reversal?action('reversal-new','Запросить отмену расчёта',entry.id):''}
-    ${reversal?' · Запрошена отмена':''}${reversal&&own&&actor.id!==reversal.requestedBy
-      ?action('reversal-confirm','Подтвердить отмену',reversal.id)+action('reversal-reject','Отклонить отмену',reversal.id):''}</p>`;
+    ${reversal?' · Запрошена отмена':''}</p>${actions?`<div class="live-actions">${actions}</div>`:''}`;
   }).join('');
-  return panel(h(row.title),`<p>Оплатил(а) ${h(memberName(row.payerId))} · ${rub(row.amountMinor)} · Ревизия ${row.revision}</p>`+
+  return '<h4>Распределение суммы</h4>'+
     row.shares.map(share=>`<p>${h(memberName(share.userId))} · ${rub(share.amountMinor)}</p>`).join('')+
-    '<h3>Расчёты</h3>'+(settlements||'<p>Погашений пока нет</p>')+
-    menu(action('expense-history','История ревизий',row.id)+(canRevise?action('expense-edit','Исправить расход',row.id,{icon:'edit'})+
-      action('expense-void','Сторнировать расход',row.id,{danger:true}):''),'Действия с расходом'));
+    '<h4>Погашения</h4>'+(settlements||'<p>Погашений пока нет</p>');
+}
+function expenseMenu(row) {
+  const canRevise=[row.createdBy,row.payerId].includes(actor.id)&&row.status==='active';
+  return menu(action('expense-history','История изменений',row.id)+(canRevise?action('expense-edit','Редактировать расход',row.id,{icon:'edit'})+
+    action('expense-void','Отменить расход',row.id,{danger:true}):''),'Действия с расходом');
 }
 function expenseDialog(row,shoppingId) {
   const known=row?.shares??[];
@@ -166,7 +185,7 @@ function expenseDialog(row,shoppingId) {
       ${row?known.some(share=>share.userId===id)?'checked':'':id===actor.id?'checked':''}> ${h(name)}</label>
       <div data-manual${row?'':' hidden'}>${field('Ручная доля, ₽ · '+name,'share-'+id,decimalMoney(known.find(share=>share.userId===id)?.amountMinor),'text',
         moneyInput+(row?'':' disabled'))}</div></div>`).join('');
-  popup(shoppingId?'Перенести покупку в расходы':row?'Исправить расход':'Добавить расход',
+  popup(shoppingId?'Перенести покупку в расходы':row?'Редактировать расход':'Добавить расход',
     (shoppingId?'':field('Название расхода','title',row?.title??'','text','required maxlength="80"'))+
     field('Фактическая сумма, ₽','amountMinor',decimalMoney(row?.amountMinor),'text','required '+moneyInput)+
     field('Категория','category',row?.category??(shoppingId?'Покупки':'Общее'),'text','required maxlength="40"')+
@@ -180,8 +199,14 @@ function expenseDialog(row,shoppingId) {
 const reasonPopup=(title,kind,id)=>popup(title,field('Причина','reason','','text','required maxlength="300"'),kind,id,'Подтвердить');
 async function showExpenseHistory(id) {
   const value=await api('/expenses/'+id+'/history');
-  popup('История расхода',value.revisions.map(row=>`<p>Ревизия ${row.revision} · ${h(row.title)} · ${rub(row.amountMinor)}${row.reason?' · '+h(row.reason):''}</p>`).join('')
-    +value.audit.map(row=>`<p>${h(row.action)} · ${h(timeText(row.createdAt))}${row.reason?' · '+h(row.reason):''}</p>`).join(''));
+  const labels={'expense.create':'Расход добавлен','expense.revise':'Расход изменён','expense.void':'Расход отменён',
+    'settlement.request':'Запрошено подтверждение погашения','settlement.confirmed':'Погашение подтверждено',
+    'settlement.rejected':'Погашение отклонено','settlement.reversal-request':'Запрошена отмена погашения',
+    'settlement.reversal-confirmed':'Отмена погашения подтверждена','settlement.reversal-rejected':'Отмена погашения отклонена'};
+  popup('История изменений',value.revisions.map(row=>`<details class="live-disclosure"><summary>Версия ${row.revision} · ${h(row.title)} · ${rub(row.amountMinor)}</summary>
+    <div><p>${h(row.date)} · Оплатил(а) ${h(memberName(row.payerId))} · Изменил(а) ${h(memberName(row.authorId))}</p>
+    ${row.reason?`<p>${h(row.reason)}</p>`:''}${row.shares.map(share=>`<p>${h(memberName(share.userId))} · ${rub(share.amountMinor)}</p>`).join('')}</div></details>`).join('')
+    +value.audit.map(row=>`<p>${h(labels[row.action]??'Финансовая операция')} · ${h(memberName(row.actorId))} · ${h(timeText(row.createdAt))}${row.reason?' · '+h(row.reason):''}</p>`).join(''));
 }
 
 const chatNames={block:'Чат блока',floor:'Чат этажа',dormitory:'Чат общежития'};
@@ -205,6 +230,8 @@ function paintChatChoice(row) {
   const choice=$(`.thread-choice[data-id="${CSS.escape(row.id)}"]`);
   if (!choice) return;
   const name=peers.get(row.peerUsername)?.name;
+  const title=$('.thread-conversation h2');
+  if(name&&title&&row.id===currentSelection&&title.textContent!==name) title.textContent=name;
   choice.setAttribute('aria-label',[name,chatTitle(row)+(row.unread?' · '+row.unread+' непрочитанных':'')].filter(Boolean).join(' · '));
   choice.innerHTML=chatChoiceContent(row);
 }
@@ -356,7 +383,7 @@ async function showChats({more=false}={}) {
   const selection=document.activeElement===previous&&previous?[previous.selectionStart,previous.selectionEnd]:null;
   const inbox=$('.thread-dialogs');
   if (inbox?.offsetParent) inboxScroll=inbox.scrollTop;
-  const searchOpen=$('.thread-search')?.open;
+  const searchOpen=$('.thread-search')?.hidden===false;
   const focus=document.activeElement;
   const historyFocused=focus===pane;
   const focusedAction=focus?.dataset.socialAction;
@@ -367,26 +394,31 @@ async function showChats({more=false}={}) {
     return `<button class="thread-choice" type="button" data-social-action="chat-select" data-id="${h(row.id)}"
       ${row.id===selected?.id?'aria-current="true"':''}>${chatChoiceContent(row)}</button>`;
   }).join('');
-  const nav=`<section class="paper-panel thread-inbox"><div class="thread-head"><h2>Диалоги</h2>
-    ${menu(action('blocked','Блокировки'),'Настройки диалогов')}</div>
-    ${action('chat-new','Начать диалог','',{primary:true})}<div class="thread-dialogs">${tabs||'<p>Диалогов пока нет</p>'}</div></section>`;
-  const conversation=selected?`<section class="paper-panel thread-conversation">
+  const nav=`<section class="thread-inbox" aria-label="Диалоги"><div class="thread-head"><h2>Диалоги</h2>
+    <div class="thread-actions">${action('chat-new','Начать диалог','',{primary:true})}
+    ${menu(action('blocked','Блокировки'),'Настройки диалогов')}</div></div>
+    <div class="thread-dialogs">${tabs||'<p>Диалогов пока нет</p>'}</div></section>`;
+  const conversation=selected?`<section class="thread-conversation" aria-label="Переписка">
     <header class="thread-head">${action('chat-back','‹ Диалоги','',{attrs:'aria-label="Вернуться к диалогам"'})}
     <h2 tabindex="-1">${h(peers.get(selected.peerUsername)?.name??chatTitle(selected))}</h2>${menu(
       action('chat-find','Поиск по чату')+(selected.kind==='direct'?action('block-user','Заблокировать личные сообщения',selected.peerId):''),'Действия чата')}</header>
-    <details class="thread-search"${searchOpen||query?' open':''}><summary class="sr-only">Поиск по чату</summary>
+    <div class="thread-search"${searchOpen||query?'':' hidden'}>
     ${form('chat-search',field('Поиск по чату','query',query,'search','minlength="2" maxlength="80"'),'Найти')}
-    ${action('chat-reset',query?'Показать переписку':'Закрыть поиск')}</details>
+    ${action('chat-reset',query?'Показать переписку':'Закрыть поиск')}</div>
     <div class="thread-history" tabindex="0" aria-label="История сообщений">
-    ${cursor?action('chat-more','Загрузить более ранние'):''}${chatHistory()||'<p>Сообщений пока нет</p>'}</div>
+    <div class="thread-history-stack">${cursor?action('chat-more','Загрузить более ранние'):''}${chatHistory()||'<p>Сообщений пока нет</p>'}</div></div>
     ${form('message',`<label class="sr-only" for="live-message">Сообщение</label><textarea id="live-message" name="body" rows="1" placeholder="Напишите сообщение" required maxlength="4000">${h(draft)}</textarea>`,'Отправить')}</section>`
-    :'<section class="paper-panel thread-placeholder"><p>Выберите диалог или начните личную переписку</p></section>';
-  render(heading('Чаты')+(missing?unavailable:'')+`<div class="live-chat${selected?' thread-open':''}">${nav}${conversation}</div>`);
+    :'<section class="thread-placeholder"><p>Выберите диалог или начните личную переписку</p></section>';
+  render('<h1 class="sr-only">Чаты</h1>'+(missing?unavailable:'')+`<div class="live-chat${selected?' thread-open':''}">${nav}${conversation}</div>`);
   for(const row of rows) {
     const choice=$(`.thread-choice[data-id="${CSS.escape(row.id)}"]`);
     choice.setAttribute('aria-label', [peers.get(row.peerUsername)?.name,chatTitle(row)+(row.unread?' · '+row.unread+' непрочитанных':'')].filter(Boolean).join(' · '));
   }
   observeChatCards();
+  if(selected?.peerUsername&&!peers.has(selected.peerUsername)&&!chatCardJobs.has(selected.id)) {
+    chatCardQueue.set(selected.id,chatAccessRevision);
+    fillVisibleChats();
+  }
   const nextPane=$('.thread-history');
   if (nextPane) {
     const shown=anchor&&nextPane.querySelector(`[data-message-row="${CSS.escape(anchor.id)}"]`);
@@ -419,37 +451,74 @@ async function showBlocked() {
 }
 
 const eventLabels={platform:'Все аккаунты Dormly',block:'Блок',floor:'Этаж',dormitory:'Общежитие'};
-async function showEvents() {
-  rows=await api((myEvents?'/me/events':'/events')+(eventType?'?type='+encodeURIComponent(eventType):''));
-  let missing=false;
-  if(currentSelection&&!currentRow(currentSelection)&&!myEvents&&!eventType) {
-    try {rows.unshift(await api('/events/'+encodeURIComponent(currentSelection)));}
-    catch(error) {if (![400,403,404].includes(error.status)) throw error;missing=true;}
+const participantForms={one:'участник',few:'участника',many:'участников',other:'участника'};
+const participantRules=new Intl.PluralRules('ru');
+const eventDate=(value,timeZone)=>new Intl.DateTimeFormat('ru',{
+  day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone,timeZoneName:'shortOffset'
+}).format(new Date(value)).replace('GMT','UTC');
+function showEventFilter(open) {
+  eventFiltersOpen=open;
+  $('#event-filter-panel').hidden=!open;
+  $('[data-social-action=event-filter-toggle]').setAttribute('aria-expanded',String(open));
+}
+async function showEvents({background=false}={}) {
+  const requestId=Symbol();
+  eventRequest=requestId;
+  const selected=currentSelection;
+  const list=myEvents;
+  const type=eventType;
+  let nextRows,catalog;
+  try {
+    const results=api((list?'/me/events':'/events')+(type?'?type='+encodeURIComponent(type):''));
+    [nextRows,catalog]=await Promise.all([results,list||type?api('/events'):results]);
+  } catch(error) {
+    if(eventRequest!==requestId) return;
+    throw error;
   }
-  if(currentSelection) rows.sort((a,b)=>Number(b.id===currentSelection)-Number(a.id===currentSelection));
+  if(eventRequest!==requestId) return;
+  let missing=false;
+  if(selected&&!nextRows.some(row=>row.id===selected)&&!list&&!type) {
+    try {nextRows.unshift(await api('/events/'+encodeURIComponent(selected)));}
+    catch(error) {
+      if(eventRequest!==requestId) return;
+      if (![400,403,404].includes(error.status)) throw error;
+      missing=true;
+    }
+  }
+  if(eventRequest!==requestId||background&&refreshBlocked()) return;
+  if(selected) nextRows.sort((a,b)=>Number(b.id===selected)-Number(a.id===selected));
+  rows=nextRows;
+  eventTypes=[...new Set([...catalog,...rows].map(row=>row.type))].sort((a,b)=>a.localeCompare(b,'ru'));
+  const filterValue=$('#event-filter-panel [name=type]')?.value??eventType;
+  const options=[...new Set([...eventTypes,eventType,filterValue])].filter(Boolean);
+  const descriptions=new Set([...document.querySelectorAll('.live-event .live-disclosure[open]')]
+    .map(detail=>detail.closest('.live-event').dataset.eventId));
   render(heading('Мероприятия',action('event-new','Создать мероприятие','',{primary:true}))+
-    '<div class="live-toolbar">'+action('event-all','Все мероприятия','',{attrs:`aria-pressed="${!myEvents}"`})+
+    '<div class="live-toolbar event-controls" role="group" aria-label="Представление мероприятий">'+action('event-all','Все мероприятия','',{attrs:`aria-pressed="${!myEvents}"`})+
     action('event-mine','Мои мероприятия','',{attrs:`aria-pressed="${myEvents}"`})+
-    `<details class="live-filters"${eventType?' open':''}><summary>Фильтры</summary>
-    ${form('event-filter',field('Тип инициативы','type',eventType),'Найти')}</details></div>`+
+    action('event-filter-toggle','Фильтры','',{attrs:`aria-controls="event-filter-panel" aria-expanded="${eventFiltersOpen}"`})+'</div>'+
+    `<section id="event-filter-panel" class="paper-panel live-filter-panel" aria-label="Фильтры мероприятий"${eventFiltersOpen?'':' hidden'}>
+    ${form('event-filter',select('Тип мероприятия','type',[['','Все типы'],...options.map(value=>[value,value])],filterValue)+
+      action('event-filter-reset','Сбросить'),'Применить')}</section>`+
     (missing?unavailable:'')+'<div class="social-events">'+(rows.map(row=>{
       const full=row.capacity!==null&&row.attendees>=row.capacity;
       const started=Date.parse(row.startsAt)<=Date.now();
       const own=row.organizerId===actor.id;
       const organiser=members.find(member=>member.id===row.organizerId)?.name;
       const status=row.cancelledAt?'Отменено':row.joined?'Вы участвуете':started?'Регистрация закрыта':full?'Мест нет':'Открыта запись';
-      return `<article class="paper-panel live-event" aria-label="${h(row.title)}"${row.id===currentSelection?' data-selected':''}>
+      return `<article class="paper-panel live-event" data-event-id="${h(row.id)}" aria-label="${h(row.title)}"${row.id===selected?' data-selected':''}>
       <div class="live-event-art">${row.coverFileId?`<img src="/api/v1/files/${encodeURIComponent(row.coverFileId)}" alt="">`:'<img src="/assets/together.svg" alt="">'}
-      <time datetime="${h(row.startsAt)}">${h(timeText(row.startsAt,row.timezone))}</time></div>
-      <h2>${h(row.title)}</h2><p>${h(row.venue)} · ${h(row.timezone)}</p>
-      <p>${h(row.type)} · ${eventLabels[row.visibility]} · ${row.attendees}${row.capacity===null?'':' из '+row.capacity} · Участники</p>
+      <time datetime="${h(row.startsAt)}">${h(eventDate(row.startsAt,row.timezone))}</time></div>
+      <h2>${h(row.title)}</h2><p class="live-event-venue">${h(row.venue)}</p>
       ${own||organiser?`<p>${own?'Вы организатор':'Организатор · '+h(organiser)}</p>`:''}
+      <p>${h(row.type)} · ${eventLabels[row.visibility]}</p>
+      <p>${row.attendees} ${participantForms[participantRules.select(row.attendees)]}${row.capacity===null?'':' · вместимость '+row.capacity}</p>
       <span class="live-badge${row.joined?' current':''}">${status}</span>
-      <details class="live-filters"><summary>Описание</summary><p>${h(row.description)}</p></details>
+      <details class="live-disclosure"${descriptions.has(row.id)?' open':''}><summary>Описание</summary><div><p>${h(row.description)}</p></div></details>
       <div class="live-actions">${!row.cancelledAt&&(row.joined||!started&&!full)?action('event-join',row.joined?'Отменить участие':'Записаться',row.id,{primary:!row.joined}):''}
       ${menu(action('event-people','Участники',row.id)+(own&&!row.cancelledAt?
         action('event-edit','Изменить событие',row.id,{icon:'edit'})+action('event-cancel','Отменить событие',row.id,{danger:true}):''),'Действия с мероприятием')}</div></article>`;
-    }).join('')||'<p>Доступных мероприятий пока нет</p>')+'</div>');
+    }).join('')||(type?'<p role="status">Мероприятий выбранного типа нет</p>':'<p>Доступных мероприятий пока нет</p>'))+'</div>');
 }
 function eventDialog(row) {
   const timezone=row?.timezone??block?.timezone??Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -461,7 +530,8 @@ function eventDialog(row) {
     `<label for="event-description">Описание</label><textarea id="event-description" name="description" required maxlength="2000">${h(row?.description??'')}</textarea>`+
     field('Начало','startsAt',date,'datetime-local','required')+field('Часовой пояс','timezone',timezone,'text','required')+
     field('Место','venue',row?.venue??'','text','required maxlength="150"')+
-    field('Тип инициативы','type',row?.type??'Встреча','text','required maxlength="40"')+
+    field('Тип мероприятия','type',row?.type??'Встреча','text','required maxlength="40" list="known-event-types"')+
+    `<datalist id="known-event-types">${eventTypes.map(value=>`<option value="${h(value)}"></option>`).join('')}</datalist>`+
     select('Кто увидит','visibility',allowed.map(id=>[id,eventLabels[id]]),row?.visibility??'platform')+
     field('Мест · пусто без лимита','capacity',row?.capacity??'','number','min="1" max="1000"')+
     field('Обложка','cover','','file','accept="image/jpeg,image/png,image/webp"')+
@@ -507,7 +577,12 @@ async function preferences() {
 }
 
 const show={shopping:showShopping,expenses:showExpenses,chats:showChats,events:showEvents,notifications:showNotices};
-async function reload() { await show[page](); }
+async function reload(options) { await show[page](options); }
+function refreshBlocked() {
+  const active=document.activeElement;
+  return $('#preview-dialog').open||document.querySelector('[data-busy],.live-menu[open],[data-menu-press]')||
+    (active?.matches(page==='chats'?'input,textarea,select':'input,textarea,select,summary,button,a')&&active.id!=='live-message');
+}
 const riskConfirm=text=>window.confirm(text);
 
 async function clicked(event) {
@@ -515,6 +590,7 @@ async function clicked(event) {
   if(!control||control.disabled) return;
   const id=control.dataset.id;
   const code=control.dataset.socialAction;
+  if(code==='event-filter-toggle') {showEventFilter(!eventFiltersOpen);return;}
   const row=currentRow(id);
   const item=items.find(item=>item.id===id);
   control.disabled=true;
@@ -538,24 +614,37 @@ async function clicked(event) {
       case 'expense-transfer': return expenseDialog(null,id);
       case 'expense-new': return expenseDialog();
       case 'expense-edit': return expenseDialog(detail);
-      case 'expense-detail': rememberSelection(id);await showExpenses();$('#expense-selected')?.focus();return;
+      case 'expense-detail':
+        rememberSelection(currentSelection===id?null:id);
+        await showExpenses();
+        main().querySelector(`[data-social-action="expense-detail"][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+        return;
       case 'expense-history': return await showExpenseHistory(id);
-      case 'expense-void': return reasonPopup('Сторнировать расход','expense-void',id);
+      case 'expense-void':
+        return popup('Отменить расход',
+          '<p>Расход останется в истории. Долги по нему будут сняты, а заявки на погашение, ожидающие подтверждения, будут отклонены.</p>'+
+          '<p>Если погашение уже подтверждено, сначала потребуется отменить это погашение.</p>'+
+          version(detail.version)+field('Причина','reason','','text','required maxlength="300"'),'expense-void',id,'Отменить расход');
       case 'settle': return popup('Сообщить о погашении',field('Сумма, ₽','amountMinor','','text','required '+moneyInput),'settle',id,'Отправить');
-      case 'settle-reject': return reasonPopup('Отклонить расчёт','settle-reject',id);
+      case 'settle-reject': return reasonPopup('Отклонить погашение','settle-reject',id);
       case 'settle-confirm':
         if(!riskConfirm('Подтвердить получение суммы?')) return;
         await save('/settlements/'+id+'/confirm'); break;
-      case 'reversal-new': return reasonPopup('Запросить отмену расчёта','reversal-new',id);
+      case 'reversal-new': return reasonPopup('Запросить отмену погашения','reversal-new',id);
       case 'reversal-confirm':
       case 'reversal-reject':
         if(!riskConfirm('Подтвердить решение по отмене расчёта?')) return;
         await save('/settlement-reversals/'+id+'/'+code.slice('reversal-'.length)); break;
       case 'chat-select': if(id!==currentSelection) await switchChat(id);return;
       case 'chat-back': return await switchChat(null,{record:false,returnTo:currentSelection});
-      case 'chat-find': $('.thread-search').open=true;$('.thread-search input').focus();return;
+      case 'chat-find': $('.thread-search').hidden=false;$('.thread-search input').focus();return;
       case 'chat-new': return popup('Личный диалог',field('Username собеседника','username','','text','required maxlength="25"'),'chat-new','','Открыть');
-      case 'chat-reset': queryText='';$('.thread-search').open=false;break;
+      case 'chat-reset':
+        queryText='';
+        $('.thread-search').hidden=true;
+        await reload();
+        $('.thread-conversation .thread-head summary')?.focus({preventScroll:true});
+        return;
       case 'chat-more': return await showChats({more:true});
       case 'message-copy': await navigator.clipboard.writeText(item.body);view.toast('Сообщение скопировано');return;
       case 'message-edit': return popup('Изменить сообщение',`<label for="message-edit-body">Текст</label>
@@ -575,8 +664,18 @@ async function clicked(event) {
         view.toast('Личные сообщения заблокированы'); return;
       case 'event-new': return eventDialog();
       case 'event-edit': return eventDialog(row);
-      case 'event-all': myEvents=false;break;
-      case 'event-mine': myEvents=true;break;
+      case 'event-filter-reset':
+        eventType='';
+        $('#event-filter-panel [name=type]').value='';
+        await reload();
+        $('#event-filter-panel [name=type]')?.focus({preventScroll:true});
+        return;
+      case 'event-all':
+      case 'event-mine':
+        myEvents=code==='event-mine';
+        await reload();
+        if(myEvents===(code==='event-mine')) $(`[data-social-action="${code}"]`)?.focus({preventScroll:true});
+        return;
       case 'event-cancel': return reasonPopup('Отменить мероприятие','event-cancel',id);
       case 'event-join': await save('/events/'+id+'/participation',undefined,row.joined?'DELETE':'POST');break;
       case 'event-people': {
@@ -643,7 +742,7 @@ async function submitted(event) {
         break;
       }
       case 'expense-void':
-        await save('/expenses/'+id+'/void',{version:detail.version,reason:get(form,'reason')});break;
+        await save('/expenses/'+id+'/void',{version:v(),reason:get(form,'reason')});break;
       case 'settle': {
         const [expenseId,creditorId]=id.split(':');
         const payload={debtorId:actor.id,creditorId,amountMinor:minorUnits(get(form,'amountMinor'))};
@@ -706,7 +805,11 @@ async function submitted(event) {
         break;
       }
       case 'event-cancel': await save('/events/'+id+'/cancel',{version:currentRow(id).version,reason:get(form,'reason')});break;
-      case 'event-filter': eventType=get(form,'type').trim();return await reload();
+      case 'event-filter':
+        eventType=get(form,'type').trim();
+        await reload();
+        $('#event-filter-panel [name=type]')?.focus({preventScroll:true});
+        return;
       case 'preferences':
         await save('/me/notification-preferences',Object.fromEntries(Object.keys(noticeLabels).map(key=>[key,values.has(key)])),'PATCH');break;
       default:return;
@@ -725,8 +828,25 @@ async function submitted(event) {
 
 export async function mountSocial(context) {
   ({view,actor,block,members,main}=context);
-  if(page==='chats') document.body.classList.add('cabinet-chat');
+  if(page==='chats') {
+    document.body.classList.add('cabinet-chat');
+    const viewport=window.visualViewport;
+    if(viewport) {
+      const fit=()=>{
+        if(viewport.scale===1) document.body.style.setProperty('--chat-viewport-height',viewport.height+'px');
+        else document.body.style.removeProperty('--chat-viewport-height');
+      };
+      viewport.addEventListener('resize',fit);
+      fit();
+    }
+  }
   document.addEventListener('click',clicked);
+  if(page==='events') document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&eventFiltersOpen&&event.target.closest('.event-controls,#event-filter-panel')) {
+      showEventFilter(false);
+      $('[data-social-action=event-filter-toggle]').focus({preventScroll:true});
+    }
+  });
   document.addEventListener('submit',submitted);
   document.addEventListener('change',event=>{
     if(event.target.name==='split'&&event.target.form) {
@@ -754,6 +874,8 @@ export async function mountSocial(context) {
     accessLost||=revoked;
     if(revoked) {
       if(page==='chats') clearChatAccess();
+      if(page==='events') eventRequest=null;
+      if(page==='expenses') expenseRequest=null;
       if($('#preview-dialog').open) view.closeDialog();
       main().textContent='Обновление доступа…';
     }
@@ -769,14 +891,13 @@ export async function mountSocial(context) {
             if (page==='chats') clearChatAccess();
           }
         }
-        const active=document.activeElement;
+        const force=accessLost;
         if(accessLost) {
           if($('#preview-dialog').open) view.closeDialog();
           main().textContent='Обновление доступа…';
           accessLost=false;
-        } else if($('#preview-dialog').open||document.querySelector('[data-busy],.live-menu[open],[data-menu-press]')||
-          (active?.matches(page==='chats'?'input,textarea,select':'input,textarea,select,summary,button,a')&&active.id!=='live-message')) return;
-        if(!sessionError) await reload();
+        } else if(refreshBlocked()) return;
+        if(!sessionError) await reload({background:!force});
       } catch(cause) {
         if(cause.status===401) {sessionError=true;return location.assign('/login');}
         if(cause.status===404&&(page==='shopping'||page==='expenses')) {

@@ -35,7 +35,7 @@ export function minorUnits(value) {
 }
 
 export function mountMenus() {
-  let opened, touch, pressedRow, timer, suppressClick=false;
+  let opened, openingPoint, touch, pressedRow, timer, suppressClick=false;
   const summary=menu=>menu.firstElementChild;
   function close(focus=false) {
     if (!opened) return;
@@ -44,16 +44,25 @@ export function mountMenus() {
     summary(opened).setAttribute('aria-expanded','false');
     opened=null;
   }
+  function position(menu, point) {
+    const box=menu.lastElementChild, rect=summary(menu).getBoundingClientRect();
+    const nav=document.querySelector('.cabinet-bottom')?.getBoundingClientRect();
+    const bottom=nav?.height&&nav.top>rect.top?Math.min(nav.top,innerHeight):innerHeight;
+    if(!point&&(rect.bottom<=0||rect.top>=bottom)) return close();
+    box.style.maxHeight=Math.max(0,bottom-16)+'px';
+    const x=point?.x??rect.right-box.offsetWidth;
+    const y=point?.y??(rect.bottom+4+box.offsetHeight<=bottom-8?rect.bottom+4:rect.top-box.offsetHeight-4);
+    box.style.left=Math.max(8,Math.min(x,innerWidth-box.offsetWidth-8))+'px';
+    box.style.top=Math.max(8,Math.min(y,bottom-box.offsetHeight-8))+'px';
+  }
   function open(menu, point, focus=true) {
     if (opened!==menu) close();
     opened=menu;
+    openingPoint=point;
     menu.open=true;
     summary(menu).setAttribute('aria-expanded','true');
-    const box=menu.lastElementChild, rect=summary(menu).getBoundingClientRect();
-    const x=point?.x??rect.right-box.offsetWidth, y=point?.y??rect.bottom+4;
-    box.style.left=Math.max(8,Math.min(x,innerWidth-box.offsetWidth-8))+'px';
-    box.style.top=Math.max(8,Math.min(y,innerHeight-box.offsetHeight-8))+'px';
-    if (focus) box.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+    position(menu,point);
+    if (focus&&opened) menu.lastElementChild.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
   }
   document.addEventListener('click',event=>{
     if (suppressClick) {suppressClick=false;event.preventDefault();event.stopPropagation();return;}
@@ -68,6 +77,11 @@ export function mountMenus() {
   document.addEventListener('focusin',event=>{if(opened&&!opened.contains(event.target))close();});
   document.addEventListener('keydown',event=>{
     if (!opened) return;
+    const modal=event.target.closest?.('dialog[open]');
+    if (!opened.isConnected||!opened.open||modal&&!modal.contains(opened)) {
+      close();
+      return;
+    }
     if (event.key==='Escape') {event.preventDefault();event.stopPropagation();close(true);return;}
     if (!opened.contains(event.target)||!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
     const buttons=[...opened.querySelectorAll('button:not(:disabled)')];
@@ -107,5 +121,9 @@ export function mountMenus() {
   },{passive:true});
   for(const type of ['pointerup','pointercancel']) document.addEventListener(type,clearTouch,{passive:true});
   window.addEventListener('resize',()=>close(true));
-  document.addEventListener('scroll',event=>{if(opened&&!opened.contains(event.target))close();},true);
+  document.addEventListener('scroll',event=>{
+    if(!opened||opened.contains(event.target)) return;
+    if(openingPoint||!opened.isConnected) close();
+    else position(opened);
+  },true);
 }

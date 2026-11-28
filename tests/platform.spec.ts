@@ -33,7 +33,8 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
     await expect(page).toHaveURL('/app/block');
   }
   async function block(page:Page,label:string) {
-    await page.getByLabel('Вуз',{exact:true}).selectOption({label:'Учебный университет'});
+    await page.getByRole('button',{name:/^Выбрать вуз/}).click();
+    await page.getByRole('button',{name:'Учебный университет · Москва'}).click();
     await page.getByLabel('Общежитие',{exact:true}).selectOption({label:'Учебное общежитие'});
     await page.getByLabel('Этаж',{exact:true}).selectOption({label:'3'});
     await page.getByLabel('Номер блока').fill(label);
@@ -43,7 +44,79 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
     return (await code.textContent())!;
   }
   await account(userA,'anna');
+  await userA.goto('/app/profile');
+  const profileEditor=userA.getByText('Редактировать профиль',{exact:true});
+  await profileEditor.click();
+  const university=userA.getByRole('button',{name:/^Выбрать вуз/});
+  await university.click();
+  const universityQuery=userA.getByRole('searchbox',{name:'Поиск вуза по названию'});
+  await universityQuery.fill('учебный');
+  await expect(userA.getByRole('button',{name:'Учебный университет · Москва'})).toBeVisible();
+  await universityQuery.press('ArrowDown');
+  await userA.keyboard.press('Enter');
+  await expect(university).toHaveAccessibleName('Выбрать вуз · Учебный университет');
+  const dormitory=userA.getByRole('combobox',{name:'Общежитие',exact:true});
+  await dormitory.selectOption({label:'Учебное общежитие'});
+  await userA.locator('[data-live-form=profile]').getByRole('button',{name:'Сохранить',exact:true}).click();
+  await expect(userA.getByText('Профиль сохранён')).toBeVisible();
+  await userA.reload();
+  await profileEditor.click();
+  await expect(university).toHaveAccessibleName('Выбрать вуз · Учебный университет');
+  await expect(dormitory.locator('option:checked')).toHaveText('Учебное общежитие');
+  await university.click();
+  await userA.getByRole('button',{name:'Очистить выбор'}).click();
+  await expect(dormitory).toHaveValue('');
+  await university.click();
+  await universityQuery.fill('неттакоговуза');
+  await expect(userA.getByText('По этому названию ничего не найдено',{exact:true})).toBeVisible();
+  await universityQuery.press('Escape');
+  await expect(university).toHaveAttribute('aria-expanded','false');
+  await expect(university).toBeFocused();
+  await profileEditor.click();
+  const privacy=userA.getByText('Видимость профиля',{exact:true});
+  await privacy.click();
+  const visibility=userA.getByRole('switch',{name:'Вуз',exact:true});
+  const original=await visibility.isChecked();
+  for(const width of [320,390,1440]) {
+    await userA.setViewportSize({width,height:800});
+    const geometry=await visibility.evaluate(input=>{
+      const label=input.closest('label')!;
+      const text=label.querySelector('span')!.getBoundingClientRect();
+      const control=input.getBoundingClientRect();
+      const form=label.closest('form')!.getBoundingClientRect();
+      const submit=label.closest('form')!.querySelector('button')!.getBoundingClientRect();
+      return {width:control.width,height:control.height,labelHeight:label.getBoundingClientRect().height,
+        rightAligned:Math.abs(form.right-control.right)<1,fullButton:Math.abs(form.width-submit.width)<1,
+        separated:text.right<control.left,overflow:document.documentElement.scrollWidth>innerWidth};
+    });
+    expect(geometry).toMatchObject({width:38,height:22,separated:true,overflow:false,rightAligned:true,fullButton:true});
+    expect(geometry.labelHeight).toBeGreaterThanOrEqual(44);
+  }
+  await visibility.focus();
+  await userA.keyboard.press('Space');
+  await expect(visibility).toBeChecked({checked:!original});
+  await userA.getByRole('button',{name:'Сохранить видимость'}).click();
+  await expect(userA.getByText('Настройки видимости сохранены')).toBeVisible();
+  await userA.reload();
+  await privacy.click();
+  await expect(visibility).toBeChecked({checked:!original});
+  await userA.goto('/app/block');
   const blockId=await block(userA,'A-'+tag);
+  const listsURL='**/blocks/'+blockId+'/shopping-lists';
+  await userA.route(listsURL,route=>route.fulfill({status:503,json:{error:{message:'Ошибка проверки'}}}));
+  await userA.goto('/app');
+  const shopping=userA.locator('[data-home-card=shopping]');
+  const retry=shopping.getByRole('button',{name:'Повторить'});
+  await retry.evaluate(el=>el.setAttribute('data-test-original','true'));
+  await Promise.all([
+    userA.waitForResponse(response=>response.url().endsWith('/shopping-lists')&&response.status()===503),
+    userA.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+  ]);
+  await expect(retry).toHaveAttribute('data-test-original','true');
+  await userA.unroute(listsURL);
+  await retry.click();
+  await expect(shopping.getByText('Активных списков пока нет')).toBeVisible();
+  await userA.goto('/app/block');
   await account(userB,'boris');
   await userB.getByLabel('Код блока').fill(blockId);
   await userB.getByRole('button',{name:'Отправить заявку'}).click();
@@ -55,6 +128,11 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
   await userB.goto('/app/tasks');
   await userA.getByRole('button',{name:'Новая задача'}).click();
   const dialog=userA.getByRole('dialog');
+  const assignee=dialog.getByRole('checkbox',{name:'boris · @boris'+tag});
+  expect(await assignee.evaluate(el=>{
+    const {width,height,padding}=getComputedStyle(el);
+    return [width,height,padding];
+  })).toEqual(['18px','18px','0px']);
   const title='Дежурство '+tag;
   await dialog.getByLabel('Название',{exact:true}).fill(title);
   await dialog.getByLabel('boris · @boris'+tag).check();
@@ -80,6 +158,15 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
   await expect(userA.locator('.calendar-grid .today')).toHaveCount(1);
   await expect.poll(()=>userA.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await userA.getByRole('button',{name:'Повторяющееся дежурство'}).click();
+  const recurrence=userA.getByRole('dialog');
+  const weekdays=recurrence.locator('[data-weekdays]');
+  await expect(weekdays).toBeHidden();
+  await recurrence.getByLabel('Повторение').selectOption('weekly');
+  await expect(weekdays).toBeVisible();
+  await recurrence.getByRole('checkbox',{name:'Пн',exact:true}).check();
+  await recurrence.getByLabel('Повторение').selectOption('daily');
+  await expect(weekdays).toBeHidden();
+  await expect(recurrence.locator('[name=weekdays]').first()).toBeDisabled();
   await userA.getByRole('dialog').getByLabel('Название',{exact:true}).fill('Повтор '+tag);
   await userA.getByRole('dialog').getByRole('button',{name:'Сохранить'}).click();
   await expect(userA.getByRole('dialog')).toHaveCount(0);
