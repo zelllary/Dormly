@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-28",
+  "sourceCommit": "e78a1630c535cdae9fd5cead45f31f3d45348ea7",
+  "sourceRef": "origin/frontend/implementation",
+  "runtime": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4",
+  "stages": [
+    {
+      "name": "01-npm-ci",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 145.71,
+      "log": "01-npm-ci.log"
+    },
+    {
+      "name": "02-typecheck",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 17.31,
+      "log": "02-typecheck.log"
+    },
+    {
+      "name": "03-unit",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 1.29,
+      "log": "03-unit.log"
+    },
+    {
+      "name": "04-docker-version",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 0.2,
+      "log": "04-docker-version.log"
+    }
+  ],
+  "limits": [
+    "Port 8025 belongs to an existing process; no service was replaced"
+  ],
+  "nodeArchive": {
+    "filename": "node-v24.22.3-win-x64.zip",
+    "sha256": "e612af99f626ab415ea225af6bce5c971feb448cb5cae250bb1c3fa50c5f7d9f",
+    "source": "https://nodejs.org/dist/latest-v24.x/"
+  },
+  "nodeVersion": "v24.22.3",
+  "nodeDirectory": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\node-v24.22.3-win-x64"
+}

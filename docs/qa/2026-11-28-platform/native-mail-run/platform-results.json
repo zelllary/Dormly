@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-28",
+  "sourceCommit": "e78a1630c535cdae9fd5cead45f31f3d45348ea7",
+  "sourceRef": "origin/frontend/implementation",
+  "runtime": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4",
+  "stages": [
+    {
+      "name": "04-docker-version",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 0.19,
+      "log": "04-docker-version.log"
+    },
+    {
+      "name": "99-cleanup",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 0.36,
+      "log": "99-cleanup.log"
+    }
+  ],
+  "limits": [
+    "URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>"
+  ],
+  "nodeVersion": "v24.22.3",
+  "nodeDirectory": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\node-v24.22.3-win-x64",
+  "testHarnessPortOverride": {
+    "originalMailpit": 8025,
+    "mailpit": 18025,
+    "smtp": 11025,
+    "postgres": 15435,
+    "helperOriginalSha256": "899d00f6c7a95458e8e755be704a02ca3531d271212d39859158f4a8898dc0da",
+    "helperAdaptedSha256": "895d8d4f45c97f04c1562635af4692d5384ac19a21813f088fcd079aa74dc05b"
+  },
+  "composeProject": "dormly-qa-391eb57146"
+}

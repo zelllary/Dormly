@@ -1,0 +1,15 @@
+{
+  "sourceCommit": "e78a1630c535cdae9fd5cead45f31f3d45348ea7",
+  "scenario": "LIVE-RUB-01",
+  "input": "1 200,50",
+  "expectedMinor": "120050",
+  "controlMinor": "120050",
+  "validity": {
+    "valid": false,
+    "patternMismatch": true,
+    "pattern": "[0-9]{1,10}([.,][0-9]{1,2})?"
+  },
+  "dialogStillOpen": true,
+  "retainedInput": "1 200,50",
+  "itemCount": 1
+}

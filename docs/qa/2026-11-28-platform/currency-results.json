@@ -1,0 +1,117 @@
+{
+  "date": "2026-11-28",
+  "sourceCommit": "e78a1630c535cdae9fd5cead45f31f3d45348ea7",
+  "sourcePath": "client/ui.js",
+  "sourceSha256Normalized": "84224d83b4256f47f1240c67c9d4c1d659ecaea2b8765396124f01546b3edcec",
+  "method": "Execute original ES module in available Node REPL; no DOM or server",
+  "cases": [
+    {
+      "id": "RUB-01",
+      "function": "minorUnits",
+      "input": "1200",
+      "expected": "120000",
+      "actual": "120000",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-02",
+      "function": "minorUnits",
+      "input": "1200,50",
+      "expected": "120050",
+      "actual": "120050",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-03",
+      "function": "minorUnits",
+      "input": "1200.50",
+      "expected": "120050",
+      "actual": "120050",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-04",
+      "function": "minorUnits",
+      "input": " 1200,50 ",
+      "expected": "120050",
+      "actual": "120050",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-05",
+      "function": "minorUnits",
+      "input": "1 200,50",
+      "expected": "120050",
+      "actual": "throws",
+      "error": "Введите сумму в рублях с точностью до двух знаков после запятой",
+      "status": "failed"
+    },
+    {
+      "id": "RUB-06",
+      "function": "minorUnits",
+      "input": "1,005",
+      "expected": "throws",
+      "actual": "throws",
+      "error": "Введите сумму в рублях с точностью до двух знаков после запятой",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-07",
+      "function": "minorUnits",
+      "input": "-1",
+      "expected": "throws",
+      "actual": "throws",
+      "error": "Введите сумму в рублях с точностью до двух знаков после запятой",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-08",
+      "function": "minorUnits",
+      "input": "1e3",
+      "expected": "throws",
+      "actual": "throws",
+      "error": "Введите сумму в рублях с точностью до двух знаков после запятой",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-09",
+      "function": "minorUnits",
+      "input": "",
+      "expected": "",
+      "actual": "",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-10",
+      "function": "minorUnits",
+      "input": "0",
+      "expected": "0",
+      "actual": "0",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-11",
+      "function": "decimalMoney",
+      "input": "120050",
+      "expected": "1200,50",
+      "actual": "1200,50",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-12",
+      "function": "decimalMoney",
+      "input": null,
+      "expected": "",
+      "actual": "",
+      "status": "passed"
+    },
+    {
+      "id": "RUB-13",
+      "function": "minorUnits",
+      "input": "9999999999,99",
+      "expected": "999999999999",
+      "actual": "999999999999",
+      "status": "passed"
+    }
+  ]
+}

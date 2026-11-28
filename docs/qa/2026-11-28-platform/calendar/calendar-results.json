@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-28",
+  "sourceCommit": "e78a1630c535cdae9fd5cead45f31f3d45348ea7",
+  "method": "Headless Edge via Playwright; actual date plus emulated year boundary; static HTML demo only",
+  "browser": "158.0.4370.33",
+  "timezone": "Europe/Moscow",
+  "prototypeSha256": "9a58bf995e6c05e505d3f9982e50a71577e1fbf556960c017e629dc5a6b668ba",
+  "cases": [
+    {
+      "id": "CAL-actual",
+      "status": "passed",
+      "expected": {
+        "month": "ноябрь 2026",
+        "today": [
+          "28"
+        ]
+      },
+      "actual": {
+        "localDate": [
+          2026,
+          11,
+          28
+        ],
+        "month": "ноябрь 2026",
+        "today": [
+          "28"
+        ]
+      }
+    },
+    {
+      "id": "CAL-year-boundary",
+      "status": "passed",
+      "expected": {
+        "month": "январь 2027",
+        "today": [
+          "2"
+        ]
+      },
+      "actual": {
+        "localDate": [
+          2027,
+          1,
+          2
+        ],
+        "month": "январь 2027",
+        "today": [
+          "2"
+        ]
+      }
+    },
+    {
+      "id": "CAL-previous-month",
+      "status": "passed",
+      "expected": {
+        "month": "декабрь 2026",
+        "today": []
+      },
+      "actual": {
+        "localDate": [
+          2027,
+          1,
+          2
+        ],
+        "month": "декабрь 2026",
+        "today": []
+      }
+    }
+  ]
+}

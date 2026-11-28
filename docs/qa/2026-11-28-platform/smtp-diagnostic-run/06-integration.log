@@ -1,0 +1,31 @@
+
+> test:integration
+> node --env-file-if-exists=config/.env --import tsx --test tests/*.integration.ts
+
+config/.env not found. Continuing without it.
+config/.env not found. Continuing without it.
+QA_SMTP_ERROR {"name":"Error","code":"ETIMEDOUT","command":"CONN"}
+QA_MAIL_TIMEOUT_DIAGNOSTICS {"email":"denis38fcfd2001@example.test","matchedMailpitMessages":0,"jobs":[{"kind":"verify","status":"pending","attempts":2,"available_at":"2026-11-28T20:43:59.092Z","lease_until":"2026-11-28T20:44:59.093Z"}]}
+✖ PostgreSQL, SMTP, block isolation, conflict handling, realtime, restart and recovery (35661.3657ms)
+config/.env not found. Continuing without it.
+✔ shopping, exact expenses, conversations, event capacity and durable notifications (4480.4575ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36650.6506
+
+✖ failing tests:
+
+test at tests\platform.integration.ts:1:992
+✖ PostgreSQL, SMTP, block isolation, conflict handling, realtime, restart and recovery (35661.3657ms)
+  Error: Test message was not delivered
+      at mailLink (C:\Users\LECOO\AppData\Local\Temp\dormly-platform-qa-20261128-5elcgbw4\checkout\tests\helpers.ts:35:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async register (C:\Users\LECOO\AppData\Local\Temp\dormly-platform-qa-20261128-5elcgbw4\checkout\tests\platform.integration.ts:51:16)
+      at async TestContext.<anonymous> (C:\Users\LECOO\AppData\Local\Temp\dormly-platform-qa-20261128-5elcgbw4\checkout\tests\platform.integration.ts:89:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

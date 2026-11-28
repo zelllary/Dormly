@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-29",
+  "startedAt": "2026-11-29T00:07:29.275309+03:00",
+  "sourceCommit": "e78a1630c535cdae9fd5cead45f31f3d45348ea7",
+  "sourceRef": "origin/frontend/implementation",
+  "runtime": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4",
+  "stages": [
+    {
+      "name": "04-docker-version",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 0.23,
+      "log": "04-docker-version.log"
+    },
+    {
+      "name": "05-test-services",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 3.48,
+      "log": "05-test-services.log"
+    },
+    {
+      "name": "07-e2e",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 58.31,
+      "log": "07-e2e.log"
+    },
+    {
+      "name": "99-cleanup",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 1.3,
+      "log": "99-cleanup.log"
+    }
+  ],
+  "limits": [],
+  "nodeVersion": "v24.22.3",
+  "nodeDirectory": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\node-v24.22.3-win-x64",
+  "testHarnessPortOverride": {
+    "originalMailpit": 8025,
+    "mailpit": 18025,
+    "smtp": 11025,
+    "postgres": 15435,
+    "helperOriginalSha256": "899d00f6c7a95458e8e755be704a02ca3531d271212d39859158f4a8898dc0da",
+    "helperAdaptedSha256": "895d8d4f45c97f04c1562635af4692d5384ac19a21813f088fcd079aa74dc05b"
+  },
+  "composeProject": "dormly-qa-0ab35b8e27",
+  "nativeMailpit": {
+    "version": "1.27.10",
+    "sha256": "8b38b1c2f725f86843b955676a4c4b78b543a688508e581d11543b0419cb0e4f",
+    "source": "https://github.com/axllent/mailpit/releases/download/v1.27.10/mailpit-windows-amd64.zip",
+    "reason": "Docker-forwarded SMTP intermittently timed out; native process uses same version"
+  },
+  "additionalQaSpecSha256": "766d9e362a6b969c3e2da09ea9144bc697c0383103971d9f9aa680d59c2c5338",
+  "browserTestTimeoutMs": 180000,
+  "existingBrowserOnly": true,
+  "nativeMailpitStopped": true,
+  "completedAt": "2026-11-29T00:08:33.556534+03:00"
+}

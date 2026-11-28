@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-28",
+  "sourceCommit": "e78a1630c535cdae9fd5cead45f31f3d45348ea7",
+  "sourceRef": "origin/frontend/implementation",
+  "runtime": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4",
+  "stages": [
+    {
+      "name": "04-docker-version",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 0.23,
+      "log": "04-docker-version.log"
+    },
+    {
+      "name": "05-test-services",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 3.76,
+      "log": "05-test-services.log"
+    },
+    {
+      "name": "06-integration",
+      "exitCode": 1,
+      "status": "failed",
+      "seconds": 37.0,
+      "log": "06-integration.log"
+    },
+    {
+      "name": "99-cleanup",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 1.53,
+      "log": "99-cleanup.log"
+    }
+  ],
+  "limits": [
+    "Browser tests intentionally skipped in this integration diagnostic run"
+  ],
+  "nodeVersion": "v24.22.3",
+  "nodeDirectory": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\node-v24.22.3-win-x64",
+  "smtpObservationHookSha256": "827d8e10d50fee2d51671cf13d933a9127fdf85987a2da824edfe49367dac24a",
+  "mailTimeoutDiagnosticsSha256": "acff661fe4284045a70597972b1f609e0171b43b73518ebd26f626ba5ccc7e04",
+  "testHarnessPortOverride": {
+    "originalMailpit": 8025,
+    "mailpit": 18025,
+    "smtp": 11025,
+    "postgres": 15435,
+    "helperOriginalSha256": "899d00f6c7a95458e8e755be704a02ca3531d271212d39859158f4a8898dc0da",
+    "helperAdaptedSha256": "bab384a0a10a594fe91a243fef9a8c87469ec2976bf1349440ace153d1565051"
+  },
+  "composeProject": "dormly-qa-cfc18307cc"
+}

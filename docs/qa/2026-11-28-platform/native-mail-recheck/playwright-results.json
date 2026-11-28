@@ -1,0 +1,325 @@
+{
+  "config": {
+    "configFile": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\qa.playwright.config.ts",
+    "rootDir": "C:/Users/LECOO/AppData/Local/Temp/dormly-platform-qa-20261128-5elcgbw4/checkout/tests",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/docs/qa/2026-11-28-platform/native-mail-recheck/playwright-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/LECOO/AppData/Local/Temp/dormly-platform-qa-20261128-5elcgbw4/checkout/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.ts"
+        ],
+        "timeout": 70000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node --env-file-if-exists=config/.env --import tsx tests/e2e-server.ts",
+      "url": "http://127.0.0.1:3211/api/v1/health/ready",
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "platform.spec.ts",
+      "file": "platform.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "A and B share server tasks, C has no access, standalone demo still loads",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 70000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 75019,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 70000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 70000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 70000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\platform.spec.ts",
+                        "column": 74,
+                        "line": 30
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: 'Привет, clara!' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: 'Привет, clara!' })\u001b[22m\n\n\n  28 |     await page.locator('form').getByRole('button',{name:'Войти'}).click();\n  29 |     await expect(page).toHaveURL('/app');\n> 30 |     await expect(page.getByRole('heading',{name:'Привет, '+prefix+'!'})).toBeVisible();\n     |                                                                          ^\n  31 |     await expect(page.getByRole('link',{name:'Открыть «Мой блок»'})).toBeVisible();\n  32 |     await page.getByRole('link',{name:'Открыть «Мой блок»'}).click();\n  33 |     await expect(page).toHaveURL('/app/block');\n    at account (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\platform.spec.ts:30:74)\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\platform.spec.ts:88:3"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T21:01:44.439Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\platform-A-and-B-share-ser-af479-standalone-demo-still-loads\\test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\platform-A-and-B-share-ser-af479-standalone-demo-still-loads\\test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\platform-A-and-B-share-ser-af479-standalone-demo-still-loads\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\platform-A-and-B-share-ser-af479-standalone-demo-still-loads\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "310f5d38cd89ad55ea3f-21bb13193b4fed50d9ba",
+          "file": "platform.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "qa-extra.spec.ts",
+      "file": "qa-extra.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 70000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3672,
+                  "error": {
+                    "message": "Error: UX criterion 07 requires accepting 1 200,50\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                    "stack": "Error: UX criterion 07 requires accepting 1 200,50\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\qa-extra.spec.ts:55:72",
+                    "location": {
+                      "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\qa-extra.spec.ts",
+                      "column": 72,
+                      "line": 55
+                    },
+                    "snippet": "  53 |   await testInfo.attach('grouped-rubles-observation',{path:file,contentType:'application/json'});\n  54 |   await page.screenshot({path:testInfo.outputPath('grouped-rubles.png'),fullPage:true});\n> 55 |   expect(validity.valid,'UX criterion 07 requires accepting 1 200,50').toBe(true);\n     |                                                                        ^\n  56 |   expect(after.body.data.some((item:{title:string;estimatedMinor:string})=>item.title==='Сумма с пробелом'&&item.estimatedMinor==='120050')).toBe(true);\n  57 | });\n  58 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\qa-extra.spec.ts",
+                        "column": 72,
+                        "line": 55
+                      },
+                      "message": "Error: UX criterion 07 requires accepting 1 200,50\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  53 |   await testInfo.attach('grouped-rubles-observation',{path:file,contentType:'application/json'});\n  54 |   await page.screenshot({path:testInfo.outputPath('grouped-rubles.png'),fullPage:true});\n> 55 |   expect(validity.valid,'UX criterion 07 requires accepting 1 200,50').toBe(true);\n     |                                                                        ^\n  56 |   expect(after.body.data.some((item:{title:string;estimatedMinor:string})=>item.title==='Сумма с пробелом'&&item.estimatedMinor==='120050')).toBe(true);\n  57 | });\n  58 |\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\qa-extra.spec.ts:55:72"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T21:03:04.009Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "grouped-rubles-observation",
+                      "contentType": "application/json",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\qa-extra-LIVE-RUB-01-shopp-99e4a-ccording-to-UX-criterion-07\\attachments\\grouped-rubles-observation-4b0933ca455fc13fbf1bd04ee7e494ded7e0ff9c.json"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\qa-extra-LIVE-RUB-01-shopp-99e4a-ccording-to-UX-criterion-07\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\qa-extra-LIVE-RUB-01-shopp-99e4a-ccording-to-UX-criterion-07\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\qa-extra-LIVE-RUB-01-shopp-99e4a-ccording-to-UX-criterion-07\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\qa-extra.spec.ts",
+                    "column": 72,
+                    "line": 55
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "60da6962633eb594a594-726882a82aef588e2138",
+          "file": "qa-extra.spec.ts",
+          "line": 19,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "social.spec.ts",
+      "file": "social.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "three browsers collaborate across shopping, expenses, chats, events and notifications",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 70000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 74206,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 70000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 70000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 70000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\social.spec.ts",
+                        "column": 64,
+                        "line": 133
+                      },
+                      "message": "Error: locator.click: Test ended.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Настройки уведомлений' })\u001b[22m\n\u001b[2m    - locator resolved to <button data-id=\"\" type=\"button\" class=\"button secondary\" data-social-action=\"notice-settings\">Настройки уведомлений</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m  - element was detached from the DOM, retrying\u001b[22m\n\n\n  131 |     await expect(b.getByText('Непрочитанных · 0')).toBeVisible();\n  132 |     await b.getByRole('button',{name:'Действия с уведомлениями',exact:true}).click();\n> 133 |     await b.getByRole('button',{name:'Настройки уведомлений'}).click();\n      |                                                                ^\n  134 |     await dialog(b).getByLabel('Покупки',{exact:true}).uncheck();\n  135 |     await dialog(b).getByRole('button',{name:'Сохранить'}).click();\n  136 |     await expect(dialog(b)).toHaveCount(0);\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\social.spec.ts:133:64"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T21:03:09.298Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\test-failed-3.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\native-mail-recheck\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "3bd26b923e159664f17e-d70ede59a4bd871a7ee4",
+          "file": "social.spec.ts",
+          "line": 17,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-28T21:01:41.762Z",
+    "duration": 164893.807,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

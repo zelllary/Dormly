@@ -1,0 +1,359 @@
+{
+  "config": {
+    "configFile": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\qa.playwright.config.ts",
+    "rootDir": "C:/Users/LECOO/AppData/Local/Temp/dormly-platform-qa-20261128-5elcgbw4/checkout/tests",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/docs/qa/2026-11-28-platform/mail-diagnostic-run/playwright-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/LECOO/AppData/Local/Temp/dormly-platform-qa-20261128-5elcgbw4/checkout/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.ts"
+        ],
+        "timeout": 70000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node --env-file-if-exists=config/.env --import tsx tests/e2e-server.ts",
+      "url": "http://127.0.0.1:3211/api/v1/health/ready",
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "platform.spec.ts",
+      "file": "platform.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "A and B share server tasks, C has no access, standalone demo still loads",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 70000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 30682,
+                  "error": {
+                    "message": "Error: Test message was not delivered",
+                    "stack": "Error: Test message was not delivered\n    at mailLink (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts:35:9)\n    at account (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\platform.spec.ts:22:16)\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\platform.spec.ts:47:3",
+                    "location": {
+                      "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts",
+                      "column": 9,
+                      "line": 35
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mhelpers.ts:35\n\n  33 |   } catch {console.error('QA_MAIL_DIAGNOSTICS_UNAVAILABLE');}\n  34 |\n> 35 |   throw new Error('Test message was not delivered');\n     |         ^\n  36 | }\n  37 |\n  38 | export function browserless(origin:string) {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts",
+                        "column": 9,
+                        "line": 35
+                      },
+                      "message": "Error: Test message was not delivered\n\n   at helpers.ts:35\n\n  33 |   } catch {console.error('QA_MAIL_DIAGNOSTICS_UNAVAILABLE');}\n  34 |\n> 35 |   throw new Error('Test message was not delivered');\n     |         ^\n  36 | }\n  37 |\n  38 | export function browserless(origin:string) {\n    at mailLink (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts:35:9)\n    at account (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\platform.spec.ts:22:16)\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\platform.spec.ts:47:3"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "QA_MAIL_TIMEOUT_DIAGNOSTICS {\"email\":\"boris5a3be52882@example.test\",\"matchedMailpitMessages\":0,\"jobs\":[{\"kind\":\"verify\",\"status\":\"pending\",\"attempts\":2,\"available_at\":\"2026-11-28T20:39:44.429Z\",\"lease_until\":\"2026-11-28T20:40:44.448Z\"}]}\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-11-28T20:39:14.244Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\platform-A-and-B-share-ser-af479-standalone-demo-still-loads\\test-failed-3.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\platform-A-and-B-share-ser-af479-standalone-demo-still-loads\\test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\platform-A-and-B-share-ser-af479-standalone-demo-still-loads\\test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\platform-A-and-B-share-ser-af479-standalone-demo-still-loads\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\platform-A-and-B-share-ser-af479-standalone-demo-still-loads\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts",
+                    "column": 9,
+                    "line": 35
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "310f5d38cd89ad55ea3f-21bb13193b4fed50d9ba",
+          "file": "platform.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "qa-extra.spec.ts",
+      "file": "qa-extra.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 70000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11060,
+                  "error": {
+                    "message": "Error: Test message was not delivered",
+                    "stack": "Error: Test message was not delivered\n    at mailLink (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts:35:9)\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\qa-extra.spec.ts:22:24",
+                    "location": {
+                      "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts",
+                      "column": 9,
+                      "line": 35
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mhelpers.ts:35\n\n  33 |   } catch {console.error('QA_MAIL_DIAGNOSTICS_UNAVAILABLE');}\n  34 |\n> 35 |   throw new Error('Test message was not delivered');\n     |         ^\n  36 | }\n  37 |\n  38 | export function browserless(origin:string) {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts",
+                        "column": 9,
+                        "line": 35
+                      },
+                      "message": "Error: Test message was not delivered\n\n   at helpers.ts:35\n\n  33 |   } catch {console.error('QA_MAIL_DIAGNOSTICS_UNAVAILABLE');}\n  34 |\n> 35 |   throw new Error('Test message was not delivered');\n     |         ^\n  36 | }\n  37 |\n  38 | export function browserless(origin:string) {\n    at mailLink (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts:35:9)\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\qa-extra.spec.ts:22:24"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "QA_MAIL_TIMEOUT_DIAGNOSTICS {\"email\":\"qa5a98a33211@example.test\",\"matchedMailpitMessages\":0,\"jobs\":[{\"kind\":\"verify\",\"status\":\"pending\",\"attempts\":2,\"available_at\":\"2026-11-28T20:39:58.622Z\",\"lease_until\":\"2026-11-28T20:40:58.629Z\"}]}\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-11-28T20:39:48.040Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\qa-extra-LIVE-RUB-01-shopp-99e4a-ccording-to-UX-criterion-07\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\qa-extra-LIVE-RUB-01-shopp-99e4a-ccording-to-UX-criterion-07\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\qa-extra-LIVE-RUB-01-shopp-99e4a-ccording-to-UX-criterion-07\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts",
+                    "column": 9,
+                    "line": 35
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "60da6962633eb594a594-726882a82aef588e2138",
+          "file": "qa-extra.spec.ts",
+          "line": 19,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "social.spec.ts",
+      "file": "social.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "three browsers collaborate across shopping, expenses, chats, events and notifications",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 70000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11224,
+                  "error": {
+                    "message": "Error: Test message was not delivered",
+                    "stack": "Error: Test message was not delivered\n    at mailLink (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts:35:9)\n    at account (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\social.spec.ts:27:26)\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\social.spec.ts:34:17",
+                    "location": {
+                      "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts",
+                      "column": 9,
+                      "line": 35
+                    },
+                    "snippet": "\u001b[90m   at \u001b[39mhelpers.ts:35\n\n  33 |   } catch {console.error('QA_MAIL_DIAGNOSTICS_UNAVAILABLE');}\n  34 |\n> 35 |   throw new Error('Test message was not delivered');\n     |         ^\n  36 | }\n  37 |\n  38 | export function browserless(origin:string) {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts",
+                        "column": 9,
+                        "line": 35
+                      },
+                      "message": "Error: Test message was not delivered\n\n   at helpers.ts:35\n\n  33 |   } catch {console.error('QA_MAIL_DIAGNOSTICS_UNAVAILABLE');}\n  34 |\n> 35 |   throw new Error('Test message was not delivered');\n     |         ^\n  36 | }\n  37 |\n  38 | export function browserless(origin:string) {\n    at mailLink (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts:35:9)\n    at account (C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\social.spec.ts:27:26)\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\social.spec.ts:34:17"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "QA_MAIL_TIMEOUT_DIAGNOSTICS {\"email\":\"boris9f744e09@example.test\",\"matchedMailpitMessages\":0,\"jobs\":[{\"kind\":\"verify\",\"status\":\"pending\",\"attempts\":0,\"available_at\":\"2026-11-28T20:40:00.938Z\",\"lease_until\":null}]}\n"
+                    },
+                    {
+                      "text": "QA_MAIL_TIMEOUT_DIAGNOSTICS {\"email\":\"anna9f744e09@example.test\",\"matchedMailpitMessages\":0,\"jobs\":[{\"kind\":\"verify\",\"status\":\"pending\",\"attempts\":1,\"available_at\":\"2026-11-28T20:40:11.160Z\",\"lease_until\":null}]}\n"
+                    },
+                    {
+                      "text": "QA_MAIL_TIMEOUT_DIAGNOSTICS {\"email\":\"clara9f744e09@example.test\",\"matchedMailpitMessages\":0,\"jobs\":[{\"kind\":\"verify\",\"status\":\"pending\",\"attempts\":1,\"available_at\":\"2026-11-28T20:40:00.938Z\",\"lease_until\":\"2026-11-28T20:41:09.285Z\"}]}\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-11-28T20:40:00.194Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\test-failed-2.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\test-failed-3.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-11-28-platform\\mail-diagnostic-run\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-5elcgbw4\\checkout\\tests\\helpers.ts",
+                    "column": 9,
+                    "line": 35
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "3bd26b923e159664f17e-d70ede59a4bd871a7ee4",
+          "file": "social.spec.ts",
+          "line": 17,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-28T20:39:11.542Z",
+    "duration": 60812.577999999994,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

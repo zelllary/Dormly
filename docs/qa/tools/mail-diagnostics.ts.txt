@@ -1,0 +1,18 @@
+  // QA-only failure diagnostics. Do not print message bodies, tokens or secrets.
+  try {
+    const sent=await (await fetch(mail+'/api/v1/messages')).json();
+    const matches=(sent.messages??[]).filter((item:any)=>(item.To??[]).some((to:any)=>String(to.Address).toLowerCase()===email.toLowerCase()));
+    const pg=(await import('pg')).default;
+    const diagnosticsDb=new pg.Pool({connectionString:process.env.TEST_DATABASE_URL});
+    const jobs=[];
+    try {
+      const schemas=await diagnosticsDb.query("SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE 'test_%'");
+      for(const row of schemas.rows) {
+        const schema=row.schema_name;
+        if(!/^test_[a-f0-9]{16}$/.test(schema)) continue;
+        const found=await diagnosticsDb.query(`SELECT j.kind,j.status,j.attempts,j.available_at,j.lease_until FROM "${schema}".jobs j JOIN "${schema}".users u ON u.id=j.recipient_id WHERE u.email_key=$1`,[email.toLowerCase()]);
+        jobs.push(...found.rows);
+      }
+    } finally {await diagnosticsDb.end();}
+    console.error('QA_MAIL_TIMEOUT_DIAGNOSTICS',JSON.stringify({email,matchedMailpitMessages:matches.length,jobs}));
+  } catch {console.error('QA_MAIL_DIAGNOSTICS_UNAVAILABLE');}
