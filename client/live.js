@@ -1,19 +1,22 @@
 import { api, request } from './api.js';
 import { connectRealtime } from './realtime.js';
+import { mountShell, renderDirectory } from './shell.js';
+import {action as button, avatar, heading, menu, mountMenus} from './ui.js';
 
 const $=selector=>document.querySelector(selector);
 const main=()=>$('#prototype-main');
 const path=location.pathname;
 const categories={cleaning:'Уборка',kitchen:'Кухня',shopping:'Покупки',general:'Общие дела'};
 let view;
-let actor,block,members=[],tasks=[],series=[],socket,refreshTimer;
+let actor,block,members=[],tasks=[],series=[],socket,refreshTimer,shell;
 let taskFilter={status:'',category:'',assigneeId:'',from:'',to:'',sort:'due'};
-let month;
+let month, selectedDay, taskFiltersOpen=false;
+const saveTaskHistory=()=>history.replaceState({...history.state,taskFilter,month,selectedDay},'');
 const input=(form,name)=>new FormData(form).get(name)?.toString()??'';
 const optional=(form,name)=>input(form,name)||null;
 const label=user=>user.name+' · @'+user.username;
 const write=(url,body,method='POST',key)=>api(url,{method,body,key});
-const action=(code,text,id='')=>`<button class="button secondary" type="button" data-live-action="${code}" data-id="${view.h(id)}">${text}</button>`;
+const action=(code,text,id='',options)=>button('live',code,text,id,view.h,options);
 const submit=text=>`<button class="button primary" type="submit">${text}</button>`;
 const errorBox='<p class="form-error" role="alert"></p>';
 const form=(id,content,text)=>`<form class="proto-form" data-live-form="${id}">${content}${errorBox}${submit(text)}</form>`;
@@ -23,7 +26,9 @@ const tokenFromLink=()=>new URLSearchParams(location.hash.slice(1)).get('token')
 const options=(rows,display)=>rows.map(item=>[item.id,display(item)]);
 const userOptions=()=>options(members,label);
 const categoryOptions=()=>Object.entries(categories);
-const passwordField=(name,label,auto,min=false)=>view.field(label,name,'','password',`required autocomplete="${auto}" maxlength="256"${min?' minlength="15"':''}`);
+const passwordField=(name,label,auto,min=false)=>`<div class="live-password">${view.field(label,name,'','password',`required autocomplete="${auto}" maxlength="256"${min?' minlength="15"':''}`)}
+  <button type="button" class="button secondary" data-live-action="password-toggle" aria-controls="field-${name}">Показать пароль</button>
+  ${min?'<p class="live-muted">От 15 до 128 символов</p>':''}</div>`;
 const dateKey=(date=new Date(),timezone=block?.timezone??'UTC')=>{
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
   const value=key=>parts.find(part=>part.type===key)?.value;
@@ -51,17 +56,15 @@ function setError(container,error) {
 }
 function navigate(target) { location.assign(target); }
 
-function profileChip() {
+function mountAuthHeader() {
   const header=$('.profile-chip');
-  header.href=actor?.emailVerified?'/app/profile':'/login';
+  const destination=actor?(actor.emailVerified?'/app':'/verify-email'):'/';
+  document.querySelectorAll('a.brand').forEach(link=>link.href=destination);
+  header.href=actor?(actor.emailVerified?'/app/profile':'/verify-email'):'/login';
   header.innerHTML=`<span>${actor?view.h(actor.name):'Войти'}</span>`;
-  $('.block-label').textContent=block?'Блок '+block.label:'Dormly';
-  const links=actor?.emailVerified?[
-    ['/app','Мой блок'],['/app/tasks','Задачи'],['/app/tasks/calendar','Календарь'],['/app/people','Люди'],['/app/shopping','Покупки'],['/app/expenses','Расходы'],['/app/chats','Чаты'],
-    ['/app/events','Мероприятия'],['/app/notifications','Уведомления'],['/app/profile','Профиль'],['/app/settings','Настройки']
-  ]:[['/login','Вход'],['/register','Регистрация']];
-  links.push(['/index.html','Демо']);
+  const links=[['/login','Вход'],['/register','Регистрация']];
   $('#preview-navigation').innerHTML=links.map(([url,name])=>`<li><a href="${url}"${url===path?' aria-current="page"':''}>${name}</a></li>`).join('');
+  $('.prototype-nav').hidden=false;
 }
 
 async function session() {
@@ -69,19 +72,31 @@ async function session() {
   catch(error) { if (error.status===401) return null; throw error; }
 }
 function showAuth() {
-  const {field,authView}=view;
+  const {field}=view;
+  const frame=(title,content,links='')=>setPage(`<div class="live-auth"><section class="paper-panel live-auth-card"><h1>${title}</h1>
+    ${content}${links}</section><aside><img src="/assets/dorm-world.svg" alt="" width="550" height="235"><p>Общие дела, свои люди</p></aside></div>`);
   if (path==='/login'||path==='/register') {
-    setPage(authView(path==='/register'));
+    const register=path==='/register';
+    frame(register?'Создать аккаунт':'Снова дома',form('auth',
+      (register?field('Имя','name','','text','required autocomplete="given-name" maxlength="80"')+
+      field('Username','username','','text','required autocomplete="username" minlength="3" maxlength="24"')+
+      '<p class="live-muted">Латинские буквы, цифры и нижнее подчёркивание</p>':'')+
+      field('Email','email','','email','required autocomplete="email"')+
+      passwordField('password','Пароль',register?'new-password':'current-password',register),
+      register?'Зарегистрироваться':'Войти'),
+      register?'<a href="/login">Уже есть аккаунт? Войти</a>':'<div class="live-actions"><a href="/forgot-password">Забыли пароль?</a><a href="/register">Создать аккаунт</a></div>');
     return;
   }
   if (path==='/verify-email') {
-    setPage(panel('Подтверждение почты',tokenFromLink()
+    frame('Подтверждение почты',tokenFromLink()
       ?form('verify','<p>Подтвердите адрес, чтобы пользоваться Dormly</p>','Подтвердить почту')
-      :'<p>Откройте письмо со ссылкой для подтверждения</p>'+(actor&&!actor.emailVerified?action('resend','Отправить письмо повторно')+action('logout','Выйти'):'<a href="/login">Войти</a>')+'<p id="live-error" role="alert"></p>'));
+      :'<p>Откройте ссылку из письма. Если письма нет, проверьте папку «Спам» или запросите новое</p>'+
+      (actor&&!actor.emailVerified?'<div class="live-actions">'+action('resend','Отправить письмо повторно','',{primary:true})+action('logout','Выйти')+'</div>':'<a href="/login">Войти</a>')+
+      '<p id="live-error" class="form-error" role="alert"></p>');
   } else if (path==='/forgot-password') {
-    setPage(panel('Восстановление пароля',form('forgot',field('Email','email','','email','required autocomplete="email"'),'Запросить письмо')));
+    frame('Восстановление пароля',form('forgot',field('Email','email','','email','required autocomplete="email"'),'Запросить письмо'),'<a href="/login">Вернуться ко входу</a>');
   } else {
-    setPage(panel('Новый пароль',tokenFromLink()?form('reset',passwordField('newPassword','Новый пароль','new-password',true),'Сменить пароль'):'<p>Откройте ссылку из письма</p><a href="/forgot-password">Запросить письмо</a>'));
+    frame('Новый пароль',tokenFromLink()?form('reset',passwordField('newPassword','Новый пароль','new-password',true),'Сменить пароль'):'<p>Откройте ссылку из письма</p><a href="/forgot-password">Запросить письмо</a>');
   }
 }
 
@@ -98,12 +113,14 @@ async function showProfile() {
   const {h,field,select}=view;
   if (path==='/app/settings') {
     const profile=await api('/me');
-    setPage(panel('Аккаунт',`<p>${h(profile.name)} · ${h(profile.email)}</p>`+action('logout','Выйти'))+
+    shell.updateProfile(profile);
+    setPage(heading('Настройки аккаунта')+panel('Аккаунт',`<p>${h(profile.name)} · ${h(profile.email)}</p>`+action('logout','Выйти'))+
       panel('Пароль',form('password',passwordField('currentPassword','Текущий пароль','current-password')+
       passwordField('newPassword','Новый пароль','new-password',true),'Сменить пароль')));
     return;
   }
   const [profile,catalog]=await Promise.all([api('/me'),directory()]);
+  shell.updateProfile(profile);
   const dormitories=await catalog.dormitories(profile.universityId);
   const flags={university:'Вуз',dormitory:'Общежитие',floor:'Этаж',room:'Комната',about:'О себе',interests:'Интересы'};
   const edit=field('Имя','name',profile.name,'text','required maxlength="80"')+field('Username','username',profile.username,'text','required minlength="3" maxlength="24"')+
@@ -112,10 +129,15 @@ async function showProfile() {
     field('Этаж','floor',profile.floor)+field('Комната','room',profile.room)+field('Интересы через запятую','interests',profile.interests.join(', '))+
     field('О себе','about',profile.about,'text','maxlength="500"')+
     field('Аватар','avatar','','file','accept="image/png,image/jpeg,image/webp"')+`<input type="hidden" name="version" value="${profile.version}">`;
-  setPage(`<section class="profile-cover">${profile.avatarFileId?`<img src="/api/v1/files/${h(profile.avatarFileId)}" alt="" width="130" height="130">`:''}
-      <div><h2>${h(profile.name)}</h2><p>@${h(profile.username)}</p></div></section>`+
-    panel('Мой профиль',form('profile',edit,'Сохранить'))+panel('Видимость профиля',form('privacy',Object.entries(flags)
-      .map(([key,text])=>`<label><input type="checkbox" name="${key}"${profile.visibility[key]?' checked':''}> ${text}</label>`).join(''),'Сохранить видимость')),true);
+  setPage(heading('Профиль','<a href="/app/settings" class="button secondary">Настройки аккаунта</a>')+
+    `<section class="profile-cover live-person-cover">${avatar(profile,h)}<div><h2>${h(profile.name)}</h2><p>@${h(profile.username)}</p></div></section>`+
+    '<div class="live-grid">'+panel('О себе',(profile.about?`<p>${h(profile.about)}</p>`:'<p>Описание пока не добавлено</p>')+
+      `<div class="live-actions">${profile.interests.map(interest=>`<span class="live-badge">${h(interest)}</span>`).join('')}</div>`)+
+    panel('Личные данные',`<p>${h(profile.email)}</p>`+(profile.floor||profile.room?`<p>${h([profile.floor&&'Этаж '+profile.floor,profile.room&&'Комната '+profile.room].filter(Boolean).join(' · '))}</p>`:''))+'</div>'+
+    '<details class="paper-panel live-filters" id="profile-editor"><summary>Редактировать профиль</summary>'+
+      form('profile','<div class="form-grid">'+edit+'</div>','Сохранить')+'</details>'+
+    '<details class="paper-panel live-filters"><summary>Видимость профиля</summary>'+form('privacy',Object.entries(flags)
+      .map(([key,text])=>`<label class="live-check"><input type="checkbox" name="${key}"${profile.visibility[key]?' checked':''}> ${text}</label>`).join(''),'Сохранить видимость')+'</details>');
 }
 
 async function showPeople(query) {
@@ -123,41 +145,53 @@ async function showPeople(query) {
   const existing=$('[data-live-form=people]');
   if (!existing) {
     const catalog=await directory();
-    setPage(panel('Поиск людей',form('people',field('Имя или username','query','','search','minlength="2"')+
-      view.select('Вуз','universityId',[['','Все вузы'],...options(catalog.universities,x=>x.name)])+
-      field('Интерес','interest'),'Найти'))+'<div class="people-grid" id="live-people"></div>',true);
+    setPage(heading('Студенты')+panel('Поиск',form('people',field('Имя или username','query','','search','minlength="2" maxlength="80"')+
+      '<details class="live-filters"><summary>Фильтры</summary>'+view.select('Вуз','universityId',[['','Все вузы'],...options(catalog.universities,x=>x.name)])+
+      field('Интерес','interest')+'</details>','Найти'))+'<div class="live-grid" id="live-people"><p>Введите имя, username или выберите фильтр</p></div>');
   }
   if (!query) return;
   const result=await request('/users?'+query);
-  $('#live-people').innerHTML=result.data.length?result.data.map(user=>panel(h(user.name),`<p>@${h(user.username)}</p>${user.university?`<p>${h(user.university)}</p>`:''}
-      ${action('person','Открыть профиль',user.username)}${user.id!==actor.id?action('chat-person','Написать',user.id):''}${block?.role==='admin'&&user.id!==actor.id?action('invite-person','Пригласить в блок',user.id):''}`)).join('')+
+  $('#live-people').innerHTML=result.data.length?result.data.map(user=>`<article class="paper-panel"><div class="live-row">${avatar(user,h)}
+    <div class="live-row-body"><h3>${h(user.name)}</h3><p>@${h(user.username)}${user.university?' · '+h(user.university):''}</p></div></div>
+    ${user.interests?.length?`<div class="live-actions">${user.interests.map(interest=>`<span class="live-badge">${h(interest)}</span>`).join('')}</div>`:''}
+    <div class="live-actions">${action('person','Открыть профиль',user.username)}${user.id!==actor.id?action('chat-person','Написать',user.id):''}
+    ${block?.role==='admin'&&user.id!==actor.id?menu(action('invite-person','Пригласить в блок',user.id),'Действия с профилем'):''}</div></article>`).join('')+
       (result.meta.nextCursor?action('people-next','Следующая страница',result.meta.nextCursor):''):'<p>Никого не нашли</p>';
 }
 
 async function showBlock() {
   const {h,field,select}=view;
   const invitations=await api('/me/invitations');
-  const invites=panel('Приглашения',invitations.length?invitations.map(entry=>`<p>${entry.direction==='incoming'?'Входящее':'Исходящее'} · Блок ${h(entry.label)} · @${h(entry.username)} ·
+  const target=new URLSearchParams(location.search).get('select');
+  invitations.sort((a,b)=>Number(b.id===target)-Number(a.id===target)||Number(b.status==='pending')-Number(a.status==='pending'));
+  const invites=panel('Приглашения',(target&&!invitations.some(entry=>entry.id===target)?'<p role="status">Приглашение недоступно</p>':'')+(invitations.length?invitations.map(entry=>`<div class="live-row"${entry.id===target?' data-selected':''}><div class="live-row-body"><strong>Блок ${h(entry.label)}</strong>
+    <p>${entry.direction==='incoming'?'Входящее':'Исходящее'} · @${h(entry.username)} ·
     ${({pending:'ожидает ответа',accepted:'принято',declined:'отклонено',revoked:'отозвано',expired:'истекло'})[entry.status]}
-    ${entry.status==='pending'?(entry.direction==='incoming'?(!block?action('accept','Принять',entry.id):'')+action('decline','Отклонить',entry.id):action('revoke','Отозвать',entry.id)):''}</p>`).join(''):'<p>Приглашений пока нет</p>');
+    </p></div>${entry.status==='pending'?(entry.direction==='incoming'?(!block?action('accept','Принять',entry.id,{primary:true}):'')+
+      menu(action('decline','Отклонить',entry.id),'Действия с приглашением'):menu(action('revoke','Отозвать',entry.id),'Действия с приглашением')):''}</div>`).join(''):'<p>Приглашений пока нет</p>'))
+    .replace('<section ', '<section id="block-invitations" tabindex="-1" ');
   if (!block) {
     const {universities}=await directory();
     const pick=select('Вуз','universityId',[['',none],...options(universities,x=>x.name)])+
       select('Общежитие','dormitoryId',[['',none]])+select('Этаж','floorId',[['',none]],'','required');
-    setPage(panel('Новый блок',form('block',pick+field('Номер блока','label','','text','required maxlength="40"'),'Создать блок')+
-      '<div id="live-directory"></div>')+panel('Заявка на вступление',form('join',field('Код блока','blockId','','text','required'),'Отправить заявку'))+invites+
-      panel('Нет нужного места в справочнике',action('proposal','Предложить запись'))+'<p id="live-error" role="alert"></p>',true);
+    setPage(heading('Мой блок')+invites+'<div class="live-grid">'+panel('Создать блок',form('block',pick+field('Номер блока','label','','text','required maxlength="40"'),'Создать блок')+
+      '<div id="live-directory"></div>')+panel('Вступить по коду',form('join',field('Код блока','blockId','','text','required'),'Отправить заявку'))+'</div>'+
+      '<details class="paper-panel live-filters"><summary>Нет нужного места в справочнике</summary>'+action('proposal','Предложить запись')+'</details><p id="live-error" class="form-error" role="alert"></p>');
     return;
   }
   const requests=block.role==='admin'?await api('/blocks/'+block.id+'/join-requests'):[];
   const role=block.role==='admin'?'Администратор':'Участник';
-  setPage(`<section class="profile-cover"><img src="/assets/dorm-world.svg" alt="" width="130" height="130"><div><h2>Блок ${h(block.label)}</h2>
-    <p>${h(block.dormitory)} · Этаж ${h(block.floor)} · ${role}</p><p>Код блока для заявки <code>${h(block.id)}</code></p><a class="button primary" href="/app/tasks">Общие задачи</a>
+  setPage(heading('Мой блок')+`<section class="profile-cover live-block-cover"><img src="/assets/dorm-world.svg" alt="" width="130" height="130"><div><h2>Блок ${h(block.label)}</h2>
+    <p>${h(block.dormitory)} · Этаж ${h(block.floor)} <span class="live-badge current">${role}</span></p><a class="button primary" href="/app/tasks">Общие задачи</a>
     <a class="button secondary" href="/app/tasks/calendar">Календарь дежурств</a></div></section>`+
-    panel('Соседи',members.map(member=>`<p>${h(label(member))} · ${member.role==='admin'?'администратор':'участник'} ${block.role==='admin'&&member.id!==actor.id?
-      action('transfer','Передать роль',member.id)+action('remove','Исключить',member.id):''}</p>`).join(''))+
+    '<div class="live-grid">'+panel('Участники',members.map(member=>`<article class="live-row">${avatar(member,h)}<div class="live-row-body"><h3>${h(member.name)}</h3>
+      <p>@${h(member.username)}${member.id===actor.id?' · Вы':''} · ${member.role==='admin'?'Администратор':'Участник'}</p></div>${block.role==='admin'&&member.id!==actor.id?
+      menu(action('transfer','Передать роль',member.id)+action('remove','Исключить',member.id,{icon:'remove',danger:true}),'Управление участником'):''}</article>`).join(''))+
+    invites+
     (block.role==='admin'?panel('Заявки',requests.length?requests.map(item=>`<p>${h(label(item))} ${action('approve','Одобрить',item.id)}${action('reject','Отклонить',item.id)}</p>`).join(''):'<p>Новых заявок нет</p>'):'')+
-    invites+panel('Участие',action('leave','Выйти из блока')+(block.role==='admin'?action('archive','Архивировать блок'):''))+'<p id="live-error" role="alert"></p>',true);
+    panel('Управление блоком','<div class="live-row"><div class="live-row-body"><p>Код для заявки</p><code>'+h(block.id)+'</code></div>'+
+      menu(action('leave','Выйти из блока','',{danger:true})+(block.role==='admin'?action('archive','Архивировать блок','',{danger:true}):''),'Действия блока')+'</div>')+
+    '</div><p id="live-error" role="alert"></p>');
 }
 
 function taskCard(item) {
@@ -165,16 +199,22 @@ function taskCard(item) {
   const owner=item.createdBy===actor.id||block.role==='admin';
   const canToggle=owner||!item.assigneeIds.length||item.assigneeIds.includes(actor.id);
   const names=item.assigneeIds.map(id=>members.find(x=>x.id===id)?.name??'Бывший участник').join(', ');
-  return `<article class="paper-panel"><h3>${h(item.title)}</h3><p>${categories[item.category]} · ${h(dueText(item.dueAt))} · ${item.status==='done'?'Выполнена':'Активна'}</p>
-    <p>${h(names||'Без исполнителя')}</p>${canToggle?action('task-status',item.status==='done'?'Возобновить':'Выполнить',item.id):''}
+  const done=item.status==='done';
+  const overdue=!done&&item.dueAt&&Date.parse(item.dueAt)<Date.now();
+  const status=done?'Возобновить':'Выполнить';
+  return `<article class="live-row${done?' live-completed':''}">${canToggle?`<button type="button" class="live-toggle" role="checkbox"
+    aria-checked="${done}" aria-label="${status}" title="${status}" data-live-action="task-status" data-id="${h(item.id)}"></button>`:''}
+    <div class="live-row-body"><h3>${h(item.title)}</h3><p>${categories[item.category]} · ${h(dueText(item.dueAt))} · ${h(names||'Без исполнителя')}</p>
+    ${done||overdue||item.seriesId?`<span class="live-badge${overdue?' urgent':''}">${done?'Выполнена':overdue?'Просрочено':'Повторяется'}</span>`:''}</div>
     ${!item.assigneeIds.length&&item.status==='active'?action('task-claim','Взять себе',item.id):''}
-    ${owner?action('task-edit','Изменить',item.id)+action('task-delete','Удалить',item.id):''}
-    ${action('task-history','История',item.id)}</article>`;
+    ${menu((owner?action('task-edit','Изменить',item.id,{icon:'edit'})+action('task-delete','Удалить',item.id,{icon:'remove',danger:true}):'')+
+      action('task-history','История',item.id),'Действия задачи')}</article>`;
 }
 
 async function showTasks(cursor='') {
   const {h,select}=view;
-  if (!block) return setPage(panel('Общие задачи','<p>Создайте блок или вступите в него, чтобы увидеть общие дела</p><a href="/app/block">Открыть «Мой блок»</a>'),true);
+  if (!block) return setPage(heading(path.endsWith('/calendar')?'Дежурства':'Задачи')+
+    panel('Ваш блок','<p>Создайте блок или вступите в него, чтобы увидеть общие дела</p><a href="/app/block">Открыть «Мой блок»</a>'));
   const filters=new URLSearchParams();
   for (const key of ['status','category','assigneeId','sort']) if (taskFilter[key]) filters.set(key,taskFilter[key]);
   if (taskFilter.from) filters.set('dueFrom',dueInstant(taskFilter.from+'T00:00'));
@@ -187,6 +227,7 @@ async function showTasks(cursor='') {
   let result;
   if (calendar) {
     month??=dateKey().slice(0,7);
+    if (!selectedDay?.startsWith(month)) selectedDay=dateKey().startsWith(month)?dateKey():month+'-01';
     const current=new Date(month+'-01T12:00:00Z');
     const next=new Date(current);
     next.setUTCMonth(next.getUTCMonth()+1);
@@ -201,6 +242,14 @@ async function showTasks(cursor='') {
     result=await request('/blocks/'+block.id+'/tasks?'+filters);
   }
   tasks=cursor?[...tasks,...result.data]:result.data;
+  const target=calendar?null:new URLSearchParams(location.search).get('select');
+  let linkedTask,missingTarget=false;
+  if(target) {
+    try {
+      linkedTask=tasks.find(item=>item.id===target)??await api('/tasks/'+encodeURIComponent(target));
+      if(!tasks.some(item=>item.id===target)) tasks.push(linkedTask);
+    } catch (error) { if (![400,403,404].includes(error.status)) throw error;missingTarget=true; }
+  }
   const settings=select('Категория','category',[['','Все категории'],...categoryOptions()],taskFilter.category)+
     (calendar?'':select('Статус','status',[['','Все'],['active','Активные'],['done','Выполненные']],taskFilter.status)+
     select('Исполнитель','assigneeId',[['','Все'],...userOptions()],taskFilter.assigneeId)+
@@ -210,17 +259,28 @@ async function showTasks(cursor='') {
     <h3>${h(new Intl.DateTimeFormat('ru',{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z')))}</h3>
     <button type="button" class="icon-button" data-live-action="month-next" aria-label="Следующий месяц">›</button></div>`:'';
   const byDate=calendar?Object.groupBy(tasks,item=>dateKey(new Date(item.dueAt))):{};
-  const grid=calendar?calendarGrid(byDate):'';
-  const grouped=calendar?Object.entries(byDate).map(([date,items])=>`<section id="day-${h(date)}"><h3>${h(date)}</h3>${items.map(taskCard).join('')}</section>`).join(''):tasks.map(taskCard).join('');
-  setPage(panel(calendar?'Календарь дежурств':'Общие задачи',`<p>Блок ${h(block.label)} · ${h(block.timezone)}</p>`+
-    action('task-new',calendar?'Разовое дежурство':'Новая задача')+(calendar?action('series-new','Повторяющееся дежурство'):'')+
-    action('import','Импортировать мои задачи из демо')+
-    ` <a class="button secondary" href="${calendar?'/app/tasks':'/app/tasks/calendar'}">${calendar?'Список задач':'Календарь'}</a>`+
-    form('task-filter',`<div class="task-filters">${settings}</div>`,'Применить')+calendarHeading+grid)+'<p id="live-error" role="alert"></p>'+
-    (grouped?`<div class="proto-task-list">${grouped}</div>`:'<p>Дел по выбранным условиям пока нет</p>')+
+  const grouped=calendar
+    ? `<div class="live-grid">${panel('Календарь',calendarHeading+calendarGrid(byDate))}${panel('Повестка',calendarAgenda(byDate))}</div>`
+    : [['active','Активные'],['done','Выполненные']].filter(([status])=>!taskFilter.status||taskFilter.status===status)
+      .map(([status,title])=>panel(title,tasks.filter(item=>item.status===status&&item!==linkedTask).map(taskCard).join('')||'<p>Дел по выбранным условиям пока нет</p>')).join('');
+  taskFiltersOpen=$('.live-filters')?.open??taskFiltersOpen;
+  setPage(heading(calendar?'Дежурства':'Задачи',action('task-new',calendar?'Разовое дежурство':'Новая задача','',{primary:true}),
+    `Блок ${h(block.label)} · ${h(block.timezone)}`)+
+    '<div class="live-toolbar">'+(calendar?action('series-new','Повторяющееся дежурство'):'<a class="button secondary" href="/app/tasks?mine=1">Мои задачи</a>')+
+    `<a class="button secondary" href="${calendar?'/app/tasks':'/app/tasks/calendar'}">${calendar?'Список задач':'Календарь'}</a>`+
+    menu(action('import','Импортировать мои задачи из демо'),'Другие действия')+'</div>'+
+    `<details class="live-filters"${taskFiltersOpen?' open':''}><summary>Фильтры</summary>`+
+    form('task-filter',`<div class="task-filters">${settings}</div>`,'Применить')+'</details><p id="live-error" class="form-error" role="alert"></p>'+
+    (linkedTask?panel('Задача из уведомления',taskCard(linkedTask)):missingTarget?'<p role="status">Задача недоступна</p>':'')+grouped+
     (result.meta?.nextCursor?action('task-more','Показать ещё',result.meta.nextCursor):'')+
-    (calendar?panel('Серии дежурств',series.length?series.map(plan=>`<p>${h(plan.title)} · ${plan.active?'активна':'остановлена'}
-      ${plan.active&&(plan.createdBy===actor.id||block.role==='admin')?action('series-edit','Изменить будущие',plan.id)+action('series-stop','Остановить серию',plan.id):''}</p>`).join(''):'<p>Повторений пока нет</p>'):''),true);
+    (calendar?panel('Серии дежурств',series.length?series.map(plan=>`<div class="live-row"><div class="live-row-body"><strong>${h(plan.title)}</strong><p>${plan.active?'Активна':'Остановлена'}</p></div>
+      ${plan.active&&(plan.createdBy===actor.id||block.role==='admin')?menu(action('series-edit','Изменить будущие',plan.id,{icon:'edit'})+
+        action('series-stop','Остановить серию',plan.id,{danger:true}),'Действия серии'):''}</div>`).join(''):'<p>Повторений пока нет</p>'):''));
+}
+
+function calendarAgenda(byDate) {
+  const label=new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(selectedDay+'T12:00:00Z'));
+  return `<div id="live-agenda"><h3>${label}</h3>${(byDate[selectedDay]??[]).map(taskCard).join('')||'<p>На этот день дел нет</p>'}</div>`;
 }
 
 function calendarGrid(byDate) {
@@ -231,8 +291,9 @@ function calendarGrid(byDate) {
     const key=date.toString();
     if (date.month!==first.month) return '<div class="calendar-cell outside"></div>';
     const items=byDate[key]??[];
-    return `<div class="calendar-cell${key===dateKey()?' today':''}"><span>${date.day}</span>
-      ${items.length?`<a href="${view.h(path)}#day-${key}" class="calendar-task" aria-label="${key} · Задач: ${items.length}">${items.length}</a>`:''}</div>`;
+    return `<button type="button" class="calendar-cell live-date${key===dateKey()?' today':''}" data-live-action="calendar-day" data-id="${key}"
+      aria-pressed="${key===selectedDay}"${key===dateKey()?' aria-current="date"':''} aria-label="${key} · Дел: ${items.length}">
+      <span>${date.day}</span>${items.length?`<small aria-hidden="true">${items.length}</small>`:''}</button>`;
   });
   return '<div class="calendar-grid">'+names.map(name=>`<div class="calendar-day-name">${name}</div>`).join('')+cells.join('')+'</div>';
 }
@@ -349,7 +410,6 @@ async function onSubmit(event) {
         payload.avatarFileId=(await write('/files',body)).fileId;
       }
       actor={...actor,...await write('/me',payload,'PATCH')};
-      profileChip();
       await showProfile();
       return view.toast('Профиль сохранён');
     }
@@ -381,6 +441,7 @@ async function onSubmit(event) {
     }
     if (kind==='task-filter') {
       taskFilter=Object.fromEntries([...submitted]);
+      saveTaskHistory();
       return await showTasks();
     }
     const id=current.dataset.id;
@@ -464,15 +525,22 @@ async function onClick(event) {
   const {id}=button.dataset;
   const code=button.dataset.liveAction??button.dataset.action;
   try {
+    if (code==='password-toggle') {
+      const control=document.getElementById(button.getAttribute('aria-controls'));
+      const show=control.type==='password';
+      control.type=show?'text':'password';
+      button.textContent=show?'Скрыть пароль':'Показать пароль';
+      return;
+    }
     if (code==='auth-mode') return navigate(button.dataset.mode==='register'?'/register':'/login');
     if (code==='forgot-password') return navigate('/forgot-password');
     if (code==='close-dialog') return view.closeDialog();
     if (code==='logout') {await write('/auth/logout'); return navigate('/login');}
-    if (code==='resend') {await write('/auth/email/resend'); return view.toast('Запрос на повторное письмо принят');}
+    if (code==='resend') {button.disabled=true;await write('/auth/email/resend');return view.toast('Запрос на повторное письмо принят');}
     if (code==='person') {
-      const user=await api('/users/by-username/'+id);
+      const user=await api('/users/by-username/'+encodeURIComponent(id));
       const {h}=view;
-      return view.openDialog(user.name,`<p>@${h(user.username)}</p>${user.avatarFileId?`<img src="/api/v1/files/${h(user.avatarFileId)}" alt="" width="96" height="96">`:''}`+
+      return view.openDialog(user.name,`<div class="live-row">${avatar(user,h)}<p>@${h(user.username)}</p></div>`+
         Object.entries({university:'Вуз',dormitory:'Общежитие',floor:'Этаж',room:'Комната',about:'О себе',interests:'Интересы'})
           .filter(([key])=>user[key]).map(([key,name])=>`<p>${name} · ${h(Array.isArray(user[key])?user[key].join(', '):user[key])}</p>`).join(''));
     }
@@ -534,7 +602,17 @@ async function onClick(event) {
       const date=new Date(month+'-01T12:00:00Z');
       date.setUTCMonth(date.getUTCMonth()+(code==='month-prev'?-1:1));
       month=date.toISOString().slice(0,7);
-      return await showTasks();
+      saveTaskHistory();
+      await showTasks();
+      document.querySelector(`[data-live-action="${code}"]`)?.focus();
+      return;
+    }
+    if (code==='calendar-day') {
+      selectedDay=id;
+      saveTaskHistory();
+      for(const cell of document.querySelectorAll('.live-date')) cell.setAttribute('aria-pressed',String(cell===button));
+      $('#live-agenda').outerHTML=calendarAgenda(Object.groupBy(tasks,item=>dateKey(new Date(item.dueAt))));
+      return;
     }
     const item=tasks.find(task=>task.id===id);
     if (!item) return;
@@ -552,6 +630,7 @@ async function onClick(event) {
       await write('/tasks/'+id,{version:item.version},'DELETE');
     } else return;
     await showTasks();
+    $(`button[data-live-action="task-status"][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
     view.toast('Изменения сохранены');
   } catch(error) {
     if (error.status===401&&path.startsWith('/app')) return navigate('/login');
@@ -565,12 +644,19 @@ async function onClick(event) {
 async function refreshBlock() {
   block=await api('/me/block');
   members=block?await api('/blocks/'+block.id+'/members'):[];
-  profileChip();
 }
 function refreshTasks() {
   clearTimeout(refreshTimer);
   refreshTimer=setTimeout(async()=>{
-    try {await refreshBlock();await showTasks();}
+    try {
+      const latest=await api('/me/block');
+      if (latest?.membershipId===block?.membershipId&&($('#preview-dialog').open||$('.live-menu[open]')||
+        document.activeElement?.closest('.live-filters'))) return;
+      block=latest;
+      members=block?await api('/blocks/'+block.id+'/members'):[];
+      if (!block&&$('#preview-dialog').open) view.closeDialog();
+      await showTasks();
+    }
     catch(error) {if (error.status===401) return navigate('/login');setError(main(),error);}
   },150);
 }
@@ -586,18 +672,54 @@ async function startSocket() {
   }).catch(()=>{});
   // Refetch also covers a failed connection or a missed event.
   const poll=setInterval(()=>{if (!socket?.connected&&!$('#preview-dialog').open) refreshTasks();},4000);
-  window.addEventListener('pagehide',()=>{clearInterval(poll);socket?.disconnect();},{once:true});
+  window.addEventListener('pageshow',event=>{if(event.persisted) refreshTasks();});
+  window.addEventListener('pagehide',event=>{if(!event.persisted){clearInterval(poll);socket?.disconnect();}});
 }
 
 export async function mount(components) {
   view=components;
+  const stylesheet=document.createElement('link');
+  stylesheet.rel='stylesheet';
+  stylesheet.href='/client/workspace.css';
+  document.head.append(stylesheet);
+  mountMenus();
   $('.prototype-badge').hidden=true;
   document.querySelector('footer span')?.replaceChildren('Аккаунты, блоки и общие дела');
   $('.skip-link').addEventListener('click',event=>{event.preventDefault();main().focus();});
   document.querySelectorAll('a.brand').forEach(link=>link.href='/');
   document.title='Dormly';
-  actor=await session();
-  profileChip();
+  try { actor=await session(); }
+  catch {
+    main().innerHTML='<p role="alert">Не удалось проверить сессию</p><button class="button secondary" type="button">Повторить</button>';
+    main().querySelector('button').addEventListener('click',()=>location.reload(),{once:true});
+    return;
+  }
+  if (!path.startsWith('/app')) mountAuthHeader();
+  if (path.startsWith('/app')) {
+    if (!actor) return navigate('/login');
+    if (!actor.emailVerified) return navigate('/verify-email');
+    const onExpired=()=>location.replace('/login');
+    shell=mountShell({actor,h:view.h,main:main(),onExpired});
+    if (path==='/app') {
+      if (renderDirectory(main())) return;
+      const {mountHome}=await import('./home.js');
+      return mountHome({actor,h:view.h,main:main(),shell,onExpired});
+    }
+    if (path==='/app/tasks'&&new URLSearchParams(location.search).get('mine')==='1') {
+      taskFilter.status='active';
+      taskFilter.assigneeId=actor.id;
+    }
+    if (path.startsWith('/app/tasks')&&history.state?.taskFilter) {
+      taskFilter=history.state.taskFilter;
+      month=history.state.month;
+      selectedDay=history.state.selectedDay;
+    }
+    const dayLink=/^#day-(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
+    if (path.endsWith('/calendar')&&dayLink&&Number.isFinite(Date.parse(dayLink[1]))) {
+      selectedDay=dayLink[1];
+      month=selectedDay.slice(0,7);
+    }
+  }
   if (['/app/shopping','/app/expenses','/app/chats','/app/events','/app/notifications'].includes(path)) {
     if (!actor?.emailVerified) return navigate('/login');
     await refreshBlock();
@@ -615,11 +737,12 @@ export async function mount(components) {
     if (query.has('reset')) view.toast('Пароль изменён · Войдите в аккаунт');
     return;
   }
-  if (!actor) return navigate('/login');
-  if (!actor.emailVerified) return navigate('/verify-email');
   await refreshBlock();
   if (path.startsWith('/app/tasks')) {await showTasks();await startSocket();}
   else if (path==='/app/people') await showPeople();
   else if (path==='/app/settings'||path==='/app/profile') await showProfile();
-  else await showBlock();
+  else {
+    await showBlock();
+    if (location.hash==='#block-invitations'||new URLSearchParams(location.search).has('select')) $('#block-invitations').focus();
+  }
 }

@@ -36,6 +36,11 @@ h1 > span { color:#46614E }
 h1 em { font-style:normal; position:relative; display:inline-block }
 h1 em::after { content:''; position:absolute; left:-6px; right:-8px; bottom:-2px; height:10px; border-bottom:3px solid var(--coral); border-radius:50%; transform:rotate(-4deg); z-index:-1 }
 .subtitle { color:var(--muted); font-size:13px; margin:20px auto 24px; max-width:560px }
+.public-intro { width:min(1100px,calc(100% - 32px)); margin:36px auto 0; text-align:center }
+.public-intro p { color:var(--muted) }
+.public-actions { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:24px }
+.public-footer { flex-wrap:wrap; gap:12px; overflow-wrap:anywhere }
+.public-footer a { min-height:44px; display:inline-flex; align-items:center }
 .button { display:inline-flex; align-items:center; justify-content:center; gap:16px; padding:13px 22px; min-height:48px; border:1.5px solid var(--ink); border-radius:7px 11px 8px 12px; font-size:12px; font-weight:800; line-height:1.5; text-decoration:none; box-shadow:3px 3px 0 #393B382B }
 .primary { background:var(--sage); color:#293E30 }
 .primary:hover { background:#A8C8B5; transform:translateY(-2px) rotate(-.5deg); box-shadow:4px 5px 0 #393B382B }

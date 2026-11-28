@@ -74,6 +74,12 @@
     const userLabel=live?'Загрузка…':state.profile.name.split(' ')[0];
     const userIcon=live?'':`<img class="tiny-avatar" src="${h(state.profile.avatar)}" alt="" width="36" height="36">`;
     document.body.innerHTML=`<a class="skip-link" href="#prototype-main">К содержимому</a><header class="header"><a class="brand" href="index.html" aria-label="Dormly — главная"><svg viewBox="0 0 45 48" fill="none" aria-hidden="true"><path d="m5 24 17-18 18 17-2 22-31-1Z" fill="#B9D6C6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m1 24 21-22 22 22M18 44V29h9v15M12 20h5m11 0h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Dormly</a><p class="header-note">Общие дела, свои люди</p><span class="block-label">${live?'Dormly':'Блок 3Б <span>пример</span>'}</span><a class="profile-chip" href="profile.html">${userIcon}<span>${h(userLabel)}</span></a></header><nav class="prototype-nav" aria-label="Разделы Dormly"><button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-expanded="false" aria-controls="preview-navigation">Все разделы ${icon('menu')}</button><ul class="nav-links" id="preview-navigation">${routes.map(([id,url,label])=>`<li><a href="${url}"${id===page?' aria-current="page"':''}>${label}</a></li>`).join('')}</ul></nav><div class="prototype-badge"${live?' hidden':''}><strong>Интерактивный прототип</strong><span>Вымышленные примеры · Изменения только в этом браузере · Без сервера</span></div><p class="prototype-storage-warning" id="prototype-storage-warning" role="alert" hidden>Не удалось сохранить данные в браузере — изменения могут потеряться после обновления, прежние записи не удалены</p><main id="prototype-main" class="proto-main" tabindex="-1"></main><footer class="page-width"><a class="brand" href="index.html">Dormly</a><p>Уют — это когда вместе</p><span>Макет для согласования интерфейса<br>Не настоящие аккаунты и переписки</span></footer><div id="prototype-toast" class="notice" role="status" aria-live="polite" aria-atomic="true"></div><dialog id="preview-dialog" aria-labelledby="preview-dialog-title"></dialog>`;
+    if (live) {
+      $('.prototype-nav').hidden = true;
+      $('#preview-navigation').replaceChildren();
+      document.querySelectorAll('a.brand').forEach(link => link.href = '/');
+      $('.profile-chip').href = '/login';
+    }
     if(!canPersist||!taskWritable)storageWarning();
     $('#mobile-nav-toggle').addEventListener('click',()=>{const open=$('#mobile-nav-toggle').getAttribute('aria-expanded')!=='true';$('#mobile-nav-toggle').setAttribute('aria-expanded',String(open));$('#preview-navigation').classList.toggle('is-open',open);});
     $('#preview-dialog').addEventListener('close',()=>{const node=returnFocus?.isConnected?returnFocus:$('#prototype-main');node.focus();});
@@ -226,7 +232,11 @@
     shell();
     $('#prototype-main').innerHTML='<p role="status">Загрузка…</p>';
     import('/client/live.js').then(({mount})=>mount({ h,field,select,intro,authView,openDialog,closeDialog,toast }))
-      .catch(()=>{$('#prototype-main').innerHTML='<p role="alert">Не удалось открыть страницу · Обновите страницу</p>';});
+      .catch(()=>{
+        const main=$('#prototype-main');
+        main.innerHTML='<p role="alert">Не удалось открыть страницу</p><button class="button secondary" type="button">Повторить</button>';
+        main.querySelector('button').addEventListener('click',()=>location.reload(),{once:true});
+      });
     return;
   }
 

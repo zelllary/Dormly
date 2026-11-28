@@ -27,6 +27,10 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
     await page.getByLabel('Пароль',{exact:true}).fill(password);
     await page.locator('form').getByRole('button',{name:'Войти'}).click();
     await expect(page).toHaveURL('/app');
+    await expect(page.getByRole('heading',{name:'Привет, '+prefix+'!'})).toBeVisible();
+    await expect(page.getByRole('link',{name:'Открыть «Мой блок»'})).toBeVisible();
+    await page.getByRole('link',{name:'Открыть «Мой блок»'}).click();
+    await expect(page).toHaveURL('/app/block');
   }
   async function block(page:Page,label:string) {
     await page.getByLabel('Вуз',{exact:true}).selectOption({label:'Учебный университет'});
@@ -54,14 +58,25 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
   const title='Дежурство '+tag;
   await dialog.getByLabel('Название',{exact:true}).fill(title);
   await dialog.getByLabel('boris · @boris'+tag).check();
+  await dialog.locator('[name=dueAt]').fill(new Date(Date.now()+86400000).toISOString().slice(0,16));
   await dialog.getByRole('button',{name:'Сохранить'}).click();
   const card=userB.getByRole('article').filter({hasText:title});
   await expect(card).toBeVisible({timeout:10_000});
-  await card.getByRole('button',{name:'Выполнить'}).click();
+  await userB.goto('/app');
+  await expect(userB.locator('[data-home-card=tasks]').getByText(title,{exact:true})).toBeVisible();
+  await userB.getByRole('link',{name:'Мои задачи',exact:true}).click();
+  await expect(userB).toHaveURL('/app/tasks?mine=1');
+  await card.getByRole('checkbox',{name:'Выполнить'}).click();
   await expect(userA.getByRole('article').filter({hasText:title})).toContainText('Выполнена',{timeout:10_000});
 
   await userA.setViewportSize({width:360,height:800});
-  await userA.goto('/app/tasks/calendar');
+  await userA.goto('/app');
+  await expect(userA.getByRole('heading',{name:'Мои дела'})).toBeVisible();
+  await expect(userA.getByText('Открытых расчётов нет')).toBeVisible();
+  await userA.getByRole('link',{name:'Быт',exact:true}).click();
+  await expect(userA).toHaveURL('/app?section=life');
+  await userA.getByRole('link',{name:'Дежурства',exact:true}).click();
+  await expect(userA).toHaveURL('/app/tasks/calendar');
   await expect(userA.locator('.calendar-grid .today')).toHaveCount(1);
   await expect.poll(()=>userA.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await userA.getByRole('button',{name:'Повторяющееся дежурство'}).click();
