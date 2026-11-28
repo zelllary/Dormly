@@ -1,2 +1,3 @@
 # Browser traces remain local; JSON observations/screenshots/logs are reviewable.
 **/trace.zip
+**/.last-run.json
