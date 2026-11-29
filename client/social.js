@@ -901,11 +901,14 @@ export async function mountSocial(context) {
       try {
         if(membershipCheck) {
           membershipCheck=false;
-          const former=block?.membershipId;
+          const former=block;
           await refreshBlock();
-          if (former&&former!==block?.membershipId) {
+          const locationRevoked=former?.affiliationStatus==='verified'&&(block?.affiliationStatus!=='verified'||
+            former.dormitoryId!==block?.dormitoryId||former.floorId!==block?.floorId);
+          if (former&&(former.membershipId!==block?.membershipId||locationRevoked)) {
             accessLost=true;
             if (page==='chats') clearChatAccess();
+            if (page==='events') eventRequest=null;
           }
         }
         const force=accessLost;

@@ -8,7 +8,7 @@ const $=selector=>document.querySelector(selector);
 const main=()=>$('#prototype-main');
 const path=location.pathname;
 const categories={cleaning:'Уборка',kitchen:'Кухня',shopping:'Покупки',general:'Общие дела'};
-let view;
+let view,proposalOwner;
 let actor,block,members=[],tasks=[],series=[],socket,refreshTimer,shell;
 let taskFilter={status:'',category:'',assigneeId:'',from:'',to:'',sort:'due'};
 let month, selectedDay, taskFiltersOpen=false, taskRefreshDeferred=false;
@@ -28,6 +28,8 @@ const setPage=(html,intro=false)=>{
 };
 const tokenFromLink=()=>new URLSearchParams(location.hash.slice(1)).get('token')??'';
 const options=(rows,display)=>rows.map(item=>[item.id,display(item)]);
+const dormitoryName=dorm=>[dorm.name,dorm.address,dorm.status==='unverified'?'Не подтверждено':null].filter(Boolean).join(' · ');
+const directoryRetry='<button type="button" class="button secondary" data-directory-retry hidden>Повторить загрузку справочника</button>';
 const userOptions=()=>options(members,label);
 const categoryOptions=()=>Object.entries(categories);
 const passwordField=(name,label,auto,min=false)=>`<div class="live-password">${view.field(label,name,'','password',`required autocomplete="${auto}" maxlength="256"${min?' minlength="15"':''}`)}
@@ -123,8 +125,8 @@ async function showProfile() {
   const flags={university:'Вуз',dormitory:'Общежитие',floor:'Этаж',room:'Комната',about:'О себе',interests:'Интересы'};
   const edit=field('Имя','name',profile.name,'text','required maxlength="80"')+field('Username','username',profile.username,'text','required minlength="3" maxlength="24"')+
     universityPicker(profile.universityId,h)+
-    select('Общежитие','dormitoryId',[['',none],...options(dormitories,x=>x.name)],profile.dormitoryId,dormitories.length?'':'disabled')+
-    `<p data-directory-status role="status">${directoryStatus}</p>`+
+    select('Общежитие','dormitoryId',[['',none],...options(dormitories,dormitoryName)],profile.dormitoryId,dormitories.length?'':'disabled')+
+    `<p data-directory-status role="status">${directoryStatus}</p>`+directoryRetry+
     field('Этаж','floor',profile.floor)+field('Комната','room',profile.room)+field('Интересы через запятую','interests',profile.interests.join(', '))+
     field('О себе','about',profile.about,'text','maxlength="500"')+
     field('Аватар','avatar','','file','accept="image/png,image/jpeg,image/webp"')+`<input type="hidden" name="version" value="${profile.version}">`;
@@ -158,8 +160,17 @@ async function showPeople(query) {
       (result.meta.nextCursor?action('people-next','Следующая страница',result.meta.nextCursor):''):'<p>Никого не нашли</p>';
 }
 
+function residenceFields(universityId=null) {
+  const {h,select,field}=view;
+  return universityPicker(universityId,h)+select('Общежитие','dormitoryId',[['',none]],'','disabled')+
+    '<button type="button" class="button secondary" data-live-action="proposal" disabled>Моего общежития нет в списке</button>'+
+    select('Этаж','floorId',[['',none]],'','disabled')+
+    '<div data-manual-floor hidden>'+field('Номер этажа','floorNumber','','text','disabled inputmode="numeric" pattern="[1-9][0-9]?"')+'</div>'+
+    '<p data-directory-status role="status">Выберите вуз. Общежитие и этаж можно указать позже.</p>'+directoryRetry;
+}
+
 async function showBlock() {
-  const {h,field,select}=view;
+  const {h,field}=view;
   const invitations=await api('/me/invitations');
   const target=new URLSearchParams(location.search).get('select');
   invitations.sort((a,b)=>Number(b.id===target)-Number(a.id===target)||Number(b.status==='pending')-Number(a.status==='pending'));
@@ -170,21 +181,20 @@ async function showBlock() {
       menu(action('decline','Отклонить',entry.id),'Действия с приглашением'):menu(action('revoke','Отозвать',entry.id),'Действия с приглашением')):''}</div>`).join(''):'<p>Приглашений пока нет</p>'))
     .replace('<section ', '<section id="block-invitations" tabindex="-1" ');
   if (!block) {
-    const pick=universityPicker(null,h)+
-      select('Общежитие','dormitoryId',[['',none]],'','disabled')+
-      select('Этаж','floorId',[['',none]],'','required disabled')+
-      '<p data-directory-status role="status">Выберите вуз, затем его общежитие и этаж</p>';
-    setPage(heading('Мой блок')+invites+'<div class="live-grid">'+panel('Создать блок',form('block',pick+field('Номер блока','label','','text','required maxlength="40"'),'Создать блок')+
+    const pick=residenceFields();
+    setPage(heading('Мой блок')+(new URLSearchParams(location.search).get('changed')==='1'?'<p role="status">Вы вышли из прежнего блока. Создайте новый или отправьте заявку по коду. До одобрения заявки доступ к новому блоку закрыт.</p>':'')+invites+'<div class="live-grid">'+panel('Создать блок',form('block',pick+field('Название или номер блока','label','','text','required maxlength="40"'),'Создать блок')+
       '<div id="live-directory"></div>')+panel('Вступить по коду',form('join',field('Код блока','blockId','','text','required'),'Отправить заявку'))+'</div>'+
-      '<details class="paper-panel live-filters"><summary>Нет нужного места в справочнике</summary>'+action('proposal','Предложить запись')+'</details><p id="live-error" class="form-error" role="alert"></p>');
+      '<details class="paper-panel live-filters"><summary>Нет нужного вуза</summary>'+action('propose-university','Предложить вуз')+'</details><p id="live-error" class="form-error" role="alert"></p>');
     $('[data-live-form=block] button[type=submit]').disabled=true;
     return;
   }
   const requests=block.role==='admin'?await api('/blocks/'+block.id+'/join-requests'):[];
   const role=block.role==='admin'?'Администратор':'Участник';
   setPage(heading('Мой блок')+`<section class="profile-cover live-block-cover"><img src="/assets/dorm-world.svg" alt="" width="130" height="130"><div><h2>Блок ${h(block.label)}</h2>
-    <p>${h(block.dormitory)} · Этаж ${h(block.floor)} <span class="live-badge current">${role}</span></p><a class="button primary" href="/app/tasks">Общие задачи</a>
-    <a class="button secondary" href="/app/tasks/calendar">Календарь дежурств</a></div></section>`+
+    <p>${h([block.university,block.dormitory,block.floor&&'Этаж '+block.floor].filter(Boolean).join(' · '))} <span class="live-badge current">${role}</span>
+    ${block.dormitoryStatus==='unverified'?'<span class="live-badge">Общежитие не подтверждено</span>':''}</p><a class="button primary" href="/app/tasks">Общие задачи</a>
+    <a class="button secondary" href="/app/tasks/calendar">Календарь дежурств</a>
+    ${action('change-block','Сменить блок')}</div></section>`+
     '<div class="live-grid">'+panel('Участники',members.map(member=>`<article class="live-row">${avatar(member,h)}<div class="live-row-body"><h3>${h(member.name)}</h3>
       <p>@${h(member.username)}${member.id===actor.id?' · Вы':''} · ${member.role==='admin'?'Администратор':'Участник'}</p></div>${block.role==='admin'&&member.id!==actor.id?
       menu(action('transfer','Передать роль',member.id)+action('remove','Исключить',member.id,{icon:'remove',danger:true}),'Управление участником'):''}</article>`).join(''))+
@@ -192,7 +202,31 @@ async function showBlock() {
     (block.role==='admin'?panel('Заявки',requests.length?requests.map(item=>`<p>${h(label(item))} ${action('approve','Одобрить',item.id)}${action('reject','Отклонить',item.id)}</p>`).join(''):'<p>Новых заявок нет</p>'):'')+
     panel('Управление блоком','<div class="live-row"><div class="live-row-body"><p>Код для заявки</p><code>'+h(block.id)+'</code></div>'+
       menu(action('leave','Выйти из блока','',{danger:true})+(block.role==='admin'?action('archive','Архивировать блок','',{danger:true}):''),'Действия блока')+'</div>')+
-    '</div><p id="live-error" role="alert"></p>');
+    '</div>'+(block.role==='admin'?'<details id="block-location" class="paper-panel live-filters"><summary>Изменить местоположение</summary>'+
+      form('block-location',residenceFields(block.universityId),'Сохранить местоположение')+'</details>':'')+'<p id="live-error" role="alert"></p>');
+  const editor=$('#block-location');
+  editor?.addEventListener('toggle',()=>{
+    if(!editor.open||editor.dataset.loaded) return;
+    editor.dataset.loaded='true';
+    const current=editor.querySelector('form');
+    void loadDirectory(current.elements.universityId,current,block);
+  });
+}
+
+function changeBlockDialog() {
+  const {h,select}=view;
+  const others=members.filter(member=>member.id!==actor.id);
+  const lastAdmin=block.role==='admin'&&!others.some(member=>member.role==='admin');
+  const archive=lastAdmin&&!others.length;
+  const successor=lastAdmin&&others.length?select('Новый администратор','successorId',[
+    ['', '— Выберите участника —'],...options(others,label)
+  ],'','required'):'';
+  view.openDialog('Сменить блок',`<p>Сейчас вы состоите в блоке ${h(block.label)}. После выхода вы сможете создать новый блок или подать заявку в существующий по его коду.</p>
+    <p>Доступ к задачам, покупкам и чатам прежнего блока закроется. История и финансовые обязательства сохранятся. Вступление в другой блок требует одобрения его администратора или принятия приглашения.</p>`+
+    (successor?'<p>Перед выходом передайте управление одному из оставшихся участников. Передача роли и выход выполнятся вместе.</p>'+successor:'')+
+    (archive?'<p>Вы единственный участник. При выходе пустой блок будет архивирован; его история сохранится.</p><input type="hidden" name="archiveIfAlone" value="true">':'')+
+    '<label><input type="checkbox" name="confirmed" required> Подтверждаю выход из текущего блока'+(archive?' и архивирование пустого блока':'')+'</label>'+
+    `<div class="form-actions">${submit('Выйти и выбрать другой блок')}${action('close-dialog','Отмена')}</div>`,'change-block',block.id);
 }
 
 function taskCard(item) {
@@ -427,11 +461,28 @@ async function onSubmit(event) {
       if (!lastPeopleQuery) { $('#live-people').textContent='Введите имя, username или фильтр'; return; }
       return await showPeople(lastPeopleQuery);
     }
-    if (kind==='block') {
-      await write('/blocks',{floorId:input(current,'floorId'),label:input(current,'label')});
+    if (kind==='change-block') {
+      const successorId=input(current,'successorId');
+      const archive=input(current,'archiveIfAlone')==='true';
+      await write('/blocks/'+current.dataset.id+'/leave',{
+        ...(successorId?{successorId}:{}),...(archive?{archive:true,onlyIfAlone:true}:{})
+      });
+      view.closeDialog();
+      return navigate('/app/block?changed=1');
+    }
+    if (kind==='block'||kind==='block-location') {
+      const universityId=input(current,'universityId');
+      if(!universityId) throw new Error('Выберите вуз');
+      const choice=input(current,'floorId');
+      const location={universityId,dormitoryId:optional(current,'dormitoryId'),
+        ...(choice==='manual'?{floorNumber:input(current,'floorNumber')}:{floorId:choice||null})};
+      if(kind==='block') await write('/blocks',{...location,label:input(current,'label')});
+      else if(location.universityId!==block.universityId||location.dormitoryId!==block.dormitoryId||location.floorId!==block.floorId) {
+        await write('/blocks/'+block.id+'/location',{...location,locationVersion:block.locationVersion},'PATCH');
+      }
       await refreshBlock();
       await showBlock();
-      return view.toast('Блок создан');
+      return view.toast(kind==='block'?'Блок создан':'Местоположение обновлено');
     }
     if (kind==='join') {
       await write('/blocks/'+encodeURIComponent(input(current,'blockId').trim())+'/join-requests');
@@ -439,8 +490,22 @@ async function onSubmit(event) {
       return view.toast('Заявка отправлена администратору');
     }
     if (kind==='proposal') {
+      if(input(current,'kind')==='dormitory') {
+        const universityId=input(current,'universityId'),owner=proposalOwner;
+        const dorm=await write('/directory-proposals',{kind:'dormitory',universityId,name:input(current,'name'),
+          city:input(current,'city'),street:input(current,'street'),house:input(current,'house')});
+        view.closeDialog();
+        if(owner?.isConnected&&owner.elements.universityId.value===universityId) {
+          const field=owner.elements.dormitoryId;
+          if(!Array.from(field.options).some(option=>option.value===dorm.id)) field.add(directoryOption(dorm,dormitoryName));
+          field.disabled=false;
+          field.value=dorm.id;
+          await loadDirectory(field,owner);
+        }
+        return;
+      }
       await write('/directory-proposals',{kind:input(current,'kind'),name:input(current,'name'),
-        parentId:optional(current,'parentId')??undefined,city:optional(current,'city')??undefined,timezone:optional(current,'timezone')??undefined});
+        city:input(current,'city')});
       view.closeDialog();
       return view.toast('Предложение отправлено');
     }
@@ -491,11 +556,11 @@ async function onSubmit(event) {
   finally {
     delete current.dataset.busy;
     current.removeAttribute('aria-busy');
-    if (button) button.disabled=kind==='block'&&!current.elements.floorId.value;
+    if (button) button.disabled=['block','block-location'].includes(kind)&&!current.elements.universityId.value;
   }
 }
 const directoryChanges=new WeakMap();
-async function changeDirectory(event) {
+function changeDirectory(event) {
   const control=event.target;
   const current=control.form;
   const weekdays=current?.querySelector('[data-weekdays]');
@@ -503,55 +568,107 @@ async function changeDirectory(event) {
     weekdays.hidden=weekdays.disabled=control.value!=='weekly';
     return;
   }
-  if (!current||!['profile','block'].includes(current.dataset.liveForm)) return;
+  if (!current||!['profile','block','block-location'].includes(current.dataset.liveForm)) return;
+  void loadDirectory(control,current);
+}
+function directoryOption(item,display) {
+  const option=new Option(display(item),item.id);
+  if(item.hasFloorRange) option.dataset.floorRange='';
+  return option;
+}
+async function loadDirectory(control,current,initial) {
   const {name,value:selected}=control;
   if (!['universityId','dormitoryId','floorId'].includes(name)) return;
   const revision=Symbol();
   directoryChanges.set(current,revision);
   const latest=()=>directoryChanges.get(current)===revision&&current.isConnected;
   const blocks=current.parentElement?.querySelector('#live-directory');
-  const {dormitoryId,floorId,floor,room}=current.elements;
+  const {universityId,dormitoryId,floorId,floorNumber,floor,room}=current.elements;
   const status=current.querySelector('[data-directory-status]');
+  const retry=current.querySelector('[data-directory-retry]');
+  retry.hidden=true;
+  retry.onclick=null;
   const submitBlock=floorId?current.querySelector('button[type=submit]'):null;
-  function replace(field,rows,label) {
+  const addDorm=current.querySelector('[data-live-action=proposal]');
+  function replace(field,rows,display) {
     if(!field) return;
-    field.replaceChildren(new Option(none,''),...rows.map(item=>new Option(item[label],item.id)));
+    field.replaceChildren(new Option(none,''),...rows.map(item=>directoryOption(item,display)));
     field.disabled=!rows.length;
   }
+  function showFloorInput(enabled) {
+    if(!floorNumber) return;
+    floorNumber.closest('[data-manual-floor]').hidden=!enabled;
+    floorNumber.disabled=!enabled;
+    floorNumber.required=enabled;
+    if(!enabled) floorNumber.value='';
+  }
   blocks?.replaceChildren();
-  if(submitBlock) submitBlock.disabled=!floorId.value;
+  if(submitBlock) submitBlock.disabled=!universityId.value||Boolean(initial?.dormitoryId);
   try {
     if (name==='universityId'||name==='dormitoryId') {
       if(floor) floor.value='';
       if(room) room.value='';
-      replace(floorId,[],'label');
-      if(submitBlock) submitBlock.disabled=true;
+      replace(floorId,[],item=>item.label);
+      showFloorInput(false);
     }
     if (name==='universityId') {
-      replace(dormitoryId,[],'name');
+      if(addDorm) addDorm.disabled=!selected;
+      replace(dormitoryId,[],dormitoryName);
       status.textContent=selected?'Загружаются общежития…':'Выберите вуз';
       if(!selected) return;
       const rows=await api('/universities/'+selected+'/dormitories');
       if(!latest()) return;
-      replace(dormitoryId,rows,'name');
-      status.textContent=rows.length?'Выберите общежитие':
-        (floorId?'У вуза пока нет подтверждённых общежитий. Можно предложить запись или вступить по коду':'У вуза пока нет подтверждённых общежитий');
+      replace(dormitoryId,rows,dormitoryName);
+      if(initial?.dormitoryId) {
+        if(!rows.some(row=>row.id===initial.dormitoryId)) {
+          status.textContent='Местоположение изменилось. Обновите страницу перед сохранением.';
+          return;
+        }
+        dormitoryId.value=initial.dormitoryId;
+        return await loadDirectory(dormitoryId,current,initial);
+      }
+      if(submitBlock) submitBlock.disabled=false;
+      status.textContent=rows.length?'Общежитие можно не указывать':
+        (floorId?'В справочнике пока нет общежитий этого вуза. Можно добавить своё или продолжить без него.':'У вуза пока нет общежитий');
     }
     if (name==='dormitoryId'&&floorId) {
-      status.textContent=selected?'Загружаются этажи…':'Выберите общежитие';
-      if(!selected) return;
-      const rows=await api('/dormitories/'+selected+'/floors');
-      if(!latest()) return;
-      replace(floorId,rows,'label');
-      status.textContent=rows.length?'Выберите этаж':'Этажей пока нет в справочнике. Можно предложить запись';
+      status.textContent=selected?'Загружаются этажи…':'Общежитие можно не указывать';
+      if(selected) {
+        const rows=await api('/dormitories/'+selected+'/floors');
+        if(!latest()) return;
+        replace(floorId,rows,item=>item.label+(item.status==='unverified'?' · Не подтверждено':''));
+        if(!dormitoryId.selectedOptions[0]?.hasAttribute('data-floor-range')) {
+          floorId.add(new Option('Указать другой этаж','manual'));
+          floorId.disabled=false;
+        }
+        if(initial?.floorId) {
+          if(rows.some(row=>row.id===initial.floorId)) floorId.value=initial.floorId;
+          else {
+            floorId.add(new Option(initial.floor+' · Текущее местоположение',initial.floorId));
+            floorId.value=initial.floorId;
+          }
+        }
+        status.textContent='Этаж можно не указывать';
+      }
+      if(submitBlock) submitBlock.disabled=false;
     }
-    if (name==='floorId'&&blocks) {
-      status.textContent=selected?'':'Выберите этаж';
-      const rows=selected?await api('/floors/'+selected+'/blocks'):[];
+    if(name==='floorId') showFloorInput(selected==='manual');
+    if(blocks&&universityId.value) {
+      const params=new URLSearchParams({universityId:universityId.value});
+      if(dormitoryId.value) params.set('dormitoryId',dormitoryId.value);
+      if(floorId.value&&floorId.value!=='manual') params.set('floorId',floorId.value);
+      const rows=await api('/blocks?'+params);
       if(!latest()) return;
-      blocks.innerHTML=rows.length?'<h3>Проверенные блоки на этаже</h3>'+rows.map(item=>`<p>${view.h(item.label)} ${action('choose-block','Подать заявку',item.id)}</p>`).join(''):'';
+      blocks.innerHTML=rows.length?'<h3>Проверенные блоки</h3>'+rows.map(item=>`<p>${view.h([item.label,item.dormitory,item.floor&&'этаж '+item.floor].filter(Boolean).join(' · '))} ${action('choose-block','Подать заявку',item.id)}</p>`).join(''):'';
     }
-  } catch(error) {if(latest()) {status.textContent='';setError(current,error);}}
+  } catch(error) {
+    if(latest()) {
+      if(error.status===401) return navigate('/login');
+      status.textContent=name==='floorId'?'Не удалось загрузить список блоков':'Не удалось загрузить справочник';
+      retry.hidden=false;
+      retry.onclick=()=>void loadDirectory(control,current,initial);
+    }
+  }
 }
 
 async function onClick(event) {
@@ -570,6 +687,11 @@ async function onClick(event) {
     if (code==='auth-mode') return navigate(button.dataset.mode==='register'?'/register':'/login');
     if (code==='forgot-password') return navigate('/forgot-password');
     if (code==='close-dialog') return view.closeDialog();
+    if (code==='change-block') {
+      await refreshBlock();
+      if (!block) return await showBlock();
+      return changeBlockDialog();
+    }
     if (code==='logout') {await write('/auth/logout'); return navigate('/login');}
     if (code==='resend') {button.disabled=true;await write('/auth/email/resend');return view.toast('Запрос на повторное письмо принят');}
     if (code==='person') {
@@ -589,11 +711,20 @@ async function onClick(event) {
       return;
     }
     if (code==='proposal') {
-      const {field,select}=view;
-      return view.openDialog('Новое место в справочнике',
-        select('Тип','kind',[['university','Вуз'],['dormitory','Общежитие'],['floor','Этаж']])+
-        field('Название или номер','name','','text','required')+field('Город для вуза','city')+
-        field('Код родительской записи','parentId')+field('Часовой пояс общежития','timezone','','text','placeholder="Europe/Moscow"')+submit('Отправить'),'proposal');
+      const owner=button.form,universityId=owner.elements.universityId.value;
+      if(!universityId) return;
+      proposalOwner=owner;
+      const {h,field}=view;
+      return view.openDialog('Новое место в справочнике',`<input type="hidden" name="kind" value="dormitory">
+        <input type="hidden" name="universityId" value="${h(universityId)}">`+
+        field('Название или номер общежития','name','','text','required maxlength="100"')+
+        field('Город','city','','text','required maxlength="80"')+field('Улица','street','','text','required maxlength="100"')+
+        field('Дом','house','','text','required maxlength="45"')+submit('Добавить общежитие'),'proposal');
+    }
+    if (code==='propose-university') {
+      const {field}=view;
+      return view.openDialog('Новое место в справочнике','<input type="hidden" name="kind" value="university">'+
+        field('Название вуза','name','','text','required')+field('Город','city','','text','required')+submit('Отправить'),'proposal');
     }
     if (['accept','decline','revoke','approve','reject','leave','archive','remove','transfer'].includes(code)) {
       if (['leave','archive','remove','transfer'].includes(code)&&!confirm('Подтвердить действие над членством в блоке?')) return;

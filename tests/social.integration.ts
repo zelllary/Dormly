@@ -176,7 +176,7 @@ test('shopping, exact expenses, conversations, event capacity and durable notifi
   assertStatus(await c.send(eventRoute),404);
   assert.equal((await fetch(origin+'/api/v1/files/'+coverFileId,{headers:{cookie:[...c.cookies].map(([k,v])=>k+'='+v).join('; ')}})).status,404);
   assertStatus(await a.write('/events','POST',{...base,visibility:'floor'},idem()),403);
-  assertStatus(await c.write('/moderation/block-requests/'+x+'/decision','POST',{decision:'verify'}),200);
+  assertStatus(await c.write('/moderation/block-requests/'+x+'/decision','POST',{decision:'verify',locationVersion:1}),200);
   for(const visibility of ['floor','dormitory','platform']) {
     const res=await a.write('/events','POST',{...base,visibility,title:'Scope '+visibility},idem());
     assertStatus(res,201);
@@ -191,7 +191,7 @@ test('shopping, exact expenses, conversations, event capacity and durable notifi
     assertStatus(await b.write('/chats/'+room.id+'/messages','POST',{body:'До подтверждения',clientMessageId:randomUUID()}),201);
     assertStatus(await c.send('/chats/'+room.id+'/messages'),404);
   }
-  assertStatus(await c.write('/moderation/block-requests/'+y+'/decision','POST',{decision:'verify'}),200);
+  assertStatus(await c.write('/moderation/block-requests/'+y+'/decision','POST',{decision:'verify',locationVersion:1}),200);
   for(const room of sharedRooms) {
     assert.deepEqual((await c.send('/chats/'+room.id+'/messages')).body.data,[]);
     assertStatus(await b.write('/chats/'+room.id+'/messages','POST',{body:'После подтверждения',clientMessageId:randomUUID()}),201);

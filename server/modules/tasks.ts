@@ -55,7 +55,7 @@ export function occurrences(series: Pick<Series,'startDate'|'endDate'|'cadence'|
 }
 
 async function timezone(tx:Database,blockId:string) {
-  return (await tx.query('SELECT d.timezone FROM blocks b JOIN floors f ON f.id=b.floor_id JOIN dormitories d ON d.id=f.dormitory_id WHERE b.id=$1',[blockId])).rows[0].timezone as string;
+  return (await tx.query("SELECT coalesce(d.timezone,'UTC') AS timezone FROM blocks b LEFT JOIN dormitories d ON d.id=b.dormitory_id WHERE b.id=$1",[blockId])).rows[0].timezone as string;
 }
 
 function checkSeries(input:SeriesInput, today:Temporal.PlainDate) {

@@ -147,11 +147,13 @@ Idempotency-Key — UUID, кеш предложен на 24 часа; финан
 | `GET /files/:id` | Публичный аватар либо разрешённая обложка; для приватного scope нужна проверка |
 | `GET /universities?query=&limit=&cursor=` | Публичный справочник названий и городов для регистрации и кабинета. Возвращает `{data, meta: {nextCursor}}` |
 | `GET /universities/:id` | Публичное получение карточки вуза по UUID. Возвращает `{data}` или `404` |
-| `GET /universities/:id/dormitories` | Разрешённый справочник |
-| `GET /dormitories/:id/floors` | Иерархия без данных пользователей |
+| `GET /universities/:id/dormitories` | Справочник для подтверждённой сессии. Возвращает `id`, `name`, `address` (может быть `null`), `timezone`, `hasFloorRange` и `status` (`verified` или `unverified`) |
+| `GET /dormitories/:id/floors` | Доступные этажи по номеру с `status`. Объединённые записи исключены из справочника |
 | `GET /floors/:id/blocks` | Минимальные поля официальных групп, не их задачи/участники |
-| `POST /directory-proposals` | Предложение отсутствующего вуза/общежития/этажа, не прямое утверждение |
-| `POST /blocks` | Создать закрытый блок; создатель атомарно получает active membership/admin своего блока |
+| `POST /directory-proposals` | Для общежития `{kind:'dormitory', universityId, name, city, street, house}`. `201` возвращает добавленное `unverified` общежитие; `200` возвращает существующее по совпавшему адресу. Предложения вуза и прежнего типа этажа сохраняются для модерации (`202`) |
+| `GET /blocks?universityId=&dormitoryId=&floorId=&query=` | До 50 подходящих проверенных блоков с UUID, названием и местом. Только `universityId` обязателен. Членство и закрытые данные маршрут не выдаёт |
+| `POST /blocks` | Создать закрытый блок. Обязательны `universityId` и `label`, `dormitoryId` и этаж необязательны. Этаж передаётся через `floorId` или `floorNumber` (1–99) и относится к выбранному общежитию. Для прежних клиентов `floorId` также позволяет определить вуз и общежитие. Создатель атомарно получает роль администратора |
+| `PATCH /blocks/:blockId/location` | Администратор заменяет местоположение той же структурой без `label`. Клиент передаёт `locationVersion` из `/me/block` для защиты от устаревшего сохранения. При смене места подтверждение блока сбрасывается, история и членство сохраняются |
 | `POST /blocks/:blockId/join-requests` | Заявка на вступление без доступа до одобрения |
 | `GET /blocks/:blockId/join-requests` | Только admin данного блока |
 | `POST /join-requests/:id/decision` | Admin соответствующего блока, approve/reject; idempotent переход |
@@ -162,12 +164,15 @@ Idempotency-Key — UUID, кеш предложен на 24 часа; финан
 | `POST /invitations/:id/accept` | Только адресат; recheck inviter/group/membership в транзакции |
 | `POST /invitations/:id/decline` | Только адресат |
 | `DELETE /invitations/:id` | Действующий admin соответствующей группы |
-| `POST /blocks/:blockId/leave` | Свой выход; проверка последнего admin, revoke subscriptions |
+| `POST /blocks/:blockId/leave` | Свой выход и отзыв подписок. `successorId` передаёт роль активному участнику в той же транзакции. `archive: true, onlyIfAlone: true` архивирует блок при отсутствии других участников |
 | `DELETE /blocks/:blockId/members/:userId` | Admin; нельзя обойти last-admin guard |
 | `POST /blocks/:blockId/admin-transfer` | Текущий admin, target active user, повторная проверка/подтверждение |
-| `GET /moderation/block-requests` | Только moderator, ограниченная выдача |
-| `POST /moderation/block-requests/:id/decision` | План служебной проверки принадлежности; не назначает первого admin и не требует кабинета модератора в MVP |
+| `GET /moderation/block-requests` | Только moderator, ограниченная выдача вместе с `locationVersion` |
+| `POST /moderation/block-requests/:id/decision` | Проверяет `decision` и `locationVersion` из просмотренной заявки. Устаревшая версия возвращает `409` |
 | `POST /moderation/directory-proposals/:id/decision` | Проверяемая модерация справочника |
+| `GET /moderation/residences` | Очередь пользовательских общежитий и этажей для модератора |
+| `POST /moderation/dormitories/:id/decision` | `verify` или `merge` с `targetId` подтверждённого общежития того же вуза. Объединение переносит ссылки, сохраняет исходную запись для повторного поиска по её адресу и полностью отменяется при конфликте |
+| `POST /moderation/floors/:id/verify` | Подтверждение этажа после проверки общежития |
 
 ### 4. задачи и дежурства
 
@@ -315,7 +320,7 @@ UUID PK; timestamptz/UTC для instants, date для календарной д�
 | `interests` | id, normalized_name UNIQUE, display_name |
 | `user_interests` | user_id, interest_id; составной PK |
 | `universities` | UUID `id`, `name`, `short_name`, `city`, уникальный `source_key` для записей из официальной выгрузки. Для учебной и ранее созданной записи `short_name` может быть `NULL` |
-| `dormitories` | id, university_id, name, normalized_name, timezone (IANA), approval_status; уникальность имени в вузе |
+| `dormitories` | `id`, `university_id`, `name`, `timezone`, `address`, `source_key`, `available_floors`, `status`, `created_by`, `merged_into_id`. Вставки адреса сериализуются по вузу, поиск дубля сравнивает нормализованный адрес |
 | `floors` | id, dormitory_id, label; UNIQUE(dormitory_id, label) |
 | `blocks` | id, floor_id, label, status active/archived, affiliation_status pending/verified/rejected, requested_by, verified_by/at |
 | `block_memberships` | id, block_id, user_id, role member/admin, status pending/active/left/removed, joined_at, left_at, approved_by, history_from_seq |

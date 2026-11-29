@@ -5,6 +5,7 @@ import test from 'node:test';
 import {buildApp} from '../server/app.ts';
 import {config} from '../server/core.ts';
 import {importUniversities} from '../server/db/university-import.ts';
+import {importDormitories} from '../server/db/dormitory-import.ts';
 import {testDatabase} from './database.ts';
 import {browserless,password} from './helpers.ts';
 
@@ -17,16 +18,28 @@ test('official university catalog keeps IDs and links, paginates Unicode search 
   assert.ok(mai);
   const {db}=testDb;
   const {rows:[prior]}=await db.query('INSERT INTO universities(name,city) VALUES($1,$2) RETURNING id',[mai.name,mai.city]);
-  const {rows:[dormitory]}=await db.query("INSERT INTO dormitories(university_id,name,timezone) VALUES($1,'QA fixture','Europe/Moscow') RETURNING id",[prior.id]);
+  const {rows:[dormitory]}=await db.query("INSERT INTO dormitories(university_id,name,timezone) VALUES($1,'Корпус № 7','Europe/Moscow') RETURNING id",[prior.id]);
   const {rows:[floor]}=await db.query("INSERT INTO floors(dormitory_id,label) VALUES($1,'2') RETURNING id",[dormitory.id]);
+  const {rows:[unavailable]}=await db.query("INSERT INTO floors(dormitory_id,label) VALUES($1,'1') RETURNING id",[dormitory.id]);
   const first=await importUniversities(db,input);
   assert.deepEqual(first,{total:input.records.length,inserted:input.records.length-1,updated:1,unchanged:0});
   for(const result of await Promise.all([importUniversities(db,input),importUniversities(db,input)])) {
     assert.deepEqual(result,{total:first.total,inserted:0,updated:0,unchanged:first.total});
   }
   assert.equal((await db.query('SELECT COUNT(*)::int AS count FROM universities WHERE source_key IS NOT NULL')).rows[0].count,first.total);
+  const residenceInput=JSON.parse(await readFile(new URL('../server/db/data/mai-dormitories.json',import.meta.url),'utf8'));
+  const residenceImport=await importDormitories(db,residenceInput);
+  assert.equal(residenceImport.dormitories,9);
+  assert.equal(residenceImport.inserted,8);
+  assert.equal(residenceImport.updated,1);
+  assert.equal(residenceImport.floors,83);
+  assert.equal(residenceImport.floorsInserted,residenceImport.floors-1);
+  for(const result of await Promise.all([importDormitories(db,residenceInput),importDormitories(db,residenceInput)])) {
+    assert.deepEqual(result,{dormitories:9,inserted:0,updated:0,floors:residenceImport.floors,floorsInserted:0});
+  }
   assert.equal((await db.query('SELECT university_id FROM dormitories WHERE id=$1',[dormitory.id])).rows[0].university_id,prior.id);
   assert.equal((await db.query('SELECT dormitory_id FROM floors WHERE id=$1',[floor.id])).rows[0].dormitory_id,dormitory.id);
+  assert.equal((await db.query('SELECT label FROM floors WHERE id=$1',[unavailable.id])).rows[0].label,'1');
 
   const settings=config({...process.env,APP_ORIGIN:origin,DATABASE_URL:testDb.url,MAIL_JOB_KEY:randomBytes(32).toString('hex')});
   const app=await buildApp(settings,{logs:false});
@@ -68,6 +81,41 @@ test('official university catalog keeps IDs and links, paginates Unicode search 
   await db.query('UPDATE users SET email_verified_at=now() WHERE email_key=$1',[credentials.email]);
   const login=(client=visitor)=>client.write('/auth/login','POST',{email:credentials.email,password});
   assert.equal((await login()).status,200);
+  const residences=await visitor.send('/universities/'+prior.id+'/dormitories');
+  assert.equal(residences.body.data.length,9);
+  const druzhba=residences.body.data.find((row:{name:string})=>row.name==='Общежитие «Дружба»');
+  const known=await visitor.write('/directory-proposals','POST',{kind:'dormitory',universityId:prior.id,
+    name:'Дружба',city:'г. Москва',street:'Фестивальная',house:'4 корпус 3'});
+  assert.equal(known.status,200);
+  assert.equal(known.body.data.id,druzhba.id);
+  assert.equal(known.body.data.status,'verified');
+  const added=await visitor.write('/directory-proposals','POST',{kind:'dormitory',universityId:prior.id,
+    name:'QA новый адрес МАИ',city:'Москва',street:'Тестовый проезд',house:'99'});
+  assert.equal(added.status,201);
+  assert.equal(added.body.data.status,'unverified');
+  assert.ok(residences.body.data.some((row:{id:string;name:string;address:string})=>
+    row.id===dormitory.id&&row.name==='Корпус № 7А'&&row.address.includes('д. 18')));
+  const upperFloors={
+    'Корпус № 1':5,'Корпус № 2':5,'Корпус № 3 • Общежитие «Башня»':16,'Корпус № 4 • Общежитие «Морг»':5,
+    'Корпус № 5':4,'Корпус № 6 • Общежитие «Альфа»':5,'Корпус № 7А':16,'Корпус № 7В':16,'Общежитие «Дружба»':20
+  };
+  for(const [name,last] of Object.entries(upperFloors)) {
+    const row=residences.body.data.find((record:{name:string})=>record.name===name);
+    assert.ok(row,name);
+    const floors=await visitor.send('/dormitories/'+row.id+'/floors');
+    assert.deepEqual(floors.body.data.map((entry:{label:string})=>entry.label),Array.from({length:last-1},(_,i)=>String(i+2)),name);
+  }
+  const panfilova=residences.body.data.find((row:{name:string})=>row.name==='Корпус № 5');
+  const panfilovaFloors=await visitor.send('/dormitories/'+panfilova.id+'/floors');
+  assert.equal((await visitor.write('/blocks','POST',{floorId:unavailable.id,label:'QA unavailable'})).status,404);
+  const newBlock=await visitor.write('/blocks','POST',{floorId:panfilovaFloors.body.data[1].id,label:'QA dorm'});
+  assert.equal(newBlock.status,201);
+  assert.equal(newBlock.body.data.affiliationStatus,'pending');
+  const proposedFloor=await visitor.write('/directory-proposals','POST',{kind:'floor',parentId:panfilova.id,name:'99'});
+  assert.equal(proposedFloor.status,422);
+  assert.equal(proposedFloor.body.error.code,'FLOOR_OUT_OF_RANGE');
+  assert.equal((await visitor.send('/dormitories/'+panfilova.id+'/floors')).body.data.length,3);
+  assert.equal((await visitor.write('/directory-proposals','POST',{kind:'floor',parentId:prior.id,name:'99'})).status,404);
   assert.equal((await visitor.send('/dormitories/'+dormitory.id+'/floors')).body.data[0].id,floor.id);
   assert.deepEqual((await visitor.send('/universities/'+second.id+'/dormitories')).body.data,[]);
   const profile=(await visitor.send('/me')).body.data;

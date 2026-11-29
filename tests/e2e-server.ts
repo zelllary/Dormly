@@ -6,11 +6,13 @@ import { processNotifications, reminders } from '../server/modules/notifications
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { importUniversities } from '../server/db/university-import.ts';
+import { importDormitories } from '../server/db/dormitory-import.ts';
 
 const testDb=await testDatabase();
 const settings=config({...process.env,DATABASE_URL:testDb.url,APP_ORIGIN:'http://127.0.0.1:3211',PORT:'3211',MAIL_JOB_KEY:randomBytes(32).toString('hex')});
 const db=testDb.db;
 await importUniversities(db,JSON.parse(await readFile(new URL('../server/db/data/russian-universities.json',import.meta.url),'utf8')));
+await importDormitories(db,JSON.parse(await readFile(new URL('../server/db/data/mai-dormitories.json',import.meta.url),'utf8')));
 await db.query("INSERT INTO universities(name,city) VALUES('Ясный университет','Москва')");
 
 const app=await buildApp(settings);

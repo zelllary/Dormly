@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { conflict, data, digest, forbidden, HttpError, idParam, missing, parse, title, uuid, version } from '../core.ts';
 import { transaction, type Database } from '../db/index.ts';
 import { limit, username, type Identity } from './auth.ts';
+import {addDormitory,dormitoryFields,dormitoryInput,floorRangeError,locationFields,lockUniversity,mergeDormitories,resolveLocation} from './residences.ts';
 
 export async function membership(db: Database, blockId: string, userId: string, admin = false) {
   const { rows:[member] } = await db.query<{ id:string; role:'admin' | 'member' }>(
@@ -65,7 +66,12 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
           if(patch.room===undefined) next.room=null;
         }
         if (next.universityId && !(await tx.query('SELECT 1 FROM universities WHERE id=$1',[next.universityId])).rowCount) throw missing();
-        if (next.dormitoryId && !(await tx.query('SELECT 1 FROM dormitories WHERE id=$1 AND university_id=$2',[next.dormitoryId,next.universityId])).rowCount) throw missing();
+        if(next.dormitoryId) {
+          const {rows:[dormitory]}=await tx.query('SELECT coalesce(merged_into_id,id) AS id FROM dormitories WHERE id=$1 AND university_id=$2 FOR SHARE',
+            [next.dormitoryId,next.universityId]);
+          if(!dormitory) throw missing();
+          next.dormitoryId=dormitory.id;
+        }
         if (next.avatarFileId && !(await tx.query("SELECT 1 FROM files WHERE id=$1 AND owner_id=$2 AND purpose='avatar'",[next.avatarFileId,actor.id])).rowCount) throw missing();
         await tx.query('UPDATE users SET name=$2,username=$3,username_key=$3,version=version+1 WHERE id=$1',[actor.id,next.name,next.username]);
         await tx.query(`UPDATE user_profiles SET university_id=$2,dormitory_id=$3,floor_label=$4,room_label=$5,
@@ -140,34 +146,61 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
 
   app.get('/universities/:id/dormitories',async req => {
     await auth.requireActor(req);
-    return data((await db.query('SELECT id,name,timezone FROM dormitories WHERE university_id=$1 ORDER BY name,id LIMIT 50',[idParam(req)])).rows);
+    return data((await db.query(`SELECT ${dormitoryFields}
+      FROM dormitories WHERE university_id=$1 AND merged_into_id IS NULL ORDER BY name,id`,[idParam(req)])).rows);
   });
   app.get('/dormitories/:id/floors',async req => {
     await auth.requireActor(req);
-    return data((await db.query('SELECT id,label FROM floors WHERE dormitory_id=$1 ORDER BY label,id LIMIT 50',[idParam(req)])).rows);
+    return data((await db.query(`SELECT f.id,f.label,raw.status FROM selectable_floors f JOIN floors raw ON raw.id=f.id
+      JOIN dormitories d ON d.id=f.dormitory_id AND d.merged_into_id IS NULL WHERE f.dormitory_id=$1
+      ORDER BY CASE WHEN f.label ~ '^[0-9]+$' THEN length(f.label) END NULLS LAST, f.label, f.id`,[idParam(req)])).rows);
   });
   app.get('/floors/:id/blocks',async req => {
     await auth.requireActor(req);
     return data((await db.query("SELECT id,label FROM blocks WHERE floor_id=$1 AND archived_at IS NULL AND affiliation_status='verified' ORDER BY label,id LIMIT 50",[idParam(req)])).rows);
   });
+  app.get('/blocks',async req=>{
+    await auth.requireActor(req);
+    const filter=parse(z.strictObject({universityId:uuid,dormitoryId:uuid.optional(),floorId:uuid.optional(),query:label.optional()}),req.query);
+    return data((await db.query(`SELECT b.id,b.label,d.name AS dormitory,f.label AS floor FROM blocks b
+      LEFT JOIN dormitories d ON d.id=b.dormitory_id LEFT JOIN floors f ON f.id=b.floor_id
+      WHERE b.university_id=$1 AND b.archived_at IS NULL AND b.affiliation_status='verified'
+      AND ($2::uuid IS NULL OR b.dormitory_id=$2) AND ($3::uuid IS NULL OR b.floor_id=$3)
+      AND ($4::text IS NULL OR strpos(directory_key(b.label),directory_key($4))>0) ORDER BY b.label,b.id LIMIT 50`,
+    [filter.universityId,filter.dormitoryId??null,filter.floorId??null,filter.query??null])).rows);
+  });
+  async function checkFloorProposal(db:Database,dormitoryId:string|undefined,label:string) {
+    const {rows:[dormitory]}=await db.query(`SELECT available_floors IS NULL OR CASE WHEN $2 ~ '^[1-9][0-9]?$'
+      THEN available_floors @> $2::integer ELSE false END AS allowed FROM dormitories WHERE id=$1 AND merged_into_id IS NULL`,[dormitoryId,label]);
+    if(!dormitory) throw missing();
+    if(!dormitory.allowed) throw floorRangeError();
+  }
   app.post('/directory-proposals',async (req,reply) => {
     const actor=await auth.requireActor(req);
-    const body=parse(z.strictObject({kind:z.enum(['university','dormitory','floor']),name:title,parentId:uuid.optional(),city:title.optional(),timezone:z.string().max(80).optional()}),req.body);
-    if (body.kind==='university' && !body.city || body.kind!=='university' && !body.parentId || body.kind==='dormitory' && !body.timezone) throw new HttpError(422,'VALIDATION_ERROR','Заполните данные справочника');
-    if (body.timezone) {
-      try { new Intl.DateTimeFormat('ru',{timeZone:body.timezone}); } catch { throw new HttpError(422,'VALIDATION_ERROR','Некорректный часовой пояс'); }
+    if((req.body as {kind?:string}|null)?.kind==='dormitory') {
+      const body=parse(dormitoryInput,req.body);
+      await limit(db,'directory:dormitory:user:'+actor.id,8,86400);
+      await limit(db,'directory:dormitory:ip:'+req.ip,60,3600);
+      const {row,created}=await transaction(db,tx=>addDormitory(tx,body,actor.id));
+      return reply.code(created?201:200).send(data(row));
     }
-    const result=await db.query('INSERT INTO directory_proposals(requester_id,kind,name,parent_id,city,timezone) VALUES($1,$2,$3,$4,$5,$6) RETURNING id',[actor.id,body.kind,body.name,body.parentId,body.city,body.timezone]);
+    const body=parse(z.strictObject({kind:z.enum(['university','floor']),name:title,parentId:uuid.optional(),city:title.optional()}),req.body);
+    if (body.kind==='university' && !body.city || body.kind==='floor' && !body.parentId) throw new HttpError(422,'VALIDATION_ERROR','Заполните данные справочника');
+    if(body.kind==='floor') await checkFloorProposal(db,body.parentId,body.name);
+    await limit(db,'directory:proposal:'+actor.id,8,86400);
+    const result=await db.query('INSERT INTO directory_proposals(requester_id,kind,name,parent_id,city) VALUES($1,$2,$3,$4,$5) RETURNING id',[actor.id,body.kind,body.name,body.parentId,body.city]);
     return reply.code(202).send(data(result.rows[0]));
   });
 
   app.post('/blocks',async (req,reply) => {
     const actor=await auth.requireActor(req);
-    const body=parse(z.strictObject({floorId:uuid,label}),req.body);
+    const body=parse(z.strictObject({...locationFields,label}),req.body);
+    if(body.floorNumber) await limit(db,'directory:floor:'+actor.id,12,86400);
     try {
       const block=await transaction(db,async tx=>{
-        if (!(await tx.query('SELECT 1 FROM floors WHERE id=$1',[body.floorId])).rowCount) throw missing();
-        const {rows:[row]}=await tx.query('INSERT INTO blocks(floor_id,label,label_key,created_by) VALUES($1,$2,$3,$4) RETURNING id,label',[body.floorId,body.label,body.label.normalize('NFKC').toLowerCase(),actor.id]);
+        const location=await resolveLocation(tx,body);
+        const {rows:[row]}=await tx.query('INSERT INTO blocks(university_id,dormitory_id,floor_id,label,label_key,created_by) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,label',
+          [location.universityId,location.dormitoryId,location.floorId,body.label,body.label.normalize('NFKC').toLowerCase(),actor.id]);
         await addMember(tx,row.id,actor.id,'admin');
         return { ...row,role:'admin',affiliationStatus:'pending' };
       });
@@ -177,12 +210,46 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
       throw error;
     }
   });
+  app.patch('/blocks/:blockId/location',async req=>{
+    const actor=await auth.requireActor(req);
+    const id=idParam(req,'blockId');
+    const body=parse(z.strictObject({...locationFields,universityId:uuid,locationVersion:version.optional()}),req.body);
+    await membership(db,id,actor.id,true);
+    if(body.floorNumber) await limit(db,'directory:floor:'+actor.id,12,86400);
+    try {
+      return data(await transaction(db,async tx=>{
+        const location=await resolveLocation(tx,body);
+        await lockBlock(tx,id);
+        await membership(tx,id,actor.id,true);
+        const {rows:[previous]}=await tx.query(`SELECT location_version, EXISTS(SELECT 1 FROM residence_access WHERE block_id=$1 AND affiliated) AS scoped
+          FROM blocks WHERE id=$1`,[id]);
+        if(body.locationVersion!==undefined&&body.locationVersion!==previous.location_version) throw conflict('Местоположение уже изменилось. Обновите страницу');
+        const {rowCount}=await tx.query(`UPDATE blocks SET university_id=$2,dormitory_id=$3,floor_id=$4,affiliation_status='pending',location_version=location_version+1
+          WHERE id=$1 AND (university_id,dormitory_id,floor_id) IS DISTINCT FROM ($2::uuid,$3::uuid,$4::uuid)`,
+        [id,location.universityId,location.dormitoryId,location.floorId]);
+        if(rowCount) {
+          await tx.query("INSERT INTO audit_log(actor_id,action,entity_id) VALUES($1,'block.location.change',$2)",[actor.id,id]);
+          if(previous.scoped) {
+            const {rows}=await tx.query<{user_id:string}>('SELECT user_id FROM block_memberships WHERE block_id=$1 AND left_at IS NULL',[id]);
+            const residents=rows.map(row=>row.user_id);
+            await revokeEventParticipation(tx,residents,actor.id);
+            await signalResidenceRevocation(tx,residents);
+          }
+        }
+        return location;
+      }));
+    } catch(error) {
+      if((error as {code?:string}).code==='23505') throw conflict('В этом месте уже есть блок с таким названием');
+      throw error;
+    }
+  });
   app.get('/me/block',async req => {
     const actor=await auth.requireActor(req);
     const result=await db.query(`SELECT b.id,b.label,b.affiliation_status AS "affiliationStatus",m.role,m.id AS "membershipId",
-      f.label AS floor,d.name AS dormitory,d.timezone,v.name AS university FROM block_memberships m
-      JOIN blocks b ON b.id=m.block_id JOIN floors f ON f.id=b.floor_id JOIN dormitories d ON d.id=f.dormitory_id
-      JOIN universities v ON v.id=d.university_id WHERE m.user_id=$1 AND m.left_at IS NULL AND b.archived_at IS NULL`,[actor.id]);
+      f.label AS floor,d.name AS dormitory,d.status AS "dormitoryStatus",coalesce(d.timezone,'UTC') AS timezone,v.name AS university,
+      b.university_id AS "universityId",b.dormitory_id AS "dormitoryId",b.floor_id AS "floorId",b.location_version AS "locationVersion" FROM block_memberships m
+      JOIN blocks b ON b.id=m.block_id LEFT JOIN floors f ON f.id=b.floor_id LEFT JOIN dormitories d ON d.id=b.dormitory_id
+      JOIN universities v ON v.id=b.university_id WHERE m.user_id=$1 AND m.left_at IS NULL AND b.archived_at IS NULL`,[actor.id]);
     return data(result.rows[0]??null);
   });
   app.get('/blocks/:blockId/members',async req => {
@@ -286,11 +353,26 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
     }});
   }
 
-  async function leave(blockId:string, caller:string, target:string, remove:boolean, archive:boolean) {
+  async function leave(blockId:string, caller:string, target:string, remove:boolean, archive:boolean,
+    options:{successorId?:string;onlyIfAlone?:boolean}={}) {
     await transaction(db,async tx=>{
       await lockBlock(tx,blockId);
       await membership(tx,blockId,caller,remove);
       const member=await membership(tx,blockId,target);
+      if (options.onlyIfAlone) {
+        if (!archive || remove || caller!==target) throw conflict('Подтвердите архивирование пустого блока');
+        const {rows:[residents]}=await tx.query('SELECT count(*)::int AS total FROM block_memberships WHERE block_id=$1 AND left_at IS NULL',[blockId]);
+        if (residents.total!==1) throw conflict('В блоке есть другие участники. Обновите страницу и выберите нового администратора');
+      }
+      if (options.successorId) {
+        if (remove || archive || caller!==target) throw conflict('Передача роли несовместима с архивированием или исключением');
+        if (member.role!=='admin') throw forbidden();
+        const successor=await membership(tx,blockId,options.successorId);
+        if (successor.id===member.id) throw conflict('Выберите другого участника');
+        await tx.query("UPDATE block_memberships SET role=CASE WHEN id=$1 THEN 'admin' ELSE 'member' END WHERE id IN ($1,$2)",[successor.id,member.id]);
+        await tx.query("INSERT INTO audit_log(actor_id,action,entity_id) VALUES($1,'block.transfer',$2)",[caller,blockId]);
+        member.role='member';
+      }
       const {rows:[count]}=await tx.query("SELECT count(*)::int AS total FROM block_memberships WHERE block_id=$1 AND role='admin' AND left_at IS NULL",[blockId]);
       let departed:string[];
       if (member.role==='admin' && count.total===1) {
@@ -303,8 +385,7 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
         departed=[target];
       }
       await revokeEventParticipation(tx,departed,caller);
-      await tx.query(`INSERT INTO outbox_events(type,resource_id,version,recipient_id)
-        SELECT 'residence.revoked',id,1,id FROM unnest($1::uuid[]) AS changed(id)`,[departed]);
+      await signalResidenceRevocation(tx,departed);
       const affected=await tx.query(`UPDATE tasks t SET version=version+1,updated_at=now() WHERE t.block_id=$1 AND t.status='active'
         AND t.deleted_at IS NULL AND EXISTS(SELECT 1 FROM task_assignees a JOIN block_memberships m ON m.id=a.membership_id
         WHERE a.task_id=t.id AND m.left_at IS NOT NULL) RETURNING id,version`,[blockId]);
@@ -319,8 +400,8 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
   }
   app.post('/blocks/:blockId/leave',async (req,reply)=>{
     const actor=await auth.requireActor(req);
-    const body=parse(z.strictObject({archive:z.boolean().optional()}),req.body??{});
-    await leave(idParam(req,'blockId'),actor.id,actor.id,false,!!body.archive);
+    const body=parse(z.strictObject({archive:z.boolean().optional(),successorId:uuid.optional(),onlyIfAlone:z.boolean().optional()}),req.body??{});
+    await leave(idParam(req,'blockId'),actor.id,actor.id,false,!!body.archive,body);
     return reply.code(204).send();
   });
   app.delete('/blocks/:blockId/members/:userId',async (req,reply)=>{
@@ -350,19 +431,69 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
   }
   app.get('/moderation/block-requests',async req=>{
     await moderator(req);
-    return data((await db.query("SELECT id,label,floor_id AS \"floorId\" FROM blocks WHERE affiliation_status='pending' AND archived_at IS NULL ORDER BY id LIMIT 100")).rows);
+    return data((await db.query(`SELECT id,label,university_id AS "universityId",dormitory_id AS "dormitoryId",floor_id AS "floorId",location_version AS "locationVersion"
+      FROM blocks WHERE affiliation_status='pending' AND archived_at IS NULL ORDER BY id LIMIT 100`)).rows);
   });
   app.post('/moderation/block-requests/:id/decision',async req=>{
     const actor=await moderator(req);
     const id=idParam(req);
-    const {decision}=parse(z.strictObject({decision:z.enum(['verify','reject'])}),req.body);
+    const {decision,locationVersion}=parse(z.strictObject({decision:z.enum(['verify','reject']),locationVersion:version}),req.body);
     return data(await transaction(db,async tx=>{
       await lockBlock(tx,id);
+      if(!(await tx.query("SELECT 1 FROM blocks WHERE id=$1 AND location_version=$2 AND affiliation_status='pending'",[id,locationVersion])).rowCount) {
+        throw conflict('Местоположение блока изменилось или решение уже принято');
+      }
       const status=decision==='verify'?'verified':'rejected';
+      if(decision==='verify'&&!(await tx.query(`SELECT 1 FROM blocks b JOIN dormitories d ON d.id=b.dormitory_id
+        JOIN floors f ON f.id=b.floor_id JOIN selectable_floors s ON s.id=f.id
+        WHERE b.id=$1 AND d.status='verified' AND d.merged_into_id IS NULL AND f.status='verified'`,[id])).rowCount) {
+        throw new HttpError(422,'UNVERIFIED_LOCATION','Сначала подтвердите общежитие и этаж блока');
+      }
       const result=await tx.query("UPDATE blocks SET affiliation_status=$2 WHERE id=$1 AND affiliation_status='pending' RETURNING id",[id,status]);
       if (!result.rowCount) throw conflict();
       await tx.query("INSERT INTO audit_log(actor_id,action,entity_id,created_at) VALUES($1,$2,$3,clock_timestamp())",[actor.id,'block.affiliation.'+status,id]);
       return {id,status};
+    }));
+  });
+  app.get('/moderation/residences',async req=>{
+    await moderator(req);
+    const {rows:dormitories}=await db.query(`SELECT d.id,d.university_id AS "universityId",d.name,d.address
+      FROM dormitories d WHERE d.status='unverified' AND d.merged_into_id IS NULL ORDER BY d.id LIMIT 100`);
+    const {rows:floors}=await db.query(`SELECT f.id,f.dormitory_id AS "dormitoryId",f.label FROM floors f
+      JOIN dormitories d ON d.id=f.dormitory_id WHERE f.status='unverified' AND d.merged_into_id IS NULL ORDER BY f.id LIMIT 100`);
+    return data({dormitories,floors});
+  });
+  app.post('/moderation/dormitories/:id/decision',async req=>{
+    const actor=await moderator(req);
+    const id=idParam(req);
+    const body=parse(z.discriminatedUnion('decision',[
+      z.strictObject({decision:z.literal('verify')}),z.strictObject({decision:z.literal('merge'),targetId:uuid})
+    ]),req.body);
+    try {
+      return data(await transaction(db,async tx=>{
+        const {rows:[source]}=await tx.query('SELECT university_id FROM dormitories WHERE id=$1',[id]);
+        if(!source) throw missing();
+        await lockUniversity(tx,source.university_id);
+        if(!(await tx.query("SELECT 1 FROM dormitories WHERE id=$1 AND status='unverified' AND merged_into_id IS NULL FOR UPDATE",[id])).rowCount) throw conflict();
+        if(body.decision==='verify') await tx.query("UPDATE dormitories SET status='verified' WHERE id=$1",[id]);
+        else await mergeDormitories(tx,source.university_id,id,body.targetId);
+        await tx.query('INSERT INTO audit_log(actor_id,action,entity_id) VALUES($1,$2,$3)',[actor.id,'directory.dormitory.'+body.decision,id]);
+        return {id,...body};
+      }));
+    } catch(error) {
+      if((error as {code?:string}).code==='23505') throw conflict('В целевом общежитии уже есть одноимённый блок');
+      throw error;
+    }
+  });
+  app.post('/moderation/floors/:id/verify',async req=>{
+    const actor=await moderator(req);
+    const id=idParam(req);
+    return data(await transaction(db,async tx=>{
+      const result=await tx.query(`UPDATE floors f SET status='verified' FROM dormitories d,selectable_floors s
+        WHERE f.id=$1 AND s.id=f.id AND f.dormitory_id=d.id AND d.status='verified' AND d.merged_into_id IS NULL`,[id]);
+      if(!result.rowCount) throw new HttpError(422,'UNVERIFIED_LOCATION','Сначала подтвердите общежитие и проверьте номер этажа');
+      await tx.query("INSERT INTO audit_log(actor_id,action,entity_id) VALUES($1,'directory.floor.verify',$2)",[actor.id,id]);
+      return {id,status:'verified'};
     }));
   });
   app.post('/moderation/directory-proposals/:id/decision',async req=>{
@@ -376,11 +507,12 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
       if (decision==='approve') {
         if (row.kind==='university') await tx.query('INSERT INTO universities(name,city) VALUES($1,$2) ON CONFLICT DO NOTHING',[row.name,row.city]);
         if (row.kind==='dormitory') {
-          if (!(await tx.query('SELECT 1 FROM universities WHERE id=$1',[row.parent_id])).rowCount) throw missing();
-          await tx.query('INSERT INTO dormitories(university_id,name,timezone) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[row.parent_id,row.name,row.timezone]);
+          await lockUniversity(tx,row.parent_id);
+          await tx.query(`INSERT INTO dormitories(university_id,name,timezone) SELECT $1,$2,$3
+            WHERE NOT EXISTS(SELECT 1 FROM dormitories WHERE university_id=$1 AND directory_key(name)=directory_key($2))`,[row.parent_id,row.name,row.timezone]);
         }
         if (row.kind==='floor') {
-          if (!(await tx.query('SELECT 1 FROM dormitories WHERE id=$1',[row.parent_id])).rowCount) throw missing();
+          await checkFloorProposal(tx,row.parent_id,row.name);
           await tx.query('INSERT INTO floors(dormitory_id,label) VALUES($1,$2) ON CONFLICT DO NOTHING',[row.parent_id,row.name]);
         }
       }
@@ -396,6 +528,11 @@ async function addMember(tx:Database,blockId:string,userId:string,role='member')
   const result=await tx.query(`INSERT INTO block_memberships(block_id,user_id,role,joined_at) VALUES($1,$2,$3,clock_timestamp())
     ON CONFLICT(user_id) WHERE left_at IS NULL DO NOTHING RETURNING id`,[blockId,userId,role]);
   if (!result.rowCount) throw conflict('Сначала выйдите из текущего блока');
+}
+
+async function signalResidenceRevocation(tx:Database,users:string[]) {
+  await tx.query(`INSERT INTO outbox_events(type,resource_id,version,recipient_id)
+    SELECT 'residence.revoked',id,1,id FROM unnest($1::uuid[]) AS changed(id)`,[users]);
 }
 
 async function revokeEventParticipation(tx:Database,departed:string[],actor:string) {

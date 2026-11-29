@@ -66,19 +66,43 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
     await chooseDemo();
     if(checkReset) {
       await expect(submit).toBeEnabled();
+      await page.route('**/api/v1/universities/*/dormitories',route=>route.fulfill({status:503,json:{error:{message:'QA'}}}),{times:1});
       await chooser.click();
       await search.fill('авиационный');
       await page.getByRole('button',{name:/^МАИ ·.*Московский авиационный институт/}).click();
-      await expect(page.getByText(/У вуза пока нет подтверждённых общежитий/)).toBeVisible();
+      const retry=page.getByRole('button',{name:'Повторить загрузку справочника'});
+      await expect(retry).toBeVisible();
       await expect(dorm).toHaveValue('');
       await expect(floor).toHaveValue('');
       await expect(dorm).toBeDisabled();
       await expect(floor).toBeDisabled();
-      await expect(submit).toBeDisabled();
-      await chooseDemo();
+      await expect(submit).toBeEnabled();
+      await retry.click();
+      await expect(dorm.locator('option')).toHaveCount(10);
+      await expect(dorm.locator('option').filter({hasText:'Дружба'})).toHaveText(/Фестивальная, д. 4, к. 3/);
+      const dormRanges={
+        'Корпус № 1':5,'Корпус № 2':5,'Корпус № 3 • Общежитие «Башня»':16,'Корпус № 4 • Общежитие «Морг»':5,
+        'Корпус № 5':4,'Корпус № 6 • Общежитие «Альфа»':5,'Корпус № 7А':16,'Корпус № 7В':16,'Общежитие «Дружба»':20
+      };
+      for(const [name,last] of Object.entries(dormRanges)) {
+        const option=dorm.locator('option').filter({hasText:`${name} · Москва,`});
+        await expect(option).toHaveCount(1);
+        const value=await option.getAttribute('value');
+        await dorm.selectOption(value!);
+        await expect(floor).toHaveValue('');
+        await expect(submit).toBeEnabled();
+        await expect(page.getByRole('button',{name:'Предложить этаж'})).toBeHidden();
+        await expect(floor.locator('option:not([value=""])')).toHaveText(Array.from({length:last-1},(_,i)=>String(i+2)));
+        await floor.selectOption({label:String(last)});
+        await expect(submit).toBeEnabled();
+      }
+      const panfilova={label:'Корпус № 5 · Москва, ул. Панфилова, д. 20, стр. 1'};
+      await dorm.selectOption(panfilova);
+      await floor.selectOption({label:'3'});
     }
-    await page.getByLabel('Номер блока').fill(label);
+    await page.getByLabel('Название или номер блока').fill(label);
     await submit.click();
+    if(checkReset) await expect(page.getByText(/Корпус № 5 · Этаж 3/)).toBeVisible();
     const code=page.locator('code');
     await expect(code).toBeVisible();
     return (await code.textContent())!;

@@ -218,7 +218,8 @@ export function mountHome({ main, actor, h, shell, onExpired }) {
     activeRefresh = (async () => {
       try {
         const scope = await checkMembership();
-        context(scope ? `${date(now, scope.timezone, false)} · Блок ${scope.label} · ${scope.dormitory}, этаж ${scope.floor}` : 'Твои дела и жизнь общежития');
+        context(scope ? [date(now,scope.timezone,false),`Блок ${scope.label}`,scope.dormitory??scope.university,
+          scope.floor&&`этаж ${scope.floor}`].filter(Boolean).join(' · ') : 'Твои дела и жизнь общежития');
         heading('attention', scope ? 'Требует внимания' : 'Мой блок');
         for (const key of closedKeys) cards[key].hidden = !scope;
         await Promise.all([notices, currentEvents(), load('attention', now), ...(scope ? closedKeys.map(key => load(key, now)) : [])]);
