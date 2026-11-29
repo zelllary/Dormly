@@ -25,6 +25,14 @@ import zipfile
 SOURCE='e78a1630c535cdae9fd5cead45f31f3d45348ea7'
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output',required=True,type=Path)
+parser.add_argument('--source',default=SOURCE,help='Commit or ref; resolved to an immutable commit before archiving')
+parser.add_argument('--patch',type=Path,help='Apply a reviewed local feature patch to the isolated archive before testing')
+parser.add_argument('--focused-spec',type=Path,help='Copy and run only this additional Playwright spec')
+parser.add_argument('--dependency-cache',type=Path,help='Reuse dependencies only if package-lock.json matches exactly')
+parser.add_argument('--native-mailpit-exe',type=Path,help='Reuse an existing native Mailpit executable')
+parser.add_argument('--smtp-port',type=int,default=11025)
+parser.add_argument('--mailpit-port',type=int,default=18025)
+parser.add_argument('--database-port',type=int,default=15435)
 parser.add_argument('--node-dir',type=Path)
 parser.add_argument('--docker',type=Path,default=Path(r'C:\Users\LECOO\AppData\Local\Programs\DockerDesktop\resources\bin\docker.exe'))
 parser.add_argument('--edge',type=Path,default=Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'))
@@ -40,6 +48,7 @@ parser.add_argument('--browser-timeout',type=int,default=70000,help='Per-test br
 parser.add_argument('--existing-browser-only',action='store_true',help='Rerun original browser chains, leaving the separately reproduced rubles failure alone')
 args=parser.parse_args()
 workspace=Path(__file__).resolve().parents[3]
+SOURCE=subprocess.check_output(['git','-C',str(workspace),'rev-parse',args.source],text=True).strip()
 output=args.output.resolve()
 output.relative_to(workspace/'docs'/'qa')
 output.mkdir(parents=True,exist_ok=True)
@@ -47,7 +56,7 @@ metadata_path=output/'platform-results.json'
 if metadata_path.exists():raise SystemExit('Choose a new output folder; earlier QA evidence is not overwritten')
 runtime=args.runtime.resolve() if args.runtime else Path(tempfile.mkdtemp(prefix='dormly-platform-qa-20261128-'))
 checkout=runtime/'checkout'
-report=dict(date=datetime.now().astimezone().date().isoformat(),startedAt=datetime.now().astimezone().isoformat(),sourceCommit=SOURCE,sourceRef='origin/frontend/implementation',runtime=str(runtime),stages=[],limits=[])
+report=dict(date=datetime.now().astimezone().date().isoformat(),startedAt=datetime.now().astimezone().isoformat(),sourceCommit=SOURCE,sourceRef=args.source,runtime=str(runtime),stages=[],limits=[])
 hidden=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0
 env=os.environ.copy()
 compose=None
@@ -84,6 +93,18 @@ try:
         (runtime/'source-commit.txt').write_text(SOURCE,encoding='ascii')
     elif (runtime/'source-commit.txt').read_text(encoding='ascii')!=SOURCE:
         raise RuntimeError('Runtime checkout does not match reviewed commit')
+    patch_stamp=runtime/'applied-patch.sha256'
+    if args.patch:
+        patch=args.patch.resolve()
+        patch_hash=hashlib.sha256(patch.read_bytes()).hexdigest()
+        if patch_stamp.exists():
+            if patch_stamp.read_text(encoding='ascii')!=patch_hash:raise RuntimeError('Runtime already contains a different feature patch; use a fresh runtime')
+        else:
+            subprocess.run(['git','apply','--check',str(patch)],cwd=checkout,check=True,creationflags=hidden)
+            subprocess.run(['git','apply',str(patch)],cwd=checkout,check=True,creationflags=hidden)
+            patch_stamp.write_text(patch_hash,encoding='ascii')
+        report['sourcePatch']=dict(path=str(patch),sha256=patch_hash)
+    elif patch_stamp.exists():raise RuntimeError('Runtime contains a feature patch; pass the same --patch explicitly')
     save()
     node_dir=args.node_dir
     if node_dir is None:
@@ -109,6 +130,8 @@ try:
     env['PATH']=str(node_dir)+os.pathsep+env.get('PATH','')
     env['CI']='1'
     env['NO_COLOR']='1'
+    env['QA_SOURCE_COMMIT']=SOURCE
+    env.pop('NODE_OPTIONS',None)
     if args.diagnose_transport:
         hook_source=Path(__file__).with_name('mail-transport-diagnostics.mjs')
         hook=checkout/'qa-mail-transport-diagnostics.mjs'
@@ -117,6 +140,12 @@ try:
         report['smtpObservationHookSha256']=hashlib.sha256(hook.read_bytes()).hexdigest()
     print('NODE',report['nodeVersion'],flush=True)
     save()
+    if args.dependency_cache and not (checkout/'node_modules'/'typescript'/'bin'/'tsc').exists():
+        cached=args.dependency_cache.resolve()
+        if (cached/'package-lock.json').read_bytes()!=(checkout/'package-lock.json').read_bytes():raise RuntimeError('Dependency cache lockfile does not match the archived source')
+        shutil.copytree(cached/'node_modules',checkout/'node_modules')
+        report['dependencyCache']=dict(path=str(cached),lockSha256=hashlib.sha256((checkout/'package-lock.json').read_bytes()).hexdigest())
+        save()
     if not (checkout/'node_modules'/'typescript'/'bin'/'tsc').exists():
         if not run_stage('01-npm-ci',[str(node),str(npm),'ci','--ignore-scripts','--no-audit','--no-fund'],timeout=420):
             report['limits'].append('Dependencies could not be installed; application checks are blocked')
@@ -133,21 +162,24 @@ try:
     if not run_stage('04-docker-version',[str(args.docker),'version','--format','{{json .Server}}'],timeout=30):
         report['limits'].append('Docker Engine is unavailable; integration and browser tests blocked')
         raise SystemExit(2)
-    for port in (15435,11025,18025,3210,3211,3212):
+    for port in (args.database_port,args.smtp_port,args.mailpit_port,3210,3211,3212,3213,3214):
         with socket.socket() as probe:
             try:probe.bind(('127.0.0.1',port))
             except OSError:
                 report['limits'].append(f'Port {port} belongs to an existing process; no service was replaced')
                 raise SystemExit(2)
     secret=os.urandom(24).hex()
-    env.update(NODE_ENV='test',DATABASE_URL='postgresql://unused@127.0.0.1:65432/unused',TEST_DATABASE_URL=f'postgresql://dormly:{secret}@127.0.0.1:15435/dormly_test',SMTP_HOST='127.0.0.1',SMTP_PORT='11025',MAIL_FROM='Dormly <dormly@example.test>',MAIL_JOB_KEY=os.urandom(32).hex(),APP_ORIGIN='http://127.0.0.1:3000')
+    env.update(NODE_ENV='test',DATABASE_URL='postgresql://unused@127.0.0.1:65432/unused',TEST_DATABASE_URL=f'postgresql://dormly:{secret}@127.0.0.1:{args.database_port}/dormly_test',SMTP_HOST='127.0.0.1',SMTP_PORT=str(args.smtp_port),MAILPIT_HTTP_PORT=str(args.mailpit_port),MAILPIT_URL=f'http://127.0.0.1:{args.mailpit_port}',MAIL_FROM='Dormly <dormly@example.test>',MAIL_JOB_KEY=os.urandom(32).hex(),APP_ORIGIN='http://127.0.0.1:3211')
     # Only the disposable test harness changes its Mailpit address. Application
     # sources and assertions remain identical to the archived revision.
     helper=checkout/'tests'/'helpers.ts'
     original_helper=subprocess.check_output(['git','-C',str(workspace),'show',SOURCE+':tests/helpers.ts']).decode('utf-8')
     needle="mail='http://127.0.0.1:8025'"
-    if original_helper.count(needle)!=1:raise RuntimeError('Unexpected Mailpit helper; review before adapting ports')
-    adapted_helper=original_helper.replace(needle,"mail='http://127.0.0.1:18025'")
+    if original_helper.count(needle)==1:
+        adapted_helper=original_helper.replace(needle,f"mail='http://127.0.0.1:{args.mailpit_port}'")
+    elif 'process.env.MAILPIT_URL' in original_helper:
+        adapted_helper=original_helper
+    else:raise RuntimeError('Unexpected Mailpit helper; review before adapting ports')
     if args.diagnose_mail:
         diagnostic=Path(__file__).with_name('mail-diagnostics.ts.txt').read_text(encoding='utf-8')
         marker="  throw new Error('Test message was not delivered');"
@@ -155,11 +187,12 @@ try:
         adapted_helper=adapted_helper.replace(marker,diagnostic+'\n'+marker)
         report['mailTimeoutDiagnosticsSha256']=hashlib.sha256(diagnostic.encode()).hexdigest()
     helper.write_text(adapted_helper,encoding='utf-8')
-    report['testHarnessPortOverride']=dict(originalMailpit=8025,mailpit=18025,smtp=11025,postgres=15435,helperOriginalSha256=hashlib.sha256(original_helper.encode()).hexdigest(),helperAdaptedSha256=hashlib.sha256(adapted_helper.encode()).hexdigest())
+    report['testHarnessPortOverride']=dict(originalMailpit=8025,mailpit=args.mailpit_port,smtp=args.smtp_port,postgres=args.database_port,helperOriginalSha256=hashlib.sha256(original_helper.encode()).hexdigest(),helperAdaptedSha256=hashlib.sha256(adapted_helper.encode()).hexdigest())
     compose_text=(checkout/'ops'/'compose.yml').read_text(encoding='utf-8')
-    for before,after in [('127.0.0.1:5435:5432','127.0.0.1:15435:5432'),('127.0.0.1:1025:1025','127.0.0.1:11025:1025'),('127.0.0.1:8025:8025','127.0.0.1:18025:8025')]:
-        if compose_text.count(before)!=1:raise RuntimeError('Unexpected Compose port declaration')
-        compose_text=compose_text.replace(before,after)
+    if compose_text.count('127.0.0.1:5435:5432')!=1:raise RuntimeError('Unexpected test database port declaration')
+    compose_text=compose_text.replace('127.0.0.1:5435:5432',f'127.0.0.1:{args.database_port}:5432')
+    for before,after in [('127.0.0.1:1025:1025',f'127.0.0.1:{args.smtp_port}:1025'),('127.0.0.1:8025:8025',f'127.0.0.1:{args.mailpit_port}:8025')]:
+        if before in compose_text:compose_text=compose_text.replace(before,after)
     qa_compose=checkout/'ops'/'qa-compose.yml'
     qa_compose.write_text(compose_text,encoding='utf-8')
     config_file=runtime/'qa-compose.env'
@@ -168,7 +201,7 @@ try:
     report['composeProject']=project
     compose=[str(args.docker),'compose','--project-name',project,'--env-file',str(config_file),'-f',str(qa_compose),'--profile','test']
     compose_started=True
-    if args.native_mailpit:
+    if args.native_mailpit and not args.native_mailpit_exe:
         release_url='https://api.github.com/repos/axllent/mailpit/releases/tags/v1.27.10'
         cached_asset=runtime/'qa-mailpit-asset.json'
         if cached_asset.is_file():
@@ -189,19 +222,24 @@ try:
         mail_dir.mkdir(exist_ok=True)
         with zipfile.ZipFile(archive_path) as archive:archive.extractall(mail_dir)
         executable=mail_dir/'mailpit.exe'
-        mail_log=(output/'05-native-mailpit.log').open('w',encoding='utf-8')
-        mail_process=subprocess.Popen([str(executable),'--listen','127.0.0.1:18025','--smtp','127.0.0.1:11025'],stdout=mail_log,stderr=subprocess.STDOUT,creationflags=hidden)
         report['nativeMailpit']=dict(version='1.27.10',sha256=digest[7:],source=asset['browser_download_url'],reason='Docker-forwarded SMTP intermittently timed out; native process uses same version')
+    if args.native_mailpit_exe:
+        executable=args.native_mailpit_exe.resolve()
+        if not executable.is_file():raise RuntimeError('Native Mailpit executable not found')
+        report['nativeMailpit']=dict(version=subprocess.check_output([str(executable),'version'],text=True,creationflags=hidden).strip(),binarySha256=hashlib.sha256(executable.read_bytes()).hexdigest(),reusedExecutable=str(executable))
+    if args.native_mailpit or args.native_mailpit_exe:
+        mail_log=(output/'05-native-mailpit.log').open('w',encoding='utf-8')
+        mail_process=subprocess.Popen([str(executable),'--listen',f'127.0.0.1:{args.mailpit_port}','--smtp',f'127.0.0.1:{args.smtp_port}','--disable-version-check'],stdout=mail_log,stderr=subprocess.STDOUT,creationflags=hidden)
         deadline=time.monotonic()+20
         while True:
             try:
-                with urllib.request.urlopen('http://127.0.0.1:18025/api/v1/messages',timeout=1) as response:response.read()
+                with urllib.request.urlopen(f'http://127.0.0.1:{args.mailpit_port}/api/v1/messages',timeout=1) as response:response.read()
                 break
             except Exception:
                 if mail_process.poll() is not None or time.monotonic()>deadline:raise RuntimeError('Native Mailpit did not become ready; inspect its log')
                 time.sleep(.2)
         save()
-    services=['test-db'] if args.native_mailpit else ['test-db','mail']
+    services=['test-db'] if args.native_mailpit or args.native_mailpit_exe else ['test-db','mail']
     if not run_stage('05-test-services',compose+['up','-d','--wait']+services,timeout=1800):
         report['limits'].append('Isolated PostgreSQL/Mailpit could not start')
         raise SystemExit(2)
@@ -224,6 +262,13 @@ try:
     report['existingBrowserOnly']=args.existing_browser_only
     config.write_text("import base from './playwright.config.ts';\nexport default {...base,timeout:"+str(args.browser_timeout)+",reporter:[['line'],['json',{outputFile:"+json.dumps(str(output/'playwright-results.json'))+"}]],outputDir:"+json.dumps(str(output/'playwright-artifacts'))+",use:{...base.use,launchOptions:{executablePath:"+json.dumps(str(args.edge))+"},screenshot:'only-on-failure',trace:'retain-on-failure'}};\n",encoding='utf-8')
     selected=['platform.spec.ts','social.spec.ts'] if args.existing_browser_only else []
+    if args.focused_spec:
+        focused=args.focused_spec.resolve()
+        shutil.copyfile(focused,checkout/'tests'/'qa-focused.spec.ts')
+        report['focusedSpec']=dict(path=str(focused),sha256=hashlib.sha256(focused.read_bytes()).hexdigest())
+        report['limits'].append('Only the focused browser scenario was requested; this is not a full regression run')
+        save()
+        selected=['qa-focused.spec.ts']
     run_stage('07-e2e',[str(node),str(checkout/'node_modules'/'@playwright'/'test'/'cli.js'),'test']+selected+['--config',str(config)],timeout=max(240,args.browser_timeout/1000*3+60))
 except Exception as error:
     report['limits'].append(type(error).__name__+': '+str(error))

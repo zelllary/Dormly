@@ -1,0 +1,18 @@
+
+> test
+> node --import tsx --test tests/*.test.ts
+
+✔ every second week stays anchored to the local calendar (17.009ms)
+✔ nonexistent spring local time moves forward; autumn ambiguity chooses earlier offset (2.1869ms)
+✔ equal split keeps exact kopecks and deterministic remainders (2.094ms)
+✔ manual split rejects duplicates, missing parties and mismatched totals (0.8291ms)
+✔ ruble patterns and conversion accept the same grouped and ungrouped formats (1.9122ms)
+✔ monetary operations preserve their optional, zero and maximum rules (0.2817ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4203.2277

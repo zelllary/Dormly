@@ -1,0 +1,5 @@
+
+> typecheck
+> tsc --noEmit
+
+tests/block-switch.spec.ts(5,103): error TS2353: Object literal may only specify known properties, and 'timeout' does not exist in type 'TestDetails'.

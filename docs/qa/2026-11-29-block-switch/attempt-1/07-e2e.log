@@ -1,0 +1,25 @@
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:32068) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:32068) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 5 tests using 1 worker
+
+[1A[2K(node:21376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:21376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/5] tests\block-switch.spec.ts:5:1 › visible relocation flow supports cancellation, successor, approved joining and an empty block
+[1A[2K[2/5] tests\calendar.spec.ts:5:1 › demo calendar highlights the local current date across the year boundary
+[1A[2K[3/5] tests\platform.spec.ts:5:1 › A and B share server tasks, C has no access, standalone demo still loads
+[1A[2K[4/5] tests\qa-extra.spec.ts:19:1 › LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07
+[1A[2K[5/5] tests\social.spec.ts:17:1 › three browsers collaborate across shopping, expenses, chats, events and notifications
+[1A[2K  5 passed (1.9m)

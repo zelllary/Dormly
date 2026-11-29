@@ -1,0 +1,4 @@
+# Keep diagnostic traces and duplicate runner metadata local.
+**/trace.zip
+**/.last-run.json
+**/attachments/

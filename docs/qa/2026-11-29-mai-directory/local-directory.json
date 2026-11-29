@@ -1,0 +1,16 @@
+﻿{
+    "checkedAt":  "2026-11-29T18:46:57.1636283+03:00",
+    "origin":  "http://127.0.0.1:3000",
+    "university":  {
+                       "id":  "09fb073c-7726-4692-97fc-aaa7f625b525",
+                       "name":  "Федеральное государственное автономное образовательное учреждение высшего образования «Московский авиационный институт (национальный исследовательский университет)»",
+                       "shortName":  "МАИ",
+                       "city":  "Москва"
+                   },
+    "directoryCounts":  {
+                            "universityId":  "09fb073c-7726-4692-97fc-aaa7f625b525",
+                            "dormitoryCount":  0,
+                            "floorCount":  0
+                        },
+    "method":  "Public university search and read-only SELECT on the local database"
+}

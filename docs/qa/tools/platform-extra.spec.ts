@@ -44,10 +44,13 @@ test('LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07'
   await amount.fill('1 200,50');
   const validity=await amount.evaluate((el:HTMLInputElement)=>({valid:el.validity.valid,patternMismatch:el.validity.patternMismatch,pattern:el.pattern}));
   await dialog.getByRole('button',{name:'Сохранить'}).click();
+  if(validity.valid) await expect(page.getByRole('heading',{name:'Сумма с пробелом'})).toBeVisible();
   const after=await api(page,route);
-  const observed={sourceCommit:'e78a1630c535cdae9fd5cead45f31f3d45348ea7',scenario:'LIVE-RUB-01',
+  const dialogStillOpen=await dialog.isVisible();
+  const observed={sourceCommit:process.env.QA_SOURCE_COMMIT??'e78a1630c535cdae9fd5cead45f31f3d45348ea7',scenario:'LIVE-RUB-01',
     input:'1 200,50',expectedMinor:'120050',controlMinor:control.body.data[0].estimatedMinor,
-    validity,dialogStillOpen:await dialog.isVisible(),retainedInput:await amount.inputValue(),itemCount:after.body.data.length};
+    validity,dialogStillOpen,retainedInput:dialogStillOpen?await amount.inputValue():null,itemCount:after.body.data.length,
+    savedItem:after.body.data.find((item:{title:string})=>item.title==='Сумма с пробелом')};
   const file=testInfo.outputPath('grouped-rubles-observation.json');
   await writeFile(file,JSON.stringify(observed,null,2));
   await testInfo.attach('grouped-rubles-observation',{path:file,contentType:'application/json'});

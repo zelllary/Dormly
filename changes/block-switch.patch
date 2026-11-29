@@ -1,0 +1,293 @@
+diff --git a/client/live.js b/client/live.js
+--- a/client/live.js
++++ b/client/live.js
+@@ -174,7 +174,7 @@
+       select('Общежитие','dormitoryId',[['',none]],'','disabled')+
+       select('Этаж','floorId',[['',none]],'','required disabled')+
+       '<p data-directory-status role="status">Выберите вуз, затем его общежитие и этаж</p>';
+-    setPage(heading('Мой блок')+invites+'<div class="live-grid">'+panel('Создать блок',form('block',pick+field('Номер блока','label','','text','required maxlength="40"'),'Создать блок')+
++    setPage(heading('Мой блок')+(new URLSearchParams(location.search).get('changed')==='1'?'<p role="status">Вы вышли из прежнего блока. Создайте новый или отправьте заявку по коду. До одобрения заявки доступ к новому блоку закрыт.</p>':'')+invites+'<div class="live-grid">'+panel('Создать блок',form('block',pick+field('Номер блока','label','','text','required maxlength="40"'),'Создать блок')+
+       '<div id="live-directory"></div>')+panel('Вступить по коду',form('join',field('Код блока','blockId','','text','required'),'Отправить заявку'))+'</div>'+
+       '<details class="paper-panel live-filters"><summary>Нет нужного места в справочнике</summary>'+action('proposal','Предложить запись')+'</details><p id="live-error" class="form-error" role="alert"></p>');
+     $('[data-live-form=block] button[type=submit]').disabled=true;
+@@ -184,7 +184,8 @@
+   const role=block.role==='admin'?'Администратор':'Участник';
+   setPage(heading('Мой блок')+`<section class="profile-cover live-block-cover"><img src="/assets/dorm-world.svg" alt="" width="130" height="130"><div><h2>Блок ${h(block.label)}</h2>
+     <p>${h(block.dormitory)} · Этаж ${h(block.floor)} <span class="live-badge current">${role}</span></p><a class="button primary" href="/app/tasks">Общие задачи</a>
+-    <a class="button secondary" href="/app/tasks/calendar">Календарь дежурств</a></div></section>`+
++    <a class="button secondary" href="/app/tasks/calendar">Календарь дежурств</a>
++    ${action('change-block','Сменить блок')}</div></section>`+
+     '<div class="live-grid">'+panel('Участники',members.map(member=>`<article class="live-row">${avatar(member,h)}<div class="live-row-body"><h3>${h(member.name)}</h3>
+       <p>@${h(member.username)}${member.id===actor.id?' · Вы':''} · ${member.role==='admin'?'Администратор':'Участник'}</p></div>${block.role==='admin'&&member.id!==actor.id?
+       menu(action('transfer','Передать роль',member.id)+action('remove','Исключить',member.id,{icon:'remove',danger:true}),'Управление участником'):''}</article>`).join(''))+
+@@ -193,6 +194,22 @@
+     panel('Управление блоком','<div class="live-row"><div class="live-row-body"><p>Код для заявки</p><code>'+h(block.id)+'</code></div>'+
+       menu(action('leave','Выйти из блока','',{danger:true})+(block.role==='admin'?action('archive','Архивировать блок','',{danger:true}):''),'Действия блока')+'</div>')+
+     '</div><p id="live-error" role="alert"></p>');
++}
++
++function changeBlockDialog() {
++  const {h,select}=view;
++  const others=members.filter(member=>member.id!==actor.id);
++  const lastAdmin=block.role==='admin'&&!others.some(member=>member.role==='admin');
++  const archive=lastAdmin&&!others.length;
++  const successor=lastAdmin&&others.length?select('Новый администратор','successorId',[
++    ['', '— Выберите участника —'],...options(others,label)
++  ],'','required'):'';
++  view.openDialog('Сменить блок',`<p>Сейчас вы состоите в блоке ${h(block.label)}. После выхода вы сможете создать новый блок или подать заявку в существующий по его коду.</p>
++    <p>Доступ к задачам, покупкам и чатам прежнего блока закроется. История и финансовые обязательства сохранятся. Вступление в другой блок требует одобрения его администратора или принятия приглашения.</p>`+
++    (successor?'<p>Перед выходом передайте управление одному из оставшихся участников. Передача роли и выход выполнятся вместе.</p>'+successor:'')+
++    (archive?'<p>Вы единственный участник. При выходе пустой блок будет архивирован; его история сохранится.</p><input type="hidden" name="archiveIfAlone" value="true">':'')+
++    '<label><input type="checkbox" name="confirmed" required> Подтверждаю выход из текущего блока'+(archive?' и архивирование пустого блока':'')+'</label>'+
++    `<div class="form-actions">${submit('Выйти и выбрать другой блок')}${action('close-dialog','Отмена')}</div>`,'change-block',block.id);
+ }
+ 
+ function taskCard(item) {
+@@ -427,6 +444,15 @@
+       if (!lastPeopleQuery) { $('#live-people').textContent='Введите имя, username или фильтр'; return; }
+       return await showPeople(lastPeopleQuery);
+     }
++    if (kind==='change-block') {
++      const successorId=input(current,'successorId');
++      const archive=input(current,'archiveIfAlone')==='true';
++      await write('/blocks/'+current.dataset.id+'/leave',{
++        ...(successorId?{successorId}:{}),...(archive?{archive:true,onlyIfAlone:true}:{})
++      });
++      view.closeDialog();
++      return navigate('/app/block?changed=1');
++    }
+     if (kind==='block') {
+       await write('/blocks',{floorId:input(current,'floorId'),label:input(current,'label')});
+       await refreshBlock();
+@@ -570,6 +596,11 @@
+     if (code==='auth-mode') return navigate(button.dataset.mode==='register'?'/register':'/login');
+     if (code==='forgot-password') return navigate('/forgot-password');
+     if (code==='close-dialog') return view.closeDialog();
++    if (code==='change-block') {
++      await refreshBlock();
++      if (!block) return await showBlock();
++      return changeBlockDialog();
++    }
+     if (code==='logout') {await write('/auth/logout'); return navigate('/login');}
+     if (code==='resend') {button.disabled=true;await write('/auth/email/resend');return view.toast('Запрос на повторное письмо принят');}
+     if (code==='person') {
+diff --git a/server/modules/groups.ts b/server/modules/groups.ts
+--- a/server/modules/groups.ts
++++ b/server/modules/groups.ts
+@@ -286,11 +286,26 @@
+     }});
+   }
+ 
+-  async function leave(blockId:string, caller:string, target:string, remove:boolean, archive:boolean) {
++  async function leave(blockId:string, caller:string, target:string, remove:boolean, archive:boolean,
++    options:{successorId?:string;onlyIfAlone?:boolean}={}) {
+     await transaction(db,async tx=>{
+       await lockBlock(tx,blockId);
+       await membership(tx,blockId,caller,remove);
+       const member=await membership(tx,blockId,target);
++      if (options.onlyIfAlone) {
++        if (!archive || remove || caller!==target) throw conflict('Подтвердите архивирование пустого блока');
++        const {rows:[residents]}=await tx.query('SELECT count(*)::int AS total FROM block_memberships WHERE block_id=$1 AND left_at IS NULL',[blockId]);
++        if (residents.total!==1) throw conflict('В блоке есть другие участники. Обновите страницу и выберите нового администратора');
++      }
++      if (options.successorId) {
++        if (remove || archive || caller!==target) throw conflict('Передача роли несовместима с архивированием или исключением');
++        if (member.role!=='admin') throw forbidden();
++        const successor=await membership(tx,blockId,options.successorId);
++        if (successor.id===member.id) throw conflict('Выберите другого участника');
++        await tx.query("UPDATE block_memberships SET role=CASE WHEN id=$1 THEN 'admin' ELSE 'member' END WHERE id IN ($1,$2)",[successor.id,member.id]);
++        await tx.query("INSERT INTO audit_log(actor_id,action,entity_id) VALUES($1,'block.transfer',$2)",[caller,blockId]);
++        member.role='member';
++      }
+       const {rows:[count]}=await tx.query("SELECT count(*)::int AS total FROM block_memberships WHERE block_id=$1 AND role='admin' AND left_at IS NULL",[blockId]);
+       let departed:string[];
+       if (member.role==='admin' && count.total===1) {
+@@ -319,8 +334,8 @@
+   }
+   app.post('/blocks/:blockId/leave',async (req,reply)=>{
+     const actor=await auth.requireActor(req);
+-    const body=parse(z.strictObject({archive:z.boolean().optional()}),req.body??{});
+-    await leave(idParam(req,'blockId'),actor.id,actor.id,false,!!body.archive);
++    const body=parse(z.strictObject({archive:z.boolean().optional(),successorId:uuid.optional(),onlyIfAlone:z.boolean().optional()}),req.body??{});
++    await leave(idParam(req,'blockId'),actor.id,actor.id,false,!!body.archive,body);
+     return reply.code(204).send();
+   });
+   app.delete('/blocks/:blockId/members/:userId',async (req,reply)=>{
+diff --git a/tests/block-switch.integration.ts b/tests/block-switch.integration.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/block-switch.integration.ts
+@@ -0,0 +1,77 @@
++import assert from 'node:assert/strict';
++import {randomBytes,randomUUID} from 'node:crypto';
++import {test} from 'node:test';
++import {hash,argon2id} from 'argon2';
++import {buildApp} from '../server/app.ts';
++import {config} from '../server/core.ts';
++import {testDatabase} from './database.ts';
++import {browserless,password} from './helpers.ts';
++
++test('relocation transfers administration atomically, preserves history and revokes old access',{timeout:60_000},async t=>{
++  const db=await testDatabase();
++  const origin='http://127.0.0.1:3214';
++  const app=await buildApp(config({...process.env,DATABASE_URL:db.url,APP_ORIGIN:origin,MAIL_JOB_KEY:randomBytes(32).toString('hex')}),{logs:false});
++  t.after(async()=>{await app.close();await db.close();});
++  await app.listen({host:'127.0.0.1',port:3214});
++  const passwordHash=await hash(password,{type:argon2id});
++  const status=(res:{status:number;body:unknown},code:number)=>assert.equal(res.status,code,JSON.stringify(res.body));
++  async function account(name:string) {
++    const email=name+'@example.test';
++    const {rows:[{id}]}=await db.db.query(`INSERT INTO users(name,email,email_key,username,username_key,password_hash,email_verified_at)
++      VALUES($1,$2,$2,$1,$1,$3,now()) RETURNING id`,[name,email,passwordHash]);
++    await db.db.query('INSERT INTO user_profiles(user_id) VALUES($1)',[id]);
++    const client=browserless(origin);
++    status(await client.write('/auth/login','POST',{email,password}),200);
++    return {...client,id};
++  }
++  const a=await account('alice'), b=await account('boris'), c=await account('clara');
++  const floorId='10000000-0000-4000-8000-000000000003';
++  const old=(await a.write('/blocks','POST',{floorId,label:'Прежний'})).body.data.id;
++  const next=(await c.write('/blocks','POST',{floorId,label:'Новый'})).body.data.id;
++  const invitation=await a.write('/blocks/'+old+'/invitations','POST',{inviteeId:b.id});
++  status(await b.write('/invitations/'+invitation.body.data.id+'/accept'),200);
++  const task=await a.write('/blocks/'+old+'/tasks','POST',{title:'Дело до переезда',category:'general',assigneeIds:[a.id,b.id]}, {'idempotency-key':randomUUID()});
++  status(task,201);
++  const expense=await a.write('/blocks/'+old+'/expenses','POST',{
++    title:'Общий расход',amountMinor:'120000',category:'Еда',date:'2026-11-29',payerId:a.id,participantIds:[a.id,b.id],operationId:randomUUID()
++  },{'idempotency-key':randomUUID()});
++  status(expense,201);
++  const financialBefore=(await db.db.query('SELECT * FROM expense_splits WHERE expense_id=$1 ORDER BY user_id',[expense.body.data.id])).rows;
++  const ledgerBefore=(await db.db.query('SELECT * FROM ledger_entries WHERE expense_id=$1 ORDER BY id',[expense.body.data.id])).rows;
++  // Failed transitions must leave both membership and administrator unchanged.
++  status(await a.write('/blocks/'+old+'/leave'),409);
++  status(await a.write('/blocks/'+old+'/leave','POST',{successorId:c.id}),404);
++  status(await a.write('/blocks/'+old+'/leave','POST',{successorId:a.id}),409);
++  status(await a.write('/blocks/'+old+'/leave','POST',{archive:true,onlyIfAlone:true}),409);
++  status(await b.write('/blocks/'+old+'/leave','POST',{successorId:a.id}),403);
++  status(await a.write('/blocks/'+old+'/leave','POST',{successorId:b.id,archive:true}),409);
++  assert.equal((await a.send('/me/block')).body.data.role,'admin');
++  assert.equal((await b.send('/me/block')).body.data.role,'member');
++  status(await a.write('/blocks/'+old+'/leave','POST',{successorId:b.id}),204);
++  assert.equal((await a.send('/me/block')).body.data,null);
++  assert.equal((await b.send('/me/block')).body.data.role,'admin');
++  status(await a.send('/blocks/'+old+'/tasks'),404);
++  status(await a.send('/blocks/'+old+'/expenses'),404);
++  const retainedTask=(await b.send('/blocks/'+old+'/tasks')).body.data.find((row:{id:string})=>row.id===task.body.data.id);
++  assert.ok(retainedTask);
++  assert.deepEqual(retainedTask.assigneeIds,[b.id]);
++  assert.deepEqual((await db.db.query('SELECT * FROM expense_splits WHERE expense_id=$1 ORDER BY user_id',[expense.body.data.id])).rows,financialBefore);
++  assert.deepEqual((await db.db.query('SELECT * FROM ledger_entries WHERE expense_id=$1 ORDER BY id',[expense.body.data.id])).rows,ledgerBefore);
++  // Joining the new block still needs its administrator's decision.
++  const request=await a.write('/blocks/'+next+'/join-requests');
++  status(request,201);
++  status(await a.send('/blocks/'+next+'/tasks'),404);
++  status(await c.write('/join-requests/'+request.body.data.id+'/decision','POST',{decision:'approve'}),200);
++  assert.equal((await a.send('/me/block')).body.data.id,next);
++  // Ordinary member leaves without affecting the remaining administrator.
++  status(await a.write('/blocks/'+next+'/leave'),204);
++  assert.equal((await c.send('/me/block')).body.data.role,'admin');
++  // Only an actually empty block can use the guarded archive flow.
++  status(await b.write('/blocks/'+old+'/leave','POST',{archive:true,onlyIfAlone:true}),204);
++  assert.ok((await db.db.query('SELECT archived_at FROM blocks WHERE id=$1',[old])).rows[0].archived_at);
++  assert.deepEqual((await db.db.query('SELECT * FROM expense_splits WHERE expense_id=$1 ORDER BY user_id',[expense.body.data.id])).rows,financialBefore);
++  assert.deepEqual((await db.db.query('SELECT * FROM ledger_entries WHERE expense_id=$1 ORDER BY id',[expense.body.data.id])).rows,ledgerBefore);
++  const fresh=await b.write('/blocks','POST',{floorId,label:'После переезда'});
++  status(fresh,201);
++  assert.equal((await b.send('/me/block')).body.data.id,fresh.body.data.id);
++});
+diff --git a/tests/block-switch.spec.ts b/tests/block-switch.spec.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/block-switch.spec.ts
+@@ -0,0 +1,91 @@
++import {test,expect,type Page} from '@playwright/test';
++import {randomBytes} from 'node:crypto';
++import {mailLink,password} from './helpers.ts';
++
++test('visible relocation flow supports cancellation, successor, approved joining and an empty block',async({browser},testInfo)=>{
++  test.setTimeout(180_000);
++  const contexts=await Promise.all([browser.newContext(),browser.newContext(),browser.newContext()]);
++  const [a,b,c]=await Promise.all(contexts.map(context=>context.newPage()));
++  const tag=randomBytes(5).toString('hex');
++  async function api(page:Page,path:string,method='GET',body?:unknown) {
++    return page.evaluate(async({path,method,body})=>{
++      const headers:Record<string,string>={};
++      if(method!=='GET') {
++        const csrf=await fetch('/api/v1/auth/csrf').then(r=>r.json());
++        headers['x-csrf-token']=csrf.data.token;
++      }
++      if(body!==undefined) headers['content-type']='application/json';
++      const response=await fetch('/api/v1'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
++      return {status:response.status,body:response.status===204?null:await response.json()};
++    },{path,method,body});
++  }
++  async function account(page:Page,name:string) {
++    const email=name+tag+'@example.test';
++    await page.goto('/register');
++    await page.getByLabel('Имя',{exact:true}).fill(name);
++    await page.getByLabel('Username').fill(name+tag);
++    await page.getByLabel('Email',{exact:true}).fill(email);
++    await page.getByLabel('Пароль',{exact:true}).fill(password);
++    await page.getByRole('button',{name:'Зарегистрироваться',exact:true}).click();
++    await expect(page).toHaveURL('/verify-email');
++    await page.goto(await mailLink(email,'verify-email'));
++    await page.getByRole('button',{name:'Подтвердить почту'}).click();
++    await expect(page).toHaveURL('/login?verified=1');
++    await page.getByLabel('Email',{exact:true}).fill(email);
++    await page.getByLabel('Пароль',{exact:true}).fill(password);
++    await page.locator('form').getByRole('button',{name:'Войти',exact:true}).click();
++    await expect(page).toHaveURL('/app');
++    return (await api(page,'/auth/session')).body.data.id as string;
++  }
++  try {
++    await account(a,'anna');
++    const bId=await account(b,'boris');
++    await account(c,'clara');
++    const floorId='10000000-0000-4000-8000-000000000003';
++    const old=(await api(a,'/blocks','POST',{floorId,label:'Old-'+tag})).body.data.id;
++    const next=(await api(c,'/blocks','POST',{floorId,label:'Next-'+tag})).body.data.id;
++    const invite=(await api(a,'/blocks/'+old+'/invitations','POST',{inviteeId:bId})).body.data.id;
++    expect((await api(b,'/invitations/'+invite+'/accept','POST')).status).toBe(200);
++    await a.goto('/app/block');
++    const change=a.getByRole('button',{name:'Сменить блок',exact:true});
++    const dialog=a.getByRole('dialog');
++    await change.click();
++    await dialog.getByRole('button',{name:'Отмена',exact:true}).click();
++    await expect(dialog).not.toBeVisible();
++    await expect(change).toBeFocused();
++    expect((await api(a,'/me/block')).body.data.id).toBe(old);
++    await change.click();
++    const confirm=dialog.getByRole('checkbox');
++    await dialog.getByRole('button',{name:'Выйти и выбрать другой блок'}).click();
++    await expect(dialog).toBeVisible();
++    expect((await api(a,'/me/block')).body.data.role).toBe('admin');
++    await dialog.getByLabel('Новый администратор',{exact:true}).selectOption(bId);
++    await confirm.check();
++    await a.screenshot({path:testInfo.outputPath('block-switch-dialog.png'),fullPage:true});
++    await dialog.getByRole('button',{name:'Выйти и выбрать другой блок'}).click();
++    await expect(a).toHaveURL('/app/block?changed=1');
++    await expect(a.getByText('Вы вышли из прежнего блока.',{exact:false})).toBeVisible();
++    expect((await api(a,'/blocks/'+old+'/tasks')).status).toBe(404);
++    await b.goto('/app/block');
++    expect((await api(b,'/me/block')).body.data.role).toBe('admin');
++    await a.getByLabel('Код блока',{exact:true}).fill(next);
++    await a.getByRole('button',{name:'Отправить заявку',exact:true}).click();
++    await expect(a.getByText('Заявка отправлена администратору',{exact:true})).toBeVisible();
++    expect((await api(a,'/blocks/'+next+'/tasks')).status).toBe(404);
++    const pending=(await api(c,'/blocks/'+next+'/join-requests')).body.data;
++    expect((await api(c,'/join-requests/'+pending[0].id+'/decision','POST',{decision:'approve'})).status).toBe(200);
++    await a.reload();
++    await expect(a.getByRole('heading',{name:'Блок Next-'+tag})).toBeVisible();
++    await a.getByRole('button',{name:'Сменить блок',exact:true}).click();
++    await expect(dialog.getByLabel('Новый администратор',{exact:true})).toHaveCount(0);
++    await dialog.getByRole('checkbox').check();
++    await dialog.getByRole('button',{name:'Выйти и выбрать другой блок'}).click();
++    await expect(a).toHaveURL('/app/block?changed=1');
++    await b.getByRole('button',{name:'Сменить блок',exact:true}).click();
++    await expect(b.getByRole('dialog').getByText(/Вы единственный участник/)).toBeVisible();
++    await b.getByRole('dialog').getByRole('checkbox').check();
++    await b.getByRole('dialog').getByRole('button',{name:'Выйти и выбрать другой блок'}).click();
++    await expect(b).toHaveURL('/app/block?changed=1');
++    await expect(b.getByRole('button',{name:'Создать блок',exact:true})).toBeVisible();
++  } finally {await Promise.all(contexts.map(context=>context.close()));}
++});

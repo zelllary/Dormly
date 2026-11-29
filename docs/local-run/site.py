@@ -1,6 +1,7 @@
 """Start/stop the isolated, persistent Dormly preview on this Windows computer."""
 import argparse
 import ctypes
+from datetime import datetime
 from ctypes import wintypes
 import json
 import os
@@ -14,7 +15,8 @@ import time
 import urllib.request
 
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('action',choices=['start','stop','status'])
+parser.add_argument('action',choices=['start','stop','status','update'])
+parser.add_argument('--ref',help='Revision for an explicit update; starts otherwise reuse the saved version')
 args=parser.parse_args()
 workspace=Path(__file__).resolve().parents[2]
 site=workspace.parent/'Dormly-local'
@@ -96,12 +98,31 @@ else:
     runtime.mkdir(parents=True,exist_ok=True)
     if not docker.is_file():raise SystemExit('Docker Desktop executable not found')
     run('docker-engine',[str(docker),'version','--format','{{json .Server}}'],timeout=30)
-    source=subprocess.check_output(['git','-C',str(workspace),'rev-parse','origin/frontend/implementation'],text=True,creationflags=hidden).strip()
+    selected_ref=(args.ref or 'origin/developer') if args.action=='update' else (state.get('sourceCommit') or args.ref or 'origin/developer')
+    source=subprocess.check_output(['git','-C',str(workspace),'rev-parse',selected_ref],text=True,creationflags=hidden).strip()
     if not site.exists():
         run('create-worktree',['git','-C',str(workspace),'worktree','add','--detach',str(site),source])
     else:
         head=subprocess.check_output(['git','-C',str(site),'rev-parse','HEAD'],text=True,creationflags=hidden).strip()
-        if head!=source:raise SystemExit('Existing preview uses another revision; no files were replaced')
+        if head!=source:
+            if args.action!='update':raise SystemExit('Existing preview uses another revision; use the explicit update action')
+            changes=subprocess.check_output(['git','-C',str(site),'status','--porcelain'],text=True,creationflags=hidden).strip()
+            if changes:raise SystemExit('Preview has local source changes; update stopped without replacing them')
+            # Keep the same database/credentials and snapshot it before migrations.
+            run('prepare-database',compose+['up','-d','--wait'],timeout=180)
+            stop_processes()
+            backups=runtime/'backups'
+            backups.mkdir(exist_ok=True)
+            backup=backups/('before-update-'+datetime.now().strftime('%Y%m%d-%H%M%S')+'.dump')
+            print('Backing up the existing local database',flush=True)
+            with backup.open('wb') as stream:
+                result=subprocess.run(compose+['exec','-T','db','pg_dump','-U','dormly','-d','dormly','-Fc'],stdout=stream,stderr=subprocess.PIPE,creationflags=hidden,timeout=90)
+            if result.returncode:raise SystemExit('Database backup failed; source was not updated')
+            state['lastBackup']=str(backup)
+            save()
+            run('update-worktree',['git','-C',str(site),'checkout','--detach',source])
+            state['sourceCommit']=source
+            save()
     if not node.is_file():
         available=next(cache.glob('node-v24*-win-x64'),None)
         if available is None:raise SystemExit('Portable Node 24 cache not found; Node setup is needed')
@@ -134,6 +155,9 @@ else:
         free(18025)
     run('start-database',compose+['up','-d','--wait'],timeout=180)
     run('migrate',[str(node),str(npm),'run','db:migrate'],env)
+    scripts=json.loads((site/'package.json').read_text(encoding='utf-8'))['scripts']
+    if 'db:import-universities' in scripts:
+        run('import-universities',[str(node),str(npm),'run','db:import-universities'],env)
     run('seed',[str(node),str(npm),'run','db:seed'],env)
     try:
         background('mail',[str(mail_exe),'--listen','127.0.0.1:18025','--smtp','127.0.0.1:11025','--database',str(runtime/'mailpit.sqlite'),'--disable-version-check'],env)

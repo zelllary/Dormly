@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-29T15:39:42.135Z",
+  "sourceCommit": "76bf3aac62b65a81dee06ace84b56ae43cbc854e",
+  "scenario": "UX-001-MAI",
+  "university": "Выбрать вуз · Федеральное государственное автономное образовательное учреждение высшего образования «Московский авиационный институт (национальный исследовательский университет)»",
+  "dormitoriesUrl": "http://127.0.0.1:3211/api/v1/universities/b4dde00f-49d2-47cc-b5cb-3b5acf8264cb/dormitories",
+  "httpStatus": 200,
+  "response": {
+    "data": []
+  },
+  "dormitoryDisabled": true,
+  "floorDisabled": true,
+  "createDisabled": true,
+  "dormitoryValue": "",
+  "floorValue": "",
+  "message": "У вуза пока нет подтверждённых общежитий. Можно предложить запись или вступить по коду",
+  "controlDemoBefore": true,
+  "controlDemoAfter": true
+}

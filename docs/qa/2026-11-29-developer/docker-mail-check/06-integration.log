@@ -1,0 +1,21 @@
+
+> test:integration
+> node --env-file-if-exists=config/.env --import tsx --test tests/*.integration.ts
+
+config/.env not found. Continuing without it.
+config/.env not found. Continuing without it.
+Не удалось доставить письмо { code: 'ETIMEDOUT', command: 'CONN', attempt: 1 }
+Не удалось доставить письмо { code: 'ETIMEDOUT', command: 'CONN', attempt: 1 }
+✔ PostgreSQL, SMTP, block isolation, conflict handling, realtime, restart and recovery (54568.4527ms)
+config/.env not found. Continuing without it.
+✔ shopping, exact expenses, conversations, event capacity and durable notifications (5046.8103ms)
+config/.env not found. Continuing without it.
+✔ official university catalog keeps IDs and links, paginates Unicode search and persists profile selections (2603.5404ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55902.899

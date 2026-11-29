@@ -1,0 +1,50 @@
+
+> test:integration
+> node --env-file-if-exists=config/.env --import tsx --test tests/*.integration.ts
+
+config/.env not found. Continuing without it.
+config/.env not found. Continuing without it.
+✖ relocation transfers administration atomically, preserves history and revokes old access (2833.3654ms)
+config/.env not found. Continuing without it.
+✔ PostgreSQL, SMTP, block isolation, conflict handling, realtime, restart and recovery (8027.0581ms)
+config/.env not found. Continuing without it.
+✔ shopping, exact expenses, conversations, event capacity and durable notifications (5568.7444ms)
+config/.env not found. Continuing without it.
+✔ official university catalog keeps IDs and links, paginates Unicode search and persists profile selections (3291.0861ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12723.8912
+
+✖ failing tests:
+
+test at tests\block-switch.integration.ts:1:428
+✖ relocation transfers administration atomically, preserves history and revokes old access (2833.3654ms)
+  error: relation "expense_shares" does not exist
+      at C:\Users\LECOO\AppData\Local\Temp\dormly-platform-qa-20261128-h25a9q2s\checkout\node_modules\pg-pool\index.js:45:11
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (C:\Users\LECOO\AppData\Local\Temp\dormly-platform-qa-20261128-h25a9q2s\checkout\tests\block-switch.integration.ts:39:26)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    length: 113,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '15',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1498',
+    routine: 'parserOpenTable'
+  }
