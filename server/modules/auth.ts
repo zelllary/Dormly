@@ -3,7 +3,7 @@ import { hash, verify, argon2id } from 'argon2';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { z } from 'zod';
-import { conflict, data, digest, forbidden, HttpError, matches, parse, title, token, type Config } from '../core.ts';
+import { conflict, data, digest, forbidden, HttpError, matches, parse, title, token, uuid, type Config } from '../core.ts';
 import { transaction, type Database } from '../db/index.ts';
 
 const reserved = new Set(['admin','moderator','support','dormly','api','root','system']);
@@ -124,15 +124,18 @@ export async function authRoutes(app: FastifyInstance, db: pg.Pool, config: Conf
   app.get('/auth/session', async req => data(summary(await auth.requireActor(req, false))));
   app.post('/auth/register', async (req, reply) => {
     await limit(db, 'register:'+req.ip, 15, 3600);
-    const body = parse(z.strictObject({ name:title, email, username, password }), req.body);
+    const body = parse(z.strictObject({ name:title, email, username, password, universityId:uuid.optional() }), req.body);
     const passwordHash = await withHashSlot(() => hash(body.password, options));
     const old = await auth.lookup(req);
     try {
       const result = await transaction(db, async tx => {
+        if(body.universityId && !(await tx.query('SELECT 1 FROM universities WHERE id=$1',[body.universityId])).rowCount) {
+          throw new HttpError(422,'INVALID_UNIVERSITY','Выберите вуз из справочника',{universityId:'Вуз не найден'});
+        }
         const { rows: [user] } = await tx.query(
           'INSERT INTO users(name,email,email_key,username,username_key,password_hash) VALUES($1,$2,$2,$3,$3,$4) RETURNING id,name,username,email_verified_at',
           [body.name,body.email,body.username,passwordHash]);
-        await tx.query('INSERT INTO user_profiles(user_id) VALUES($1)', [user.id]);
+        await tx.query('INSERT INTO user_profiles(user_id,university_id) VALUES($1,$2)', [user.id,body.universityId??null]);
         await queueMail(tx,config,user.id,'verify');
         return { user, raw:await auth.newSession(tx,user.id,old) };
       });

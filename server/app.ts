@@ -9,6 +9,7 @@ import { data, HttpError, type Config } from './core.ts';
 import { migrations, pool } from './db/index.ts';
 import { authRoutes, identity } from './modules/auth.ts';
 import { groupRoutes } from './modules/groups.ts';
+import { universityRoutes } from './modules/universities.ts';
 import { taskRoutes } from './modules/tasks.ts';
 import { shoppingRoutes } from './modules/shopping.ts';
 import { expenseRoutes } from './modules/expenses.ts';
@@ -63,6 +64,7 @@ export async function buildApp(config:Config,{logs=true,sockets=true}={}) {
       return reply.code(503).send(data({status:'unavailable'}));
     });
     await authRoutes(api,db,config,auth);
+    universityRoutes(api,db);
     await groupRoutes(api,db,auth);
     await taskRoutes(api,db,auth);
     await shoppingRoutes(api,db,auth);

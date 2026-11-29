@@ -35,7 +35,10 @@ export function mailWorker(db: pg.Pool, config: Config) {
       await transport.sendMail({ from:config.mailFrom,to:job.email,messageId:`<${job.id}@dormly.local>`,
         subject:verify?'Dormly — подтверждение почты':'Dormly — восстановление пароля',text:`Откройте ссылку и подтвердите действие: ${url.href}` });
       await db.query("UPDATE jobs SET status='sent',secret=NULL,lease_until=NULL WHERE id=$1 AND status='pending'",[job.id]);
-    } catch {
+    } catch(error) {
+      const smtp=error as {code?:unknown;command?:unknown}|null|undefined;
+      const safe=(value:unknown)=>typeof value==='string'&&/^[A-Z0-9_-]{1,24}$/.test(value)?value:'UNKNOWN';
+      console.warn('Не удалось доставить письмо', {code:safe(smtp?.code),command:safe(smtp?.command),attempt:job.attempts});
       await db.query(`UPDATE jobs SET status=CASE WHEN attempts>=6 THEN 'failed' ELSE 'pending' END,
         secret=CASE WHEN attempts>=6 THEN NULL ELSE secret END,lease_until=NULL,available_at=now()+least(300,power(2,attempts))*interval '1 second'
         WHERE id=$1 AND status='pending'`,[job.id]);

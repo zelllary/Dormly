@@ -86,7 +86,8 @@ function showAuth() {
       field('Username','username','','text','required autocomplete="username" minlength="3" maxlength="24"')+
       '<p class="live-muted">Латинские буквы, цифры и нижнее подчёркивание</p>':'')+
       field('Email','email','','email','required autocomplete="email"')+
-      passwordField('password','Пароль',register?'new-password':'current-password',register),
+      passwordField('password','Пароль',register?'new-password':'current-password',register)+
+      (register?universityPicker(null,view.h,'Можно указать позже'):''),
       register?'Зарегистрироваться':'Войти'),
       register?'<a href="/login">Уже есть аккаунт? Войти</a>':'<div class="live-actions"><a href="/forgot-password">Забыли пароль?</a><a href="/register">Создать аккаунт</a></div>');
     return;
@@ -118,10 +119,12 @@ async function showProfile() {
   const profile=await api('/me');
   shell.updateProfile(profile);
   const dormitories=profile.universityId?await api('/universities/'+profile.universityId+'/dormitories'):[];
+  const directoryStatus=profile.universityId&&!dormitories.length?'У вуза пока нет подтверждённых общежитий':'';
   const flags={university:'Вуз',dormitory:'Общежитие',floor:'Этаж',room:'Комната',about:'О себе',interests:'Интересы'};
   const edit=field('Имя','name',profile.name,'text','required maxlength="80"')+field('Username','username',profile.username,'text','required minlength="3" maxlength="24"')+
     universityPicker(profile.universityId,h)+
-    select('Общежитие','dormitoryId',[['',none],...options(dormitories,x=>x.name)],profile.dormitoryId)+
+    select('Общежитие','dormitoryId',[['',none],...options(dormitories,x=>x.name)],profile.dormitoryId,dormitories.length?'':'disabled')+
+    `<p data-directory-status role="status">${directoryStatus}</p>`+
     field('Этаж','floor',profile.floor)+field('Комната','room',profile.room)+field('Интересы через запятую','interests',profile.interests.join(', '))+
     field('О себе','about',profile.about,'text','maxlength="500"')+
     field('Аватар','avatar','','file','accept="image/png,image/jpeg,image/webp"')+`<input type="hidden" name="version" value="${profile.version}">`;
@@ -168,10 +171,13 @@ async function showBlock() {
     .replace('<section ', '<section id="block-invitations" tabindex="-1" ');
   if (!block) {
     const pick=universityPicker(null,h)+
-      select('Общежитие','dormitoryId',[['',none]])+select('Этаж','floorId',[['',none]],'','required');
+      select('Общежитие','dormitoryId',[['',none]],'','disabled')+
+      select('Этаж','floorId',[['',none]],'','required disabled')+
+      '<p data-directory-status role="status">Выберите вуз, затем его общежитие и этаж</p>';
     setPage(heading('Мой блок')+invites+'<div class="live-grid">'+panel('Создать блок',form('block',pick+field('Номер блока','label','','text','required maxlength="40"'),'Создать блок')+
       '<div id="live-directory"></div>')+panel('Вступить по коду',form('join',field('Код блока','blockId','','text','required'),'Отправить заявку'))+'</div>'+
       '<details class="paper-panel live-filters"><summary>Нет нужного места в справочнике</summary>'+action('proposal','Предложить запись')+'</details><p id="live-error" class="form-error" role="alert"></p>');
+    $('[data-live-form=block] button[type=submit]').disabled=true;
     return;
   }
   const requests=block.role==='admin'?await api('/blocks/'+block.id+'/join-requests'):[];
@@ -371,7 +377,11 @@ async function onSubmit(event) {
     if (kind==='auth') {
       const registration=path==='/register';
       const payload={ email:input(current,'email'),password:input(current,'password') };
-      if (registration) Object.assign(payload,{name:input(current,'name'),username:input(current,'username')});
+      if (registration) {
+        Object.assign(payload,{name:input(current,'name'),username:input(current,'username')});
+        const universityId=input(current,'universityId');
+        if(universityId) payload.universityId=universityId;
+      }
       const user=await write('/auth/'+(registration?'register':'login'),payload);
       return navigate(user.emailVerified?'/app':'/verify-email');
     }
@@ -481,9 +491,10 @@ async function onSubmit(event) {
   finally {
     delete current.dataset.busy;
     current.removeAttribute('aria-busy');
-    if (button) button.disabled=false;
+    if (button) button.disabled=kind==='block'&&!current.elements.floorId.value;
   }
 }
+const directoryChanges=new WeakMap();
 async function changeDirectory(event) {
   const control=event.target;
   const current=control.form;
@@ -493,34 +504,54 @@ async function changeDirectory(event) {
     return;
   }
   if (!current||!['profile','block'].includes(current.dataset.liveForm)) return;
+  const {name,value:selected}=control;
+  if (!['universityId','dormitoryId','floorId'].includes(name)) return;
+  const revision=Symbol();
+  directoryChanges.set(current,revision);
+  const latest=()=>directoryChanges.get(current)===revision&&current.isConnected;
   const blocks=current.parentElement?.querySelector('#live-directory');
-  const replace=(name,rows,label)=>current.elements[name].replaceChildren(new Option(none,''),...rows.map(item=>new Option(item[label],item.id)));
+  const {dormitoryId,floorId,floor,room}=current.elements;
+  const status=current.querySelector('[data-directory-status]');
+  const submitBlock=floorId?current.querySelector('button[type=submit]'):null;
+  function replace(field,rows,label) {
+    if(!field) return;
+    field.replaceChildren(new Option(none,''),...rows.map(item=>new Option(item[label],item.id)));
+    field.disabled=!rows.length;
+  }
+  blocks?.replaceChildren();
+  if(submitBlock) submitBlock.disabled=!floorId.value;
   try {
-    if (control.name==='universityId') {
-      const selected=control.value;
-      blocks?.replaceChildren();
-      replace('dormitoryId',[],'name');
-      if (current.elements.floorId) replace('floorId',[],'label');
-      if (!selected) return;
+    if (name==='universityId'||name==='dormitoryId') {
+      if(floor) floor.value='';
+      if(room) room.value='';
+      replace(floorId,[],'label');
+      if(submitBlock) submitBlock.disabled=true;
+    }
+    if (name==='universityId') {
+      replace(dormitoryId,[],'name');
+      status.textContent=selected?'Загружаются общежития…':'Выберите вуз';
+      if(!selected) return;
       const rows=await api('/universities/'+selected+'/dormitories');
-      if (control.value===selected) replace('dormitoryId',rows,'name');
+      if(!latest()) return;
+      replace(dormitoryId,rows,'name');
+      status.textContent=rows.length?'Выберите общежитие':
+        (floorId?'У вуза пока нет подтверждённых общежитий. Можно предложить запись или вступить по коду':'У вуза пока нет подтверждённых общежитий');
     }
-    if (control.name==='dormitoryId'&&current.elements.floorId) {
-      const selected=control.value;
-      blocks?.replaceChildren();
-      replace('floorId',[],'label');
-      if (!selected) return;
+    if (name==='dormitoryId'&&floorId) {
+      status.textContent=selected?'Загружаются этажи…':'Выберите общежитие';
+      if(!selected) return;
       const rows=await api('/dormitories/'+selected+'/floors');
-      if (control.value===selected) replace('floorId',rows,'label');
+      if(!latest()) return;
+      replace(floorId,rows,'label');
+      status.textContent=rows.length?'Выберите этаж':'Этажей пока нет в справочнике. Можно предложить запись';
     }
-    if (control.name==='floorId'&&blocks) {
-      const selected=control.value;
-      blocks.replaceChildren();
+    if (name==='floorId'&&blocks) {
+      status.textContent=selected?'':'Выберите этаж';
       const rows=selected?await api('/floors/'+selected+'/blocks'):[];
-      if (control.value!==selected) return;
+      if(!latest()) return;
       blocks.innerHTML=rows.length?'<h3>Проверенные блоки на этаже</h3>'+rows.map(item=>`<p>${view.h(item.label)} ${action('choose-block','Подать заявку',item.id)}</p>`).join(''):'';
     }
-  } catch(error) {setError(current,error);}
+  } catch(error) {if(latest()) {status.textContent='';setError(current,error);}}
 }
 
 async function onClick(event) {

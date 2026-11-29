@@ -124,7 +124,7 @@ Idempotency-Key — UUID, кеш предложен на 24 часа; финан
 | Метод и путь | Вход / результат |
 | --- | --- |
 | `GET /auth/csrf` | CSRF bootstrap, без раскрытия чужого аккаунта |
-| `POST /auth/register` | name, email, username, password → pending account, новая pending-session, письмо |
+| `POST /auth/register` | name, email, username, password и необязательный UUID `universityId` → pending account, новая pending-session, письмо. Вуз записывается в профиль в той же транзакции. Неизвестный UUID даёт `422 INVALID_UNIVERSITY` |
 | `POST /auth/login` | email, password → собственная краткая проекция, ротация сессии |
 | `POST /auth/logout` | Отзыв текущей сессии и сокета → 204 |
 | `GET /auth/session` | Свой id/name/username/status/emailVerified; никакого password_hash |
@@ -145,8 +145,8 @@ Idempotency-Key — UUID, кеш предложен на 24 часа; финан
 | `GET /users/by-username/:username` | Публичный профиль, без email/скрытых сведений |
 | `POST /files` | Multipart avatar/event-cover, формат и лимит, возвращает только собственный fileId |
 | `GET /files/:id` | Публичный аватар либо разрешённая обложка; для приватного scope нужна проверка |
-| `GET /universities?query=` | Подтверждённый справочник, без списка жильцов |
-| `GET /universities/:id` | Название и город выбранного вуза по ID для подтверждённой сессии |
+| `GET /universities?query=&limit=&cursor=` | Публичный справочник названий и городов для регистрации и кабинета. Возвращает `{data, meta: {nextCursor}}` |
+| `GET /universities/:id` | Публичное получение карточки вуза по UUID. Возвращает `{data}` или `404` |
 | `GET /universities/:id/dormitories` | Разрешённый справочник |
 | `GET /dormitories/:id/floors` | Иерархия без данных пользователей |
 | `GET /floors/:id/blocks` | Минимальные поля официальных групп, не их задачи/участники |
@@ -314,7 +314,7 @@ UUID PK; timestamptz/UTC для instants, date для календарной д�
 | `profile_visibility` | user_id PK/FK, university_visible, dormitory_visible, floor_visible, room_visible, about_visible, interests_visible; все false по умолчанию |
 | `interests` | id, normalized_name UNIQUE, display_name |
 | `user_interests` | user_id, interest_id; составной PK |
-| `universities` | id, name, normalized_name, city, approval_status; утверждение справочника модератором |
+| `universities` | UUID `id`, `name`, `short_name`, `city`, уникальный `source_key` для записей из официальной выгрузки. Для учебной и ранее созданной записи `short_name` может быть `NULL` |
 | `dormitories` | id, university_id, name, normalized_name, timezone (IANA), approval_status; уникальность имени в вузе |
 | `floors` | id, dormitory_id, label; UNIQUE(dormitory_id, label) |
 | `blocks` | id, floor_id, label, status active/archived, affiliation_status pending/verified/rejected, requested_by, verified_by/at |

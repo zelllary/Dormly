@@ -2,18 +2,28 @@ import assert from 'node:assert/strict';
 import { setTimeout as wait } from 'node:timers/promises';
 
 export const password = 'Dormly test password 17';
-export async function mailLink(email:string,kind:'verify-email'|'reset-password',mail='http://127.0.0.1:8025') {
-  for (let attempt=0;attempt<40;attempt++) {
-    const response=await fetch(mail+'/api/v1/search?query='+encodeURIComponent('to:'+email));
-    const {messages}=await response.json();
-    for (const item of messages??[]) {
-      const message=await (await fetch(mail+'/api/v1/message/'+item.ID)).json();
-      const found=String(message.Text??'').match(new RegExp('https?://[^\\s]+/'+kind+'#token=[A-Za-z0-9_-]{43}'));
-      if (found) return found[0];
-    }
+export async function mailLink(email:string,kind:'verify-email'|'reset-password',
+  mail=process.env.MAILPIT_URL??('http://127.0.0.1:'+(process.env.MAILPIT_HTTP_PORT??8025))) {
+  const stop=Date.now()+20_000;
+  const pattern=new RegExp('https?://[^\\s]+/'+kind+'#token=[A-Za-z0-9_-]{43}');
+  let lastError='письмо не найдено';
+  while(Date.now()<stop) {
+    try {
+      const list=await fetch(mail+'/api/v1/search?query='+encodeURIComponent('to:'+email),{signal:AbortSignal.timeout(2000)});
+      if(!list.ok) throw new Error('HTTP '+list.status);
+      const {messages}=await list.json();
+      for(const item of messages??[]) {
+        const response=await fetch(mail+'/api/v1/message/'+item.ID,{signal:AbortSignal.timeout(2000)});
+        if(!response.ok) throw new Error('HTTP '+response.status);
+        const message=await response.json();
+        const found=String(message.Text??'').match(pattern);
+        if(found) return found[0];
+      }
+      lastError='письмо не найдено';
+    } catch(error) { lastError=(error as Error).message; }
     await wait(250);
   }
-  throw new Error('Test message was not delivered');
+  throw new Error('Mailpit: '+lastError+' на '+new URL(mail).origin);
 }
 
 export function browserless(origin:string) {

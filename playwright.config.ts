@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
+try { process.loadEnvFile('config/.env'); }
+catch (error) { if ((error as NodeJS.ErrnoException).code!=='ENOENT') throw error; }
+
 export default defineConfig({
   testDir:'./tests',
   testMatch:'**/*.spec.ts',

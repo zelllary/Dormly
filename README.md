@@ -12,10 +12,11 @@ cp config/.env.example config/.env
 node -e 'const fs=require("node:fs");const f="config/.env";const key=require("node:crypto").randomBytes(32).toString("hex");fs.writeFileSync(f, fs.readFileSync(f,"utf8").replace(/^MAIL_JOB_KEY=$/m,"MAIL_JOB_KEY="+key));fs.chmodSync(f,0o600)'
 docker compose --env-file config/.env -f ops/compose.yml up -d --wait db mail
 npm run db:migrate
+npm run db:import-universities
 npm run db:seed
 ```
 
-Команду создания `config/.env` выполняйте один раз. API и worker используют общий `MAIL_JOB_KEY` для очереди писем. `db:seed` добавляет учебный вуз, общежитие и этаж, аккаунты создаются через формы. В двух терминалах:
+Команду создания `config/.env` выполняйте один раз. API и worker используют общий `MAIL_JOB_KEY` для очереди писем. `db:import-universities` загружает локальный снимок справочника российских вузов и допускает повторный запуск. `db:seed` отдельно добавляет учебный вуз, общежитие и этаж для локальных сценариев, аккаунты создаются через формы. В двух терминалах:
 
 ```sh
 npm run dev:api
@@ -48,7 +49,7 @@ npm run test:integration
 npm run test:e2e
 ```
 
-Playwright можно запустить с уже установленным Chrome командой `DORMLY_BROWSER=chrome npm run test:e2e`. Интеграция и Playwright мигрируют свои временные схемы на отдельной БД `TEST_DATABASE_URL`. Тесты используют API на портах 3210, 3211 и 3212 и локальный Mailpit, без настоящей почты. Рабочие предположения и инструкция QA находятся в [docs/local-platform.md](docs/local-platform.md).
+Playwright можно запустить с уже установленным Chrome командой `DORMLY_BROWSER=chrome npm run test:e2e`. Интеграция и Playwright мигрируют свои временные схемы на отдельной БД `TEST_DATABASE_URL`. Тесты используют API на портах 3210–3213 и локальный Mailpit, без настоящей почты. Если заняты 1025 или 8025, задайте свободные `SMTP_PORT` и `MAILPIT_HTTP_PORT` в `config/.env` и снова запустите сервис `mail`. Рабочие предположения, источник справочника и инструкция QA находятся в [docs/local-platform.md](docs/local-platform.md).
 
 ## Демо без сервера приложения
 

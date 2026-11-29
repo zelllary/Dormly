@@ -59,6 +59,11 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
         const before = await ownProfile(tx,actor.id);
         if (before.version !== patch.version) throw conflict();
         const next = { ...before,...patch };
+        if (next.universityId!==before.universityId && patch.dormitoryId===undefined) next.dormitoryId=null;
+        if (next.universityId!==before.universityId || next.dormitoryId!==before.dormitoryId) {
+          if(patch.floor===undefined) next.floor=null;
+          if(patch.room===undefined) next.room=null;
+        }
         if (next.universityId && !(await tx.query('SELECT 1 FROM universities WHERE id=$1',[next.universityId])).rowCount) throw missing();
         if (next.dormitoryId && !(await tx.query('SELECT 1 FROM dormitories WHERE id=$1 AND university_id=$2',[next.dormitoryId,next.universityId])).rowCount) throw missing();
         if (next.avatarFileId && !(await tx.query("SELECT 1 FROM files WHERE id=$1 AND owner_id=$2 AND purpose='avatar'",[next.avatarFileId,actor.id])).rowCount) throw missing();
@@ -133,17 +138,6 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
     return reply.type('image/webp').header('Cache-Control','private, no-store').send(result.rows[0].content);
   });
 
-  app.get('/universities',async req => {
-    await auth.requireActor(req);
-    const {query}=parse(z.object({query:z.string().trim().max(80).optional()}),req.query);
-    return data((await db.query('SELECT id,name,city FROM universities WHERE strpos(lower(name COLLATE pg_catalog.pg_unicode_fast),lower($1 COLLATE pg_catalog.pg_unicode_fast))>0 OR $1=\'\' ORDER BY name,id LIMIT 50',[query??''])).rows);
-  });
-  app.get('/universities/:id',async req => {
-    await auth.requireActor(req);
-    const {rows:[university]}=await db.query('SELECT id,name,city FROM universities WHERE id=$1',[idParam(req)]);
-    if(!university) throw missing();
-    return data(university);
-  });
   app.get('/universities/:id/dormitories',async req => {
     await auth.requireActor(req);
     return data((await db.query('SELECT id,name,timezone FROM dormitories WHERE university_id=$1 ORDER BY name,id LIMIT 50',[idParam(req)])).rows);
