@@ -25,9 +25,17 @@ const panel=(title,content)=>`<section class="paper-panel"><h2>${title}</h2>${co
 const setPage=(html,intro=false)=>{
   main().innerHTML=(intro?view.intro():'')+html;
   mountUniversityPickers(main());
+  for (const current of main().querySelectorAll('[data-live-form="block"],[data-live-form="profile"]')) mountResidenceFields(current);
 };
 const tokenFromLink=()=>new URLSearchParams(location.hash.slice(1)).get('token')??'';
 const options=(rows,display)=>rows.map(item=>[item.id,display(item)]);
+const savedDormitory=(id,name)=>id?[[id,name||'Ранее выбранное общежитие']]:[];
+function residenceSelect(label,name,hint,entries=[],value='',required=false) {
+  return `<div data-residence-field>
+    ${view.select(label,name,[['',hint],...entries],value,`aria-describedby="status-${name}"${required?' required':''} disabled`)}
+    <p id="status-${name}" class="field-help" role="status"></p>
+    <button type="button" class="button secondary" data-residence-retry hidden>Повторить загрузку</button></div>`;
+}
 const userOptions=()=>options(members,label);
 const categoryOptions=()=>Object.entries(categories);
 const passwordField=(name,label,auto,min=false)=>`<div class="live-password">${view.field(label,name,'','password',`required autocomplete="${auto}" maxlength="256"${min?' minlength="15"':''}`)}
@@ -106,7 +114,7 @@ function showAuth() {
 
 const none='— Выбрать —';
 async function showProfile() {
-  const {h,field,select}=view;
+  const {h,field}=view;
   if (path==='/app/settings') {
     const profile=await api('/me');
     shell.updateProfile(profile);
@@ -117,11 +125,10 @@ async function showProfile() {
   }
   const profile=await api('/me');
   shell.updateProfile(profile);
-  const dormitories=profile.universityId?await api('/universities/'+profile.universityId+'/dormitories'):[];
   const flags={university:'Вуз',dormitory:'Общежитие',floor:'Этаж',room:'Комната',about:'О себе',interests:'Интересы'};
   const edit=field('Имя','name',profile.name,'text','required maxlength="80"')+field('Username','username',profile.username,'text','required minlength="3" maxlength="24"')+
     universityPicker(profile.universityId,h)+
-    select('Общежитие','dormitoryId',[['',none],...options(dormitories,x=>x.name)],profile.dormitoryId)+
+    residenceSelect('Общежитие','dormitoryId','Сначала выберите вуз',savedDormitory(profile.dormitoryId),profile.dormitoryId??'')+
     field('Этаж','floor',profile.floor)+field('Комната','room',profile.room)+field('Интересы через запятую','interests',profile.interests.join(', '))+
     field('О себе','about',profile.about,'text','maxlength="500"')+
     field('Аватар','avatar','','file','accept="image/png,image/jpeg,image/webp"')+`<input type="hidden" name="version" value="${profile.version}">`;
@@ -156,7 +163,7 @@ async function showPeople(query) {
 }
 
 async function showBlock() {
-  const {h,field,select}=view;
+  const {h,field}=view;
   const invitations=await api('/me/invitations');
   const target=new URLSearchParams(location.search).get('select');
   invitations.sort((a,b)=>Number(b.id===target)-Number(a.id===target)||Number(b.status==='pending')-Number(a.status==='pending'));
@@ -168,8 +175,9 @@ async function showBlock() {
     .replace('<section ', '<section id="block-invitations" tabindex="-1" ');
   if (!block) {
     const pick=universityPicker(null,h)+
-      select('Общежитие','dormitoryId',[['',none]])+select('Этаж','floorId',[['',none]],'','required');
-    setPage(heading('Мой блок')+invites+'<div class="live-grid">'+panel('Создать блок',form('block',pick+field('Номер блока','label','','text','required maxlength="40"'),'Создать блок')+
+      residenceSelect('Общежитие','dormitoryId','Сначала выберите вуз',[],'',true)+
+      residenceSelect('Этаж','floorId','Сначала выберите общежитие',[],'',true);
+    setPage(heading('Мой блок')+invites+'<div class="live-grid">'+panel('Создать блок',form('block',pick+field('Номер блока','label','','text','required maxlength="40" pattern=".*[^\\s].*" disabled'),'Создать блок')+
       '<div id="live-directory"></div>')+panel('Вступить по коду',form('join',field('Код блока','blockId','','text','required'),'Отправить заявку'))+'</div>'+
       '<details class="paper-panel live-filters"><summary>Нет нужного места в справочнике</summary>'+action('proposal','Предложить запись')+'</details><p id="live-error" class="form-error" role="alert"></p>');
     return;
@@ -395,7 +403,8 @@ async function onSubmit(event) {
     }
     if (kind==='profile') {
       const payload=Object.fromEntries(['name','username','about'].map(name=>[name,input(current,name)]));
-      Object.assign(payload,Object.fromEntries(['universityId','dormitoryId','floor','room'].map(name=>[name,optional(current,name)])));
+      Object.assign(payload,Object.fromEntries(['universityId','floor','room'].map(name=>[name,optional(current,name)])));
+      payload.dormitoryId=current.elements.dormitoryId.value||null;
       payload.interests=input(current,'interests').split(',').map(x=>x.trim()).filter(Boolean);
       payload.version=Number(input(current,'version'));
       const file=submitted.get('avatar');
@@ -418,7 +427,11 @@ async function onSubmit(event) {
       return await showPeople(lastPeopleQuery);
     }
     if (kind==='block') {
-      await write('/blocks',{floorId:input(current,'floorId'),label:input(current,'label')});
+      const floorId=input(current,'floorId'),label=input(current,'label').trim();
+      if (!input(current,'universityId')||!input(current,'dormitoryId')||!floorId||!label) {
+        throw new Error('Выберите вуз, общежитие и этаж, затем укажите номер блока');
+      }
+      await write('/blocks',{floorId,label});
       await refreshBlock();
       await showBlock();
       return view.toast('Блок создан');
@@ -481,46 +494,111 @@ async function onSubmit(event) {
   finally {
     delete current.dataset.busy;
     current.removeAttribute('aria-busy');
-    if (button) button.disabled=false;
+    if (kind==='block') syncBlockControls(current);
+    else if (button) button.disabled=false;
   }
 }
-async function changeDirectory(event) {
-  const control=event.target;
-  const current=control.form;
-  const weekdays=current?.querySelector('[data-weekdays]');
-  if (control.name==='cadence'&&weekdays) {
-    weekdays.hidden=weekdays.disabled=control.value!=='weekly';
-    return;
-  }
-  if (!current||!['profile','block'].includes(current.dataset.liveForm)) return;
+function syncBlockControls(current) {
+  const number=current.elements.label;
+  number.disabled=!current.elements.floorId.value;
+  current.querySelector('button[type=submit]').disabled=number.disabled||!number.validity.valid||Boolean(current.dataset.busy);
+}
+function mountResidenceFields(current) {
+  const {universityId,dormitoryId,floorId}=current.elements;
+  const number=floorId&&current.elements.label;
   const blocks=current.parentElement?.querySelector('#live-directory');
-  const replace=(name,rows,label)=>current.elements[name].replaceChildren(new Option(none,''),...rows.map(item=>new Option(item[label],item.id)));
-  try {
-    if (control.name==='universityId') {
-      const selected=control.value;
-      blocks?.replaceChildren();
-      replace('dormitoryId',[],'name');
-      if (current.elements.floorId) replace('floorId',[],'label');
-      if (!selected) return;
-      const rows=await api('/universities/'+selected+'/dormitories');
-      if (control.value===selected) replace('dormitoryId',rows,'name');
+  let blockRequest;
+  const syncSubmit=()=>{if(number) syncBlockControls(current);};
+  function dependent(select,{waiting,loading,placeholder,empty,failure,path,label}) {
+    const field=select.closest('[data-residence-field]');
+    const status=field.querySelector('[role=status]');
+    const retry=field.querySelector('[data-residence-retry]');
+    let revision=0;
+    function display(hint,entries=[],value='',disabled=true) {
+      select.replaceChildren(new Option(hint,''),...entries.map(([id,text])=>new Option(text,id)));
+      select.value=value;
+      select.disabled=disabled;
+      syncSubmit();
     }
-    if (control.name==='dormitoryId'&&current.elements.floorId) {
-      const selected=control.value;
-      blocks?.replaceChildren();
-      replace('floorId',[],'label');
-      if (!selected) return;
-      const rows=await api('/dormitories/'+selected+'/floors');
-      if (control.value===selected) replace('floorId',rows,'label');
+    async function load(parent,value='',name='') {
+      const stamp=++revision;
+      const saved=savedDormitory(value,name);
+      status.textContent=parent?loading:'';
+      retry.hidden=true;
+      display(parent?loading:waiting,saved,value);
+      if (!parent) return;
+      const isCurrent=()=>stamp===revision&&current.isConnected;
+      try {
+        const rows=await api(path(encodeURIComponent(parent)));
+        if (!isCurrent()) return;
+        const entries=options(rows,row=>row[label]);
+        if (value&&!rows.some(row=>row.id===value)) entries.unshift(...saved);
+        status.textContent=rows.length?'':empty;
+        display(rows.length?placeholder:'Нет записей',entries,value,!entries.length);
+      } catch {
+        if (!isCurrent()) return;
+        display('Список недоступен',saved,value);
+        status.textContent=failure;
+        retry.hidden=false;
+        retry.onclick=()=>{
+          const upstream=select===floorId?dormitoryId:current.querySelector('[data-university-picker] summary');
+          upstream.focus({preventScroll:true});
+          void load(parent,value,name);
+        };
+      }
     }
-    if (control.name==='floorId'&&blocks) {
-      const selected=control.value;
-      blocks.replaceChildren();
-      const rows=selected?await api('/floors/'+selected+'/blocks'):[];
-      if (control.value!==selected) return;
-      blocks.innerHTML=rows.length?'<h3>Проверенные блоки на этаже</h3>'+rows.map(item=>`<p>${view.h(item.label)} ${action('choose-block','Подать заявку',item.id)}</p>`).join(''):'';
-    }
-  } catch(error) {setError(current,error);}
+    return load;
+  }
+  const loadDormitories=dependent(dormitoryId,{
+    waiting:'Сначала выберите вуз',loading:'Загрузка общежитий…',placeholder:floorId?'Выберите общежитие':none,
+    empty:'В справочнике нет общежитий этого вуза.'+(floorId?' Запись можно предложить через «Нет нужного места в справочнике».':''),
+    failure:'Не удалось загрузить общежития. Повторите загрузку.',
+    path:id=>'/universities/'+id+'/dormitories',label:'name'
+  });
+  const loadFloors=floorId&&dependent(floorId,{
+    waiting:'Сначала выберите общежитие',loading:'Загрузка этажей…',placeholder:'Выберите этаж',
+    empty:'В справочнике нет этажей этого общежития. Запись можно предложить через «Нет нужного места в справочнике».',
+    failure:'Не удалось загрузить этажи. Повторите загрузку.',
+    path:id=>'/dormitories/'+id+'/floors',label:'label'
+  });
+  const resetNumber=()=>{
+    blockRequest=null;
+    blocks?.replaceChildren();
+    if(number) number.value='';
+    syncSubmit();
+  };
+  universityId.addEventListener('change',()=>{
+    if (floorId) void loadFloors('');
+    resetNumber();
+    void loadDormitories(universityId.value);
+  });
+  if (floorId) {
+    dormitoryId.addEventListener('change',()=>{
+      void loadFloors(dormitoryId.value);
+      resetNumber();
+    });
+    floorId.addEventListener('change',async()=>{
+      resetNumber();
+      if (!floorId.value||!blocks) return;
+      const stamp=blockRequest=Symbol();
+      try {
+        const rows=await api('/floors/'+encodeURIComponent(floorId.value)+'/blocks');
+        if(stamp!==blockRequest||!current.isConnected) return;
+        blocks.innerHTML=rows.length?'<h3>Проверенные блоки на этаже</h3>'+rows.map(item=>`<p>${view.h(item.label)} ${action('choose-block','Подать заявку',item.id)}</p>`).join(''):'';
+      } catch {
+        if(stamp===blockRequest&&current.isConnected) blocks.textContent='Не удалось загрузить список проверенных блоков на этаже.';
+      }
+    });
+    number.addEventListener('input',syncSubmit);
+  }
+  void loadDormitories(universityId.value,dormitoryId.value,dormitoryId.selectedOptions[0]?.text);
+  syncSubmit();
+}
+function changeWeekdays(event) {
+  const control=event.target;
+  if(control.name!=='cadence') return;
+  const weekdays=control.form?.querySelector('[data-weekdays]');
+  if(weekdays) weekdays.hidden=weekdays.disabled=control.value!=='weekly';
 }
 
 async function onClick(event) {
@@ -732,7 +810,7 @@ export async function mount(components) {
   }
   document.addEventListener('submit',onSubmit);
   document.addEventListener('click',onClick);
-  document.addEventListener('change',changeDirectory);
+  document.addEventListener('change',changeWeekdays);
   if (!path.startsWith('/app')) {
     showAuth();
     if (path==='/verify-email'||path==='/reset-password') window.addEventListener('hashchange',showAuth);

@@ -14,7 +14,7 @@ async function api(page:Page,path:string,method='GET',body?:unknown) {
   return {response,value:response.status()===204?null:await response.json()};
 }
 
-test('three browsers collaborate across shopping, expenses, chats, events and notifications',async({browser})=>{
+test('three browsers collaborate across shopping, expenses, chats, events and notifications',async({browser},testInfo)=>{
   const contexts=await Promise.all([1,2,3].map(()=>browser.newContext({baseURL:origin})));
   const [a,b,c]=await Promise.all(contexts.map(ctx=>ctx.newPage()));
   const tag=randomBytes(4).toString('hex');
@@ -38,6 +38,11 @@ test('three browsers collaborate across shopping, expenses, chats, events and no
   const invite=(await api(a,'/blocks/'+x+'/invitations','POST',{inviteeId:bb.id})).value.data.id;
   expect((await api(b,'/invitations/'+invite+'/accept','POST')).response.status()).toBe(200);
   const dialog=(page:Page)=>page.getByRole('dialog');
+  async function capture(page:Page,name:string) {
+    const path=testInfo.outputPath(name+'.png');
+    await page.screenshot({path,animations:'disabled'});
+    await testInfo.attach(name,{path,contentType:'image/png'});
+  }
   try {
     await a.goto('/app/shopping');
     await b.goto('/app/shopping');
@@ -47,21 +52,62 @@ test('three browsers collaborate across shopping, expenses, chats, events and no
     await a.getByRole('button',{name:'Добавить товар'}).click();
     await dialog(a).getByLabel('Название товара').fill('Молоко');
     await dialog(a).getByLabel('Количество').fill('1,5');
+    const estimate=dialog(a).getByLabel('Оценочная стоимость, ₽');
+    await expect(estimate).toHaveAccessibleDescription('Например, 1 200,50');
+    await estimate.fill('1 2 00');
+    await dialog(a).getByRole('button',{name:'Сохранить'}).click();
+    await expect(estimate).toHaveValue('1 2 00');
+    await expect(estimate).toHaveAttribute('aria-invalid','true');
+    await expect(dialog(a).getByText(/Проверьте пробелы между разрядами/)).toBeVisible();
+    expect(await estimate.evaluate((input:HTMLInputElement)=>input.validity.patternMismatch)).toBe(true);
+    await estimate.fill('1 200,50');
+    expect(await estimate.evaluate((input:HTMLInputElement)=>input.validity.valid)).toBe(true);
+    await capture(a,'money-shopping-estimate');
     await dialog(a).getByRole('button',{name:'Сохранить'}).click();
     await expect(b.getByRole('heading',{name:'Молоко'})).toBeVisible({timeout:12_000});
+    const lists=(await api(a,'/blocks/'+x+'/shopping-lists')).value.data;
+    const listId=lists.find((row:{title:string})=>row.title==='Общая кухня').id;
+    const purchased=(await api(a,'/shopping-lists/'+listId+'/items')).value.data;
+    expect(purchased.find((row:{title:string})=>row.title==='Молоко').estimatedMinor).toBe('120050');
+    await expect(b.getByRole('article').filter({hasText:'Молоко'})).toContainText(/1\s200,50 ₽/);
+    await capture(b,'money-shopping-saved');
+    await a.getByRole('button',{name:'Действия с покупкой'}).click();
+    await a.getByRole('button',{name:'Изменить товар'}).click();
+    await estimate.fill(' 100 , 50 ');
+    await dialog(a).getByRole('button',{name:'Сохранить'}).click();
+    await expect(b.getByRole('article').filter({hasText:'Молоко'})).toContainText('100,50 ₽');
+    const spaced=(await api(a,'/shopping-lists/'+listId+'/items')).value.data;
+    expect(spaced.find((row:{title:string})=>row.title==='Молоко').estimatedMinor).toBe('10050');
+    await a.getByRole('button',{name:'Действия с покупкой'}).click();
+    await a.getByRole('button',{name:'Изменить товар'}).click();
+    await estimate.fill('9\u00a0999\u00a0999\u00a0999.99');
+    await dialog(a).getByRole('button',{name:'Сохранить'}).click();
+    await expect(dialog(a)).toHaveCount(0);
+    const updated=(await api(a,'/shopping-lists/'+listId+'/items')).value.data;
+    expect(updated.find((row:{title:string})=>row.title==='Молоко').estimatedMinor).toBe('999999999999');
+    await expect(b.getByRole('article').filter({hasText:'Молоко'})).toContainText(/9\s999\s999\s999,99 ₽/);
     await b.getByRole('checkbox',{name:'Отметить купленным'}).click();
     await expect(a.getByRole('article').filter({hasText:'Молоко'})).toHaveClass(/live-completed/);
     await a.getByRole('button',{name:'Действия с покупкой'}).click();
     await a.getByRole('button',{name:'Перенести в расходы'}).click();
-    await dialog(a).getByLabel('Фактическая сумма, ₽').fill('100,00');
+    await dialog(a).getByLabel('Фактическая сумма, ₽').fill('3\u00a0000 , 00');
     await dialog(a).getByRole('checkbox',{name:'boris · @boris'+tag,exact:true}).check();
     await dialog(a).getByRole('button',{name:'Сохранить'}).click();
     await expect(a.getByRole('link',{name:'Учтено в расходах'})).toBeVisible();
     await b.goto('/app/expenses');
-    await expect(b.getByText(/boris → anna · 50,00 ₽/)).toBeVisible();
+    await expect(b.getByText(/boris → anna · 1\s500,00 ₽/)).toBeVisible();
+    const milkId=(await api(a,'/blocks/'+x+'/expenses')).value.data.find((row:{title:string})=>row.title==='Молоко').id;
+    expect((await api(a,'/expenses/'+milkId)).value.data.amountMinor).toBe('300000');
     await b.getByRole('button',{name:'Сообщить о погашении'}).click();
-    await dialog(b).getByLabel('Сумма, ₽').fill('20.00');
+    const settlement=dialog(b).getByLabel('Сумма, ₽');
+    await settlement.fill('1 500,01');
     await dialog(b).getByRole('button',{name:'Отправить'}).click();
+    await expect(dialog(b).getByRole('alert').filter({hasText:'Сумма превышает остаток долга'})).toBeVisible();
+    await expect(settlement).toHaveValue('1 500,01');
+    await settlement.fill('1\u202f200\u00a0.\u202f50');
+    await capture(b,'money-settlement');
+    await dialog(b).getByRole('button',{name:'Отправить'}).click();
+    await expect.poll(async()=> (await api(b,'/expenses/'+milkId)).value.data.settlements[0]?.amountMinor).toBe('120050');
     await a.goto('/app/expenses');
     const milk=a.locator('.expense-entry').filter({hasText:'Молоко'});
     await milk.getByRole('button',{name:'Подробнее'}).click();
@@ -71,7 +117,7 @@ test('three browsers collaborate across shopping, expenses, chats, events and no
     await milk.getByRole('button',{name:'Подробнее'}).click();
     a.once('dialog',dialog=>dialog.accept());
     await a.getByRole('button',{name:'Подтвердить погашение'}).click();
-    await expect(a.getByText(/boris → anna · 30,00 ₽/)).toBeVisible();
+    await expect(a.getByText(/boris → anna · 299,50 ₽/)).toBeVisible();
     await milk.getByRole('button',{name:'Действия с расходом'}).click();
     await a.getByRole('button',{name:'Отменить расход'}).click();
     await expect(dialog(a)).toContainText('сначала потребуется отменить это погашение');
@@ -81,11 +127,18 @@ test('three browsers collaborate across shopping, expenses, chats, events and no
     await a.keyboard.press('Escape');
     await a.getByRole('button',{name:'Добавить расход'}).click();
     await dialog(a).getByLabel('Название расхода').fill('Чай');
-    await dialog(a).getByLabel('Фактическая сумма, ₽').fill('50');
+    const total=dialog(a).getByLabel('Фактическая сумма, ₽');
+    await total.fill('1 000 000,01');
+    await dialog(a).getByRole('button',{name:'Сохранить'}).click();
+    await expect(dialog(a).getByRole('alert').filter({hasText:'Сумма превышает допустимый предел'})).toBeVisible();
+    await expect(total).toHaveValue('1 000 000,01');
+    await total.fill('1 200 . 50');
     await dialog(a).getByRole('checkbox',{name:'boris · @boris'+tag,exact:true}).check();
     await dialog(a).getByRole('button',{name:'Сохранить'}).click();
     const tea=a.locator('.expense-entry').filter({hasText:'Чай'});
     await expect(tea.getByRole('button',{name:'Свернуть'})).toBeVisible();
+    const teaId=(await api(a,'/blocks/'+x+'/expenses')).value.data.find((row:{title:string})=>row.title==='Чай').id;
+    expect((await api(a,'/expenses/'+teaId)).value.data.amountMinor).toBe('120050');
     await milk.getByRole('button',{name:'Подробнее'}).click();
     await tea.getByRole('button',{name:'Подробнее'}).click();
     await expect(tea.getByRole('button',{name:'Свернуть'})).toHaveAttribute('aria-expanded','true');
@@ -97,17 +150,24 @@ test('three browsers collaborate across shopping, expenses, chats, events and no
     expect(menu!.y+menu!.height).toBeLessThanOrEqual(nav!.y);
     await a.getByRole('button',{name:'Редактировать расход'}).click();
     await dialog(a).getByLabel('Название расхода').fill('Чай и сахар');
+    await total.fill('1\u202f300 ,50');
+    await dialog(a).getByLabel('Ручная доля, ₽ · anna · @anna'+tag).fill('100');
+    await dialog(a).getByLabel('Ручная доля, ₽ · boris · @boris'+tag).fill('1\u00a0200, 50');
     await dialog(a).getByLabel('Причина').fill('Уточнение покупки');
+    await capture(a,'money-manual-shares-mobile');
     await dialog(a).getByRole('button',{name:'Сохранить'}).click();
     await expect(tea.getByRole('heading',{name:'Чай и сахар'})).toBeVisible();
+    const edited=(await api(a,'/expenses/'+teaId)).value.data;
+    expect(edited.amountMinor).toBe('130050');
+    expect(edited.shares.find((row:{userId:string})=>row.userId===bb.id).amountMinor).toBe('120050');
     await tea.getByRole('button',{name:'Действия с расходом'}).click();
     await a.getByRole('button',{name:'Отменить расход'}).click();
     await dialog(a).getByLabel('Причина').fill('Возврат покупки');
     await dialog(a).getByRole('button',{name:'Отменить расход'}).click();
     await expect(tea).toContainText('Отменён');
     const debts=(await api(a,'/blocks/'+x+'/balances')).value.data.debts;
-    expect(debts.map((row:{amountMinor:string})=>row.amountMinor)).toEqual(['3000']);
-    await expect(a.getByText(/boris → anna · 30,00 ₽/)).toBeVisible();
+    expect(debts.map((row:{amountMinor:string})=>row.amountMinor)).toEqual(['29950']);
+    await expect(a.getByText(/boris → anna · 299,50 ₽/)).toBeVisible();
     await tea.getByRole('button',{name:'Действия с расходом'}).click();
     await a.getByRole('button',{name:'История изменений'}).click();
     await expect(dialog(a)).toContainText('Версия 2');
@@ -298,7 +358,7 @@ test('three browsers collaborate across shopping, expenses, chats, events and no
     const home=b.getByRole('main');
     await expect(home.getByText('Тихий вечер',{exact:true})).toBeVisible();
     const totals=home.locator('[data-home-card=balances]');
-    await expect(totals.getByText('Вы должны')).toContainText('30,00 ₽');
+    await expect(totals.getByText('Вы должны')).toContainText('299,50 ₽');
     await expect(totals.getByText('Вам должны')).toContainText('0,00 ₽');
     await expect(b.getByRole('link',{name:/Уведомления · [1-9]/})).toBeVisible();
 

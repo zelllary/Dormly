@@ -32,16 +32,92 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
     await page.getByRole('link',{name:'Открыть «Мой блок»'}).click();
     await expect(page).toHaveURL('/app/block');
   }
-  async function block(page:Page,label:string) {
-    await page.getByRole('button',{name:/^Выбрать вуз/}).click();
-    await page.getByRole('button',{name:'Учебный университет · Москва'}).click();
-    await page.getByLabel('Общежитие',{exact:true}).selectOption({label:'Учебное общежитие'});
-    await page.getByLabel('Этаж',{exact:true}).selectOption({label:'3'});
-    await page.getByLabel('Номер блока').fill(label);
-    await page.getByRole('button',{name:'Создать блок'}).click();
+  async function block(page:Page,label:string,verifyStates=false) {
+    const university=page.getByRole('button',{name:/^Выбрать вуз/});
+    const dorm=page.getByLabel('Общежитие',{exact:true});
+    const floor=page.getByLabel('Этаж',{exact:true});
+    const number=page.getByLabel('Номер блока');
+    const create=page.getByRole('button',{name:'Создать блок'});
+    const dormUrl='**/api/v1/universities/*/dormitories';
+    const floorUrl='**/api/v1/dormitories/*/floors';
+    const chooseUniversity=async()=>{
+      await university.click();
+      await page.getByRole('searchbox',{name:'Поиск вуза по названию'}).fill('учебный');
+      await page.getByRole('button',{name:'Учебный университет · Москва'}).click();
+    };
+    await expect(dorm).toBeDisabled();
+    await expect(floor).toBeDisabled();
+    await expect(number).toBeDisabled();
+    await expect(create).toBeDisabled();
+    if (verifyStates) {
+      await page.route(dormUrl,route=>route.fulfill({status:503,json:{error:{message:'Справочник недоступен'}}}),{times:1});
+    }
+    await chooseUniversity();
+    if (verifyStates) {
+      await expect(page.getByText('Не удалось загрузить общежития. Повторите загрузку.')).toBeVisible();
+      await expect(dorm).toBeDisabled();
+      await page.route(dormUrl,route=>route.fulfill({json:{data:[]}}),{times:1});
+      await page.getByRole('button',{name:'Повторить загрузку'}).click();
+      await expect(page.getByText(/^В справочнике нет общежитий/)).toBeVisible();
+      await expect(university).toBeFocused();
+      await university.click();
+      await page.getByRole('button',{name:'Очистить выбор'}).click();
+      await chooseUniversity();
+      await page.route(floorUrl,route=>route.fulfill({json:{data:[]}}),{times:1});
+      await dorm.selectOption({label:'Учебное общежитие'});
+      await expect(page.getByText(/^В справочнике нет этажей/)).toBeVisible();
+      await expect(floor).toBeDisabled();
+      await dorm.selectOption('');
+    }
+    await dorm.selectOption({label:'Учебное общежитие'});
+    await floor.selectOption({label:'3'});
+    if (verifyStates) {
+      await number.fill('   ');
+      await expect(create).toBeDisabled();
+      await number.fill(label);
+      await university.click();
+      await page.getByRole('button',{name:'Очистить выбор'}).click();
+      await expect(dorm).toHaveValue('');
+      await expect(floor).toHaveValue('');
+      await expect(number).toHaveValue('');
+      await chooseUniversity();
+      await dorm.selectOption({label:'Учебное общежитие'});
+      await floor.selectOption({label:'3'});
+      await page.route('**/api/v1/blocks',route=>route.fulfill({status:409,json:{error:{message:'Блок с таким номером уже существует'}}}),{times:1});
+      await number.fill(label);
+      await create.click();
+      await expect(page.getByRole('alert').filter({hasText:'Блок с таким номером уже существует'})).toBeVisible();
+      await expect(dorm.locator('option:checked')).toHaveText('Учебное общежитие');
+      await expect(floor.locator('option:checked')).toHaveText('3');
+      await expect(number).toHaveValue(label);
+      let finishRequest!:()=>void;
+      const pending=new Promise<void>(resolve=>{finishRequest=resolve;});
+      await page.route('**/api/v1/blocks',async route=>{
+        await pending;
+        await route.fulfill({status:503,json:{error:{message:'Сервис временно недоступен'}}});
+      },{times:1});
+      const sent=page.waitForRequest('**/api/v1/blocks');
+      await create.click();
+      await sent;
+      await university.click();
+      await page.getByRole('button',{name:'Очистить выбор'}).click();
+      finishRequest();
+      await expect(page.getByRole('alert').filter({hasText:'Сервис временно недоступен'})).toBeVisible();
+      await expect(create).toBeDisabled();
+      await chooseUniversity();
+      await dorm.selectOption({label:'Учебное общежитие'});
+      await floor.selectOption({label:'3'});
+    }
+    await number.fill(label);
+    await create.click();
     const code=page.locator('code');
     await expect(code).toBeVisible();
-    return (await code.textContent())!;
+    const id=(await code.textContent())!;
+    await page.reload();
+    await expect(page.getByRole('heading',{name:'Блок '+label})).toBeVisible();
+    await expect(page.locator('.live-block-cover').getByText('Администратор')).toBeVisible();
+    await expect(code).toHaveText(id);
+    return id;
   }
   await account(userA,'anna');
   await userA.goto('/app/profile');
@@ -101,7 +177,7 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
   await privacy.click();
   await expect(visibility).toBeChecked({checked:!original});
   await userA.goto('/app/block');
-  const blockId=await block(userA,'A-'+tag);
+  const blockId=await block(userA,'A-'+tag,true);
   const listsURL='**/blocks/'+blockId+'/shopping-lists';
   await userA.route(listsURL,route=>route.fulfill({status:503,json:{error:{message:'Ошибка проверки'}}}));
   await userA.goto('/app');
@@ -173,6 +249,7 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
   await expect(userA.getByText('Серия сохранена')).toBeVisible();
 
   await account(userC,'clara');
+  await userC.setViewportSize({width:390,height:844});
   await block(userC,'C-'+tag);
   const own=await userA.evaluate(async ({id,title})=>{
     const result=await (await fetch('/api/v1/blocks/'+id+'/tasks')).json();
@@ -186,5 +263,18 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
   await expect(userC.getByText('Интерактивный прототип')).toBeVisible();
   await userC.goto('/shopping.html');
   await expect(userC.getByText('Новый список')).toBeVisible();
+  await userC.goto('/expenses.html');
+  await userC.getByRole('button',{name:'Добавить расход'}).click();
+  const demoExpense=userC.getByRole('dialog');
+  await demoExpense.getByLabel('На что потратились').fill('Демо '+tag);
+  const demoAmount=demoExpense.getByLabel('Сумма в рублях');
+  await demoAmount.fill('1 2 00');
+  await demoExpense.getByRole('button',{name:'Добавить расход'}).click();
+  await expect(demoAmount).toHaveValue('1 2 00');
+  await expect(demoAmount).toHaveAttribute('aria-invalid','true');
+  await expect(demoExpense.getByText('Например, 1 200,50').first()).toBeVisible();
+  await demoAmount.fill('1 200 , 50');
+  await demoExpense.getByRole('button',{name:'Добавить расход'}).click();
+  await expect(userC.locator('.expense-card').filter({hasText:'Демо '+tag})).toContainText(/1\s200,50/);
   await Promise.all([a.close(),b.close(),c.close()]);
 });

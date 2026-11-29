@@ -67,7 +67,7 @@
   function storageWarning() { const node=$('#prototype-storage-warning');if(node)node.hidden=false; }
   function toast(message) { clearTimeout(toastTimer);$('#prototype-toast').textContent=message;$('#prototype-toast').classList.add('visible');toastTimer=setTimeout(()=>$('#prototype-toast').classList.remove('visible'),3800); }
   function empty(title,text,image='together') { return `<div class="empty-state"><img src="assets/${image}.svg" alt="" width="110" height="85"><h3>${h(title)}</h3><p>${h(text)}</p></div>`; }
-  function field(label,name,value='',type='text',extra='') {return `<div><label for="field-${name}">${h(label)}</label><input id="field-${name}" name="${name}" type="${type}" value="${h(value)}" ${extra}><p class="field-error" id="error-${name}" aria-live="polite"></p></div>`;}
+  function field(label,name,value='',type='text',extra='',help='') {return `<div><label for="field-${name}">${h(label)}</label><input id="field-${name}" name="${name}" type="${type}" value="${h(value)}" ${extra}>${help?`<p class="field-help" id="help-${name}">${h(help)}</p>`:''}<p class="field-error" id="error-${name}" aria-live="polite"></p></div>`;}
   function select(label,name,options,value='',extra='') {return `<div><label for="field-${name}">${h(label)}</label><select id="field-${name}" name="${name}" ${extra}>${options.map(o=>{const v=typeof o==='string'?o:o[0],text=typeof o==='string'?o:o[1];return `<option value="${h(v)}"${v===value?' selected':''}>${h(text)}</option>`;}).join('')}</select><p class="field-error" id="error-${name}" aria-live="polite"></p></div>`;}
   function intro() { const m=pageMeta[page];return `<section class="page-intro"><div><p class="eyebrow">${m[0]}</p><h1>${m[1]}</h1><p>${m[2]}</p></div><img src="assets/${m[3]}.svg" alt="" width="190" height="150"></section>`; }
   function shell() {
@@ -174,7 +174,12 @@
     const list=state.lists.find(l=>l.id===selectedList),item=list?.items.find(i=>i.id===id);
     openDialog(item?'Поменяем запись':'Что нужно купить?',`${field('Название товара','title',item?.name||'','text','required')}${field('Количество и единица','quantity',item?.quantity||'','text','required placeholder="Например, 2 литра"')}${select('Кто купит','owner',owners,item?.owner||'Аня')}${actions(item?'Сохранить товар':'Добавить в список')}`,'shopping-item',id||'');
   }
-  function parseMoney(value) { const text=String(value).trim().replace(/\s/g,'').replace(',','.');if(!/^\d{1,7}(\.\d{1,2})?$/.test(text))return null;const [whole,fraction='']=text.split('.');return Number(whole)*100+Number(fraction.padEnd(2,'0')); }
+  let demoMoney;
+  function parseMoney(value) {
+    try {
+      return Number(demoMoney.minorUnits(value,{max:demoMoney.expenseLimit,required:true}));
+    } catch { return null; }
+  }
   function equalShares(amount,people) { const base=Math.floor(amount/people.length),remainder=amount%people.length;return people.map((_,i)=>base+(i<remainder?1:0)); }
   function obligations() {
     return state.expenses.flatMap(e=>e.participants.flatMap((person,i)=>person===e.payer||e.settled.includes(person)||e.shares[i]===0?[]:[{expenseId:e.id,title:e.title,debtor:person,creditor:e.payer,amount:e.shares[i]}]));
@@ -183,8 +188,9 @@
     const debts=obligations(),total=state.expenses.reduce((n,e)=>n+e.amount,0);
     return `<div class="proto-toolbar"><p>Учёт договорённостей · Без переводов и банковских операций</p><button class="button primary" data-action="new-expense">${icon('plus')}Добавить расход</button></div><div class="proto-columns"><section class="paper-panel"><h2>История нашей копилки</h2><p>Всего в примерах: <strong>${money(total)}</strong></p>${state.expenses.length?state.expenses.map(e=>`<article class="expense-card"><div class="expense-top"><div><h3>${h(e.title)}</h3><p>${dateText(e.date)} · ${h(e.category)}</p></div><strong class="expense-amount">${money(e.amount)}</strong></div><p>Оплатил${e.payer==='Аня'||e.payer==='Соня'?'а':''} ${h(e.payer)} · Делим на ${e.participants.length}</p><div class="pills">${e.participants.map((p,i)=>`<span class="pill ${e.settled.includes(p)||p===e.payer?'green':''}">${h(p)} · ${money(e.shares[i])}${e.settled.includes(p)?' · возвращено':''}</span>`).join('')}</div><button class="text-button" data-action="expense-details" data-id="${h(e.id)}">Посмотреть распределение</button></article>`).join(''):empty('Пока ничего не записали','Добавь первую общую покупку','kitchen')}</section><aside class="paper-panel sage paper-pin"><h2>Кто кому</h2><p>Баланс соседей по всем непогашенным примерам</p>${owners.map(name=>{const value=debts.filter(d=>d.creditor===name).reduce((n,d)=>n+d.amount,0)-debts.filter(d=>d.debtor===name).reduce((n,d)=>n+d.amount,0);return `<div class="balance-item"><span>${name}</span><strong class="${value>=0?'positive':'negative'}">${value===0?'В расчёте':value>0?`Вернут ${money(value)}`:`Должен${name==='Аня'||name==='Соня'?'а':''} ${money(-value)}`}</strong></div>`;}).join('')}<p class="field-help">Баланс — итог по примерам, а не банковский счёт</p><img class="shopping-illustration" src="assets/kitchen.svg" alt="" width="150" height="115"></aside></div><section class="paper-panel section-gap"><h2>Маленькие договорённости</h2>${debts.length?debts.map(d=>`<div class="resident-row"><div><strong>${h(d.debtor)} возвращает ${h(d.creditor)} ${money(d.amount)}</strong><small>${h(d.title)}</small></div><button class="button secondary" data-action="settle-expense" data-id="${h(d.expenseId)}" data-person="${h(d.debtor)}">Отметить возврат</button></div>`).join(''):empty('Всё по-честному','Непогашенных сумм в этом макете больше нет','together')}</section>`;
   }
-  function expenseForm() {
-    openDialog('Запишем общий расход',`${field('На что потратились','title','','text','required placeholder="Например, продукты для ужина"')}<div class="form-grid">${field('Сумма в рублях','amount','','text','required inputmode="decimal" placeholder="1200,00"')}${field('Дата','date','2026-11-19','date','required')}${select('Кто оплатил','payer',owners,'Аня')}${select('Категория','category',['Продукты','Для дома','Мероприятия','Другое'],'Для дома')}</div><fieldset class="checkbox-group"><legend>Между кем делим</legend>${owners.map(n=>`<label class="checkbox-line"><input type="checkbox" name="participants" value="${n}" checked>${n}</label>`).join('')}</fieldset>${select('Как разделить','split',[['equal','Поровну'],['manual','Указать доли вручную']],'equal')}<div id="manual-shares" class="form-grid" hidden>${owners.map((n,i)=>field(`Доля: ${n}, ₽`,`share-${i}`,'','text','inputmode="decimal" placeholder="0,00"')).join('')}</div><div id="split-preview" class="split-preview" aria-live="polite">Укажи сумму — здесь появятся доли соседей</div>${actions('Добавить расход')}`,'expense');
+  async function expenseForm() {
+    demoMoney??=await import('./client/ui.js');
+    openDialog('Запишем общий расход',`${field('На что потратились','title','','text','required placeholder="Например, продукты для ужина"')}<div class="form-grid">${demoMoney.moneyField(field,'Сумма в рублях','amount','',{required:true})}${field('Дата','date','2026-11-19','date','required')}${select('Кто оплатил','payer',owners,'Аня')}${select('Категория','category',['Продукты','Для дома','Мероприятия','Другое'],'Для дома')}</div><fieldset class="checkbox-group"><legend>Между кем делим</legend>${owners.map(n=>`<label class="checkbox-line"><input type="checkbox" name="participants" value="${n}" checked>${n}</label>`).join('')}</fieldset>${select('Как разделить','split',[['equal','Поровну'],['manual','Указать доли вручную']],'equal')}<div id="manual-shares" class="form-grid" hidden>${owners.map((n,i)=>demoMoney.moneyField(field,`Доля: ${n}, ₽`,`share-${i}`)).join('')}</div><div id="split-preview" class="split-preview" aria-live="polite">Укажи сумму — здесь появятся доли соседей</div>${actions('Добавить расход')}`,'expense');
   }
   function updateSplitPreview() {
     const form=$('#preview-dialog form');if(form?.dataset.form!=='expense')return;
@@ -367,10 +373,15 @@
       addNotice('shopping','В списке покупок новое',fields.name,'shopping.html');persist();closeDialog();return rerender(old?'Товар обновлён':'Товар добавлен в общий список');
     }
     if(kind==='expense') {
-      const amount=parseMoney(value('amount')),participants=data.getAll('participants');
+      if(form.elements.amount.validity.patternMismatch)return fail(form,demoMoney.moneyFormatError,'amount');
+      const amount=parseMoney(form.elements.amount.value),participants=data.getAll('participants');
       if(!amount||amount>100000000)return fail(form,'Введи положительную сумму до 1 000 000 рублей, не больше двух знаков после запятой','amount');
       if(!participants.length)return fail(form,'Выбери хотя бы одного участника');
-      const manual=value('split')==='manual',shares=manual?participants.map(n=>parseMoney(value(`share-${owners.indexOf(n)}`))):equalShares(amount,participants);
+      const manual=value('split')==='manual';
+      const shareFields=manual?participants.map(n=>form.elements[`share-${owners.indexOf(n)}`]):[];
+      const invalidShare=shareFields.find(input=>input.validity.patternMismatch);
+      if(invalidShare)return fail(form,demoMoney.moneyFormatError,invalidShare.name);
+      const shares=manual?shareFields.map(input=>parseMoney(input.value)):equalShares(amount,participants);
       if(shares.some(v=>v===null)||shares.reduce((n,v)=>n+v,0)!==amount)return fail(form,'Сумма всех долей должна точно совпадать с общей суммой');
       state.expenses.unshift({id:uid(),title:value('title'),amount,payer:value('payer'),participants,shares,date:value('date'),category:value('category'),settled:[]});
       addNotice('expenses','Новый общий расход',`${value('title')} · ${money(amount)}`,'expenses.html');persist();closeDialog();return rerender('Расход добавлен в локальный пример');

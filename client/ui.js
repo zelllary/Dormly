@@ -25,13 +25,41 @@ export function avatar(user, escape) {
 
 export const heading=(title, controls='', description='')=>`<header class="live-heading"><div><h1>${title}</h1>${description?`<p>${description}</p>`:''}</div>${controls?`<div class="live-actions">${controls}</div>`:''}</header>`;
 
-export const moneyInput = 'inputmode="decimal" pattern="[0-9]{1,10}([.,][0-9]{1,2})?"';
+const moneySpace = String.raw`[ \u00a0\u202f]`;
+const moneyInteger = String.raw`(?:[0-9]{1,10}|[0-9]{1,3}(${moneySpace})[0-9]{3}(?:\1[0-9]{3})?|[0-9](${moneySpace})[0-9]{3}(?:\2[0-9]{3}){2})`;
+const moneyNumber = `${moneyInteger}(?:${moneySpace}*[.,]${moneySpace}*[0-9]{1,2})?`;
+const moneyPattern = `${moneySpace}*(?:${moneyNumber}${moneySpace}*)?`;
+const moneyFormat = new RegExp('^(?:'+moneyPattern+')$','v');
+const moneyAttributes = pattern=>`inputmode="decimal" pattern="${pattern}" data-money`;
+export const moneyInput = moneyAttributes(moneyPattern);
+export const moneyFormatError = 'Введите сумму в рублях, до двух знаков после запятой. Проверьте пробелы между разрядами.';
+export function moneyField(field,label,name,value='',{required=false,disabled=false}={}) {
+  const input=required?moneyAttributes(`${moneySpace}*${moneyNumber}${moneySpace}*`)+ ' required':moneyInput;
+  return field(label,name,value,'text',`${input} aria-describedby="help-${name} error-${name}"${disabled?' disabled':''}`,'Например, 1 200,50');
+}
+export function showMoneyFormatError(event) {
+  const input=event.target;
+  if (!input.matches?.('input[data-money]')) return;
+  event.preventDefault();
+  const message=input.validity.valueMissing||/^[ \u00a0\u202f]*$/.test(input.value)?'Введите сумму в рублях':moneyFormatError;
+  const error=input.form.querySelector('#error-'+CSS.escape(input.name));
+  error.textContent=message;
+  input.setAttribute('aria-invalid','true');
+  if(input.form.querySelector('input:invalid, select:invalid, textarea:invalid')===input) input.focus();
+}
+export const expenseLimit = 100000000n;
 export const decimalMoney = value=>value==null||value===''?'':(BigInt(value)/100n)+','+String(BigInt(value)%100n).padStart(2,'0');
-export function minorUnits(value) {
-  if (!value) return '';
-  const pieces=/^(\d{1,10})(?:[.,](\d{1,2}))?$/.exec(value.trim());
-  if (!pieces) throw new Error('Введите сумму в рублях с точностью до двух знаков после запятой');
-  return String(BigInt(pieces[1])*100n+BigInt((pieces[2]??'').padEnd(2,'0')));
+export function minorUnits(value,{max=999999999999n,positive=false,required=positive}={}) {
+  if (!moneyFormat.test(value)) throw new Error(moneyFormatError);
+  const [whole,fraction='']=value.replace(/[ \u00a0\u202f]/g,'').split(/[.,]/);
+  if (!whole) {
+    if (required) throw new Error('Введите сумму в рублях');
+    return '';
+  }
+  const cents=BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));
+  if (cents>max) throw new Error('Сумма превышает допустимый предел');
+  if (positive&&cents===0n) throw new Error('Введите сумму больше нуля');
+  return String(cents);
 }
 
 export function mountMenus() {

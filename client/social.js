@@ -1,6 +1,6 @@
 import {api,request} from './api.js';
 import {connectRealtime} from './realtime.js';
-import {action as button, avatar, decimalMoney, heading, menu, minorUnits, moneyInput} from './ui.js';
+import {action as button, avatar, decimalMoney, expenseLimit, heading, menu, minorUnits, moneyField, showMoneyFormatError} from './ui.js';
 
 const $=selector=>document.querySelector(selector);
 const page=location.pathname.split('/').at(-1);
@@ -11,6 +11,12 @@ let queryText='',draft='',draftId,unreadOnly=false,throughCursor='0',eventType='
 let eventFiltersOpen=false,eventRequest;
 let expenseRequest,eventTypes=[];
 const get=(form,name)=>new FormData(form).get(name)?.toString()??'';
+const positiveExpense={max:expenseLimit,positive:true};
+const expenseShare={max:expenseLimit,required:true};
+function readMoney(form,name,limits) {
+  try { return minorUnits(get(form,name),limits); }
+  catch (cause) { throw Object.assign(cause,{fields:{[name]:cause.message}}); }
+}
 const keys=new WeakMap();
 function stableKey(form,payload) {
   const fingerprint=JSON.stringify(payload);
@@ -112,7 +118,7 @@ function itemDialog(row) {
   popup(row?'Изменить товар':'Добавить товар',field('Название товара','title',row?.title??'','text','required maxlength="80"')+
     field('Количество','quantity',row?.quantity??'1','text','required inputmode="decimal" pattern="[0-9]{1,9}([.,][0-9]{1,3})?"')+
     field('Единица','unit',row?.unit??'шт','text','required maxlength="24"')+
-    field('Оценочная стоимость, ₽','estimatedMinor',decimalMoney(row?.estimatedMinor),'text',moneyInput)+
+    moneyField(field,'Оценочная стоимость, ₽','estimatedMinor',decimalMoney(row?.estimatedMinor))+
     select('Ответственный','assigneeId',[['','Без назначения'],...memberOptions()],row?.assigneeId)+(row?version(row.version):''),'item',row?.id);
 }
 const showListHistory=async id=>{
@@ -183,11 +189,11 @@ function expenseDialog(row,shoppingId) {
   const known=row?.shares??[];
   const parties=memberOptions().map(([id,name])=>`<div><label><input name="participant" type="checkbox" value="${h(id)}"
       ${row?known.some(share=>share.userId===id)?'checked':'':id===actor.id?'checked':''}> ${h(name)}</label>
-      <div data-manual${row?'':' hidden'}>${field('Ручная доля, ₽ · '+name,'share-'+id,decimalMoney(known.find(share=>share.userId===id)?.amountMinor),'text',
-        moneyInput+(row?'':' disabled'))}</div></div>`).join('');
+      <div data-manual${row?'':' hidden'}>${moneyField(field,'Ручная доля, ₽ · '+name,'share-'+id,decimalMoney(known.find(share=>share.userId===id)?.amountMinor),
+        {disabled:!row})}</div></div>`).join('');
   popup(shoppingId?'Перенести покупку в расходы':row?'Редактировать расход':'Добавить расход',
     (shoppingId?'':field('Название расхода','title',row?.title??'','text','required maxlength="80"'))+
-    field('Фактическая сумма, ₽','amountMinor',decimalMoney(row?.amountMinor),'text','required '+moneyInput)+
+    moneyField(field,'Фактическая сумма, ₽','amountMinor',decimalMoney(row?.amountMinor),{required:true})+
     field('Категория','category',row?.category??(shoppingId?'Покупки':'Общее'),'text','required maxlength="40"')+
     field('Дата','date',row?.date??today(),'date','required')+
     select('Плательщик','payerId',memberOptions(),row?.payerId??actor.id)+
@@ -625,7 +631,7 @@ async function clicked(event) {
           '<p>Расход останется в истории. Долги по нему будут сняты, а заявки на погашение, ожидающие подтверждения, будут отклонены.</p>'+
           '<p>Если погашение уже подтверждено, сначала потребуется отменить это погашение.</p>'+
           version(detail.version)+field('Причина','reason','','text','required maxlength="300"'),'expense-void',id,'Отменить расход');
-      case 'settle': return popup('Сообщить о погашении',field('Сумма, ₽','amountMinor','','text','required '+moneyInput),'settle',id,'Отправить');
+      case 'settle': return popup('Сообщить о погашении',moneyField(field,'Сумма, ₽','amountMinor','',{required:true}),'settle',id,'Отправить');
       case 'settle-reject': return reasonPopup('Отклонить погашение','settle-reject',id);
       case 'settle-confirm':
         if(!riskConfirm('Подтвердить получение суммы?')) return;
@@ -705,8 +711,8 @@ async function submitted(event) {
   form.setAttribute('aria-busy','true');
   const button=event.submitter;
   if(button) button.disabled=true;
-  const alert=form.querySelector('.form-error');
-  if(alert) alert.textContent='';
+  form.querySelectorAll('.form-error,.field-error').forEach(node=>node.textContent='');
+  form.querySelectorAll('[aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));
   const values=new FormData(form);
   const id=form.dataset.id;
   const v=()=>Number(get(form,'version'));
@@ -721,7 +727,7 @@ async function submitted(event) {
       }
       case 'item': {
         const payload={title:get(form,'title'),quantity:get(form,'quantity').replace(',','.'),unit:get(form,'unit'),
-          assigneeId:get(form,'assigneeId')||null,estimatedMinor:minorUnits(get(form,'estimatedMinor'))||null};
+          assigneeId:get(form,'assigneeId')||null,estimatedMinor:readMoney(form,'estimatedMinor')||null};
         await save(id?'/shopping-items/'+id:'/shopping-lists/'+currentSelection+'/items',
           id?{...payload,version:v()}:payload,id?'PATCH':'POST',id?undefined:stableKey(form,payload));
         break;
@@ -732,9 +738,10 @@ async function submitted(event) {
         const participantIds=values.getAll('participant');
         if(!participantIds.length) throw new Error('Выберите хотя бы одного участника');
         const payload={category:get(form,'category'),date:get(form,'date'),payerId:get(form,'payerId'),participantIds,
-          ...(get(form,'split')==='manual'?{shares:participantIds.map(userId=>({userId,amountMinor:minorUnits(get(form,'share-'+userId))}))}:{})};
-        if(name==='transfer') payload.actualAmountMinor=minorUnits(get(form,'amountMinor'));
-        else {payload.amountMinor=minorUnits(get(form,'amountMinor'));payload.title=get(form,'title');}
+          ...(get(form,'split')==='manual'?{shares:participantIds.map(userId=>({userId,amountMinor:readMoney(form,'share-'+userId,expenseShare)}))}:{})};
+        const amount=readMoney(form,'amountMinor',positiveExpense);
+        if(name==='transfer') payload.actualAmountMinor=amount;
+        else {payload.amountMinor=amount;payload.title=get(form,'title');}
         const key=stableKey(form,payload);
         const path=name==='transfer'?'/shopping-items/'+id+'/expense':name==='expense-edit'?'/expenses/'+id+'/revisions':blockPath()+'/expenses';
         const row=await save(path,name==='expense-edit'?{...payload,version:v(),reason:get(form,'reason')}:{...payload,operationId:key},'POST',key);
@@ -745,7 +752,7 @@ async function submitted(event) {
         await save('/expenses/'+id+'/void',{version:v(),reason:get(form,'reason')});break;
       case 'settle': {
         const [expenseId,creditorId]=id.split(':');
-        const payload={debtorId:actor.id,creditorId,amountMinor:minorUnits(get(form,'amountMinor'))};
+        const payload={debtorId:actor.id,creditorId,amountMinor:readMoney(form,'amountMinor',positiveExpense)};
         const key=stableKey(form,payload);
         await save('/expenses/'+expenseId+'/settlements',{...payload,operationId:key},'POST',key);
         rememberSelection(expenseId);
@@ -848,6 +855,7 @@ export async function mountSocial(context) {
     }
   });
   document.addEventListener('submit',submitted);
+  document.addEventListener('invalid',showMoneyFormatError,true);
   document.addEventListener('change',event=>{
     if(event.target.name==='split'&&event.target.form) {
       const manual=event.target.value==='manual';
@@ -858,6 +866,10 @@ export async function mountSocial(context) {
     }
   });
   document.addEventListener('input',event=>{
+    if(event.target.matches('input[data-money][aria-invalid]')) {
+      event.target.removeAttribute('aria-invalid');
+      event.target.form.querySelector('#error-'+CSS.escape(event.target.name)).textContent='';
+    }
     if(event.target.id==='live-message') {
       if(draft!==event.target.value) draftId=null;
       draft=event.target.value;
