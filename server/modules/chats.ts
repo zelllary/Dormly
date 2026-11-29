@@ -80,7 +80,7 @@ export async function chatRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity) {
     const result=await db.query(`SELECT ${messageFields} FROM messages m JOIN users u ON u.id=m.sender_id
       JOIN chat_access a ON a.chat_id=m.chat_id AND a.user_id=$2 AND m.created_at>=a.since
       WHERE m.chat_id=$1 AND ($3::bigint IS NULL OR m.seq<$3)
-      AND ($4::text IS NULL OR (m.deleted_at IS NULL AND strpos(lower(m.body),lower($4))>0)) ORDER BY m.seq DESC LIMIT 31`,
+      AND ($4::text IS NULL OR (m.deleted_at IS NULL AND strpos(lower(m.body COLLATE pg_catalog.pg_unicode_fast),lower($4 COLLATE pg_catalog.pg_unicode_fast))>0)) ORDER BY m.seq DESC LIMIT 31`,
       [id,actor,filter.cursor??null,filter.query??null]);
     return {data:result.rows.slice(0,30),meta:{nextCursor:result.rows.length>30?result.rows[29].seq:null}};
   });

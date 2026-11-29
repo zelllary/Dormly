@@ -8,6 +8,9 @@ import { randomBytes } from 'node:crypto';
 const testDb=await testDatabase();
 const settings=config({...process.env,DATABASE_URL:testDb.url,APP_ORIGIN:'http://127.0.0.1:3211',PORT:'3211',MAIL_JOB_KEY:randomBytes(32).toString('hex')});
 const db=testDb.db;
+await db.query("INSERT INTO universities(name,city) SELECT 'Филиал '||num,'Москва' FROM generate_series(1,51) AS num");
+await db.query("INSERT INTO universities(name,city) VALUES('Ясный университет','Москва')");
+
 const app=await buildApp(settings);
 const deliver=mailWorker(db,settings);
 let pending:Promise<void>|undefined;

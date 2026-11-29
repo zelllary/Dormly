@@ -150,6 +150,9 @@ test('shopping, exact expenses, conversations, event capacity and durable notifi
   assertStatus(await a.write(messageRoute,'POST',{body:'Заблокировано',clientMessageId:randomUUID()}),403);
   const group=(await a.send('/chats')).body.data.find((row:{kind:string})=>row.kind==='block').id;
   assertStatus(await a.write('/chats/'+group+'/messages','POST',{body:'Общее сообщение',clientMessageId:randomUUID()}),201);
+  const matching=await b.send('/chats/'+group+'/search?query='+encodeURIComponent('ОБЩЕЕ'));
+  assertStatus(matching,200);
+  assert.equal(matching.body.data[0].body,'Общее сообщение');
   assertStatus(await c.send('/chats/'+group+'/search?query=Общее'),404);
   assertStatus(await b.write('/me/blocked-users/'+a.id,'DELETE'),204);
   assertStatus(await a.write('/messages/'+sent.body.data.id,'PATCH',{version:1,body:'Исправленное'}),200);

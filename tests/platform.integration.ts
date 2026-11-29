@@ -93,9 +93,16 @@ test('PostgreSQL, SMTP, block isolation, conflict handling, realtime, restart an
   assert.equal((await c.user.write('/invitations/'+invitation.body.data.id+'/accept')).status,404);
   assert.equal((await d.user.write('/invitations/'+invitation.body.data.id+'/accept')).status,200);
 
+  await database.query('ALTER TABLE users ALTER COLUMN name TYPE text COLLATE pg_catalog."C"');
   let profile=(await a.user.send('/me')).body.data;
-  const profileEdit=await a.user.write('/me','PATCH',{version:profile.version,about:'личное',interests:['скрытый интерес'],room:'17',universityId:'10000000-0000-4000-8000-000000000001'});
+  const profileEdit=await a.user.write('/me','PATCH',{version:profile.version,name:'Миша Ветров',about:'личное',interests:['Скрытый интерес'],room:'17',universityId:'10000000-0000-4000-8000-000000000001'});
   assert.equal(profileEdit.status,200);
+  const cyrillic=await c.user.send('/users?query='+encodeURIComponent('мИшА'));
+  assert.equal(cyrillic.status,200);
+  assert.deepEqual(cyrillic.body.data.map((item:{id:string})=>item.id),[a.id]);
+  const universities=await c.user.send('/universities?query='+encodeURIComponent('УЧЕБНЫЙ'));
+  assert.equal(universities.status,200);
+  assert.ok(universities.body.data.some((item:{name:string})=>item.name==='Учебный университет'));
   assert.equal((await c.user.send('/users?interest='+encodeURIComponent('скрытый интерес'))).body.data.length,0);
   assert.equal((await a.user.write('/me/privacy','PATCH',{interests:true})).status,200);
   assert.ok((await c.user.send('/users?interest='+encodeURIComponent('скрытый интерес'))).body.data.some((item:{id:string})=>item.id===a.id));

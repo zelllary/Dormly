@@ -5,6 +5,22 @@
 <title>Dormly — здесь начинается твой уют</title><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
 </head>
 <body>
+<template id="public-page">
+ <a class="skip-link" href="#public-main">К содержимому</a>
+ <header class="header"><a class="brand" href="/" aria-label="Dormly — главная"><svg viewBox="0 0 45 48" fill="none" aria-hidden="true"><path d="m5 24 17-18 18 17-2 22-31-1Z" fill="#B9D6C6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m1 24 21-22 22 22M18 44V29h9v15M12 20h5m11 0h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Dormly</a></header>
+ <main class="public-intro" id="public-main" tabindex="-1">
+  <h1>Общие дела, свои люди</h1>
+  <p>Место для жизни твоего общежития</p>
+  <div class="public-actions">
+   <a class="button primary" href="/login">Войти</a>
+   <a class="button secondary" href="/register">Зарегистрироваться</a>
+  </div>
+  <img src="/assets/dorm-world.svg" alt="" width="1100" height="470">
+ </main>
+ <footer class="page-width public-footer"><a href="/index.html">Открыть демо</a><span>Пример · данные только в этом браузере</span></footer>
+</template>
+<noscript><p>Для работы Dormly включите JavaScript</p><a href="/login">Войти</a> · <a href="/register">Зарегистрироваться</a></noscript>
+<template id="demo-page">
 <a class="skip-link" href="#our-tasks">К нашим делам</a>
 <header class="header">
 <a class="brand" href="#main" aria-label="Dormly — в начало"><svg viewBox="0 0 45 48" fill="none" aria-hidden="true"><path d="m5 24 17-18 18 17-2 22-31-1Z" fill="#B9D6C6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m1 24 21-22 22 22M18 44V29h9v15M12 20h5m11 0h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Dormly</a>
@@ -56,5 +72,6 @@
 <label for="task-owner">Ответственный <span aria-hidden="true">*</span></label><select id="task-owner" name="owner" required aria-describedby="owner-error"><option value="">Выберите участника</option><option>Аня</option><option>Миша</option><option>Соня</option><option>Дима</option></select><p id="owner-error" class="field-error" aria-live="polite"></p>
 <div class="form-actions"><button type="submit" class="button primary">Создать задачу</button><button type="button" id="cancel-dialog" class="button secondary">Отмена</button></div>
 </form></dialog>
+</template>
 </body></html>
 

@@ -146,6 +146,7 @@ Idempotency-Key — UUID, кеш предложен на 24 часа; финан
 | `POST /files` | Multipart avatar/event-cover, формат и лимит, возвращает только собственный fileId |
 | `GET /files/:id` | Публичный аватар либо разрешённая обложка; для приватного scope нужна проверка |
 | `GET /universities?query=` | Подтверждённый справочник, без списка жильцов |
+| `GET /universities/:id` | Название и город выбранного вуза по ID для подтверждённой сессии |
 | `GET /universities/:id/dormitories` | Разрешённый справочник |
 | `GET /dormitories/:id/floors` | Иерархия без данных пользователей |
 | `GET /floors/:id/blocks` | Минимальные поля официальных групп, не их задачи/участники |

@@ -92,9 +92,9 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
     if (cursor && cursor.filter!==fingerprint) throw new HttpError(400,'INVALID_CURSOR','Некорректная страница');
     const result = await db.query(
       `SELECT ${publicProfile} FROM users u ${profileFrom} WHERE u.email_verified_at IS NOT NULL
-       AND ($1::text IS NULL OR strpos(lower(u.name),$1)>0 OR strpos(u.username_key,$1)>0)
+       AND ($1::text IS NULL OR strpos(lower(u.name COLLATE pg_catalog.pg_unicode_fast),$1)>0 OR strpos(u.username_key,$1)>0)
        AND ($2::uuid IS NULL OR (p.visibility->>'university'='true' AND p.university_id=$2))
-       AND ($3::text IS NULL OR (p.visibility->>'interests'='true' AND EXISTS(SELECT 1 FROM unnest(p.interests) i WHERE lower(i)=lower($3))))
+       AND ($3::text IS NULL OR (p.visibility->>'interests'='true' AND EXISTS(SELECT 1 FROM unnest(p.interests) i WHERE lower(i COLLATE pg_catalog.pg_unicode_fast)=lower($3 COLLATE pg_catalog.pg_unicode_fast))))
        AND ($4::text IS NULL OR (u.username_key,u.id)>($4,$5::uuid)) ORDER BY u.username_key,u.id LIMIT 21`,
       [query??null,filter.universityId??null,filter.interest??null,cursor?.key??null,cursor?.id??null]);
     const last = result.rows[19];
@@ -136,7 +136,13 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
   app.get('/universities',async req => {
     await auth.requireActor(req);
     const {query}=parse(z.object({query:z.string().trim().max(80).optional()}),req.query);
-    return data((await db.query('SELECT id,name,city FROM universities WHERE strpos(lower(name),lower($1))>0 OR $1=\'\' ORDER BY name,id LIMIT 50',[query??''])).rows);
+    return data((await db.query('SELECT id,name,city FROM universities WHERE strpos(lower(name COLLATE pg_catalog.pg_unicode_fast),lower($1 COLLATE pg_catalog.pg_unicode_fast))>0 OR $1=\'\' ORDER BY name,id LIMIT 50',[query??''])).rows);
+  });
+  app.get('/universities/:id',async req => {
+    await auth.requireActor(req);
+    const {rows:[university]}=await db.query('SELECT id,name,city FROM universities WHERE id=$1',[idParam(req)]);
+    if(!university) throw missing();
+    return data(university);
   });
   app.get('/universities/:id/dormitories',async req => {
     await auth.requireActor(req);
