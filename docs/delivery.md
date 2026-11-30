@@ -8,25 +8,7 @@
 
 ## Этапы
 
-| Этап | Поставка | Условие завершения |
-| --- | --- | --- |
-| 1. Анализ и архитектура | Уточнить D01–D06, контракты/схемы и первый вертикальный сценарий, совместимость версий | Непротиворечивые product/technical/testing; исходники и данные сохранены |
-| 2. БД и вход | package.json/lockfile, server/app.ts, auth/db/jobs, identity migrations, config/.env.example, ops/compose.yml, формы и тесты | Register → verify → login → persistence → logout/reset; уникальность, CSRF/лимиты, revoked session, fresh migration |
-| 3. Профили, поиск, блоки | Profiles/residences, client views, avatar handling, migrations, операторский первый moderator без полного кабинета | Публичная проекция, create/admin → invite/request → accept/approve; C не читает чужой блок |
-| 4. Задачи и дежурства | Tasks/calendar, recurrence jobs, history/import, Socket.IO и durable events | A создаёт/B выполняет/A видит, C исключён; версии/повторения без дублей, opt-in импорт |
-| 5. Покупки | Списки/товары/history, UI, migrations/tests | Два клиента видят изменения; права, повторы, archive/delete, регрессия задач |
-| 6. Расходы | Ревизии/доли/ledger/settlements/audit, UI, migrations/tests | Точные суммы, 1200/4, 1 ₽/3, concurrency/idempotency, подтверждение погашения/исправления |
-| 7. Чаты | Chats/messages/search/block/report, UI, history/unread/reconnect | Direct/block/floor/dorm, A/B без дублей, C/revoked не видят history/socket |
-| 8. Мероприятия | Event/participation/cover/history, UI, migrations/tests | Все scope, гонка последнего места, timezone, правка/отмена и защита места/обложки |
-| 9. Уведомления | Preferences, API/UI, reminders/worker consumers | Типы/адресаты, read/unread, настройки, dedupe и revoke projection |
-| 10. Интеграция и запуск | E2E/security/load, TLS/backup/monitoring/restore/deployment docs | Реальные contexts, адаптивность/доступность, восстановление; нет критических утечек/денежных ошибок; отдельное разрешение production |
-
-Пути server/, client/, ops/, tests/ вводятся по мере реализации; десять этапов — порядок поставки всех модулей MVP, не сокращение его объёма
-Календарный срок работ и исполнители уточняются командой; исторический трёхнедельный план ранней доски не является текущим обязательством
-Сначала backend-ядро/миграции, затем формы; изоляция групп предшествует общим задачам
-Jobs/outbox появляются для почты на этапе 2, scheduler и realtime — на этапе 4, чат — 7, постоянный центр уведомлений — 9
-События до этапа 9 не означают готового центра; «Мои задачи/события» подключаются только вместе с модулем
-Деньги — после D07/D08 и транзакционных тестов; публикация не следует автоматически из приёмки документации
+Историческую таблицу этапов, включая первоначальные границы поставки, см. в [снимке от 25 ноября](https://github.com/zelllary/Dormly/blob/502f8eb/docs/delivery.md#этапы). Фактические условия текущей сборки описаны в [local-platform.md](local-platform.md).
 
 ## Приёмка и решения
 

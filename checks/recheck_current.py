@@ -5,8 +5,8 @@ Ports 8765 and 9335 must be free. Only created child processes are terminated.
 Source is a snapshot of the current workspace, identified by source-hashes.json.
 """
 import argparse
+from datetime import datetime, timedelta, timezone
 import hashlib
-import io
 import json
 import os
 from pathlib import Path
@@ -14,7 +14,6 @@ import shutil
 import socket
 import subprocess
 import sys
-import tarfile
 import tempfile
 import time
 import urllib.request
@@ -25,9 +24,9 @@ parser.add_argument('--extra-only',action='store_true')
 parser.add_argument('--edge',type=Path,default=Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'))
 args=parser.parse_args()
 workspace=Path.cwd()
-commit='working-tree-calendar-fix'
 evidence=args.output.resolve()
-evidence.relative_to(workspace / 'docs' / 'qa')
+if evidence.is_relative_to(workspace):
+    parser.error('--output must be outside the repository workspace')
 evidence.mkdir(parents=True,exist_ok=True)
 if not args.edge.is_file():raise SystemExit('Edge not found; provide --edge with the installed executable')
 for port in (8765,9335):
@@ -48,7 +47,7 @@ root=Path(tempfile.mkdtemp(prefix='dormly-qa-repeat-'))
 for item in workspace.iterdir():
     if item.is_file() and item.suffix in ('.html','.css','.js'):
         shutil.copy2(item,root/item.name)
-for folder in ('assets','checks'):
+for folder in ('assets','checks','client'):
     shutil.copytree(workspace/folder,root/folder)
 source_hashes={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
 (evidence/'source-hashes.json').write_text(json.dumps(source_hashes,indent=2),encoding='utf-8')
@@ -88,17 +87,16 @@ def stop(process):
             process.wait(timeout=5)
 
 try:
-    print('SOURCE',commit,flush=True)
+    print('SOURCE current workspace snapshot',flush=True)
     with (root/'server.log').open('w') as log:
         server=subprocess.Popen([sys.executable,'-m','http.server','8765','--bind','127.0.0.1','--directory',str(root)],stdout=log,stderr=subprocess.STDOUT,creationflags=hidden)
         wait_for('http://127.0.0.1:8765/index.html')
         if not args.extra_only:
-            code=run_browser('baseline',[sys.executable,'-X','utf8',str(root/'checks'/'prototype_browser_check.py')])
+            code=run_browser('baseline',[sys.executable,'-X','utf8',str(root/'checks'/'prototype_browser_check.py'),'--output',str(evidence)])
             if code:raise SystemExit('Baseline script stopped; see baseline-output.txt')
-            shutil.copyfile(root/'prototype-test-results.json',evidence/'baseline-results.json')
         extra_script=workspace/'Dormly-modules/docs/qa/tools/prototype_extra_checks.py'
         extra_code=run_browser('extra',[sys.executable,'-X','utf8',str(extra_script),'--source',str(root),'--output',str(evidence)])
-        metadata=dict(date='2026-11-24',timezone='Europe/Moscow',sourceCommit=commit,sourceRef='current workspace snapshot; see source-hashes.json',browser=browser_version,python=sys.version,extraExitCode=extra_code,extraScriptSha256=hashlib.sha256(extra_script.read_bytes()).hexdigest(),temporaryCheckout=str(root),baselineReused=args.extra_only)
+        metadata=dict(date=datetime.now(timezone(timedelta(hours=3))).date().isoformat(),timezone='Europe/Moscow',sourceCommit=None,sourceRef='current workspace snapshot; see source-hashes.json',browser=browser_version,python=sys.version,extraExitCode=extra_code,extraScriptSha256=hashlib.sha256(extra_script.read_bytes()).hexdigest(),temporaryCheckout=str(root),baselineReused=args.extra_only)
         (evidence/'run-metadata.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2),encoding='utf-8')
         if extra_code:raise SystemExit('Extra script stopped; see extra-output.txt')
         report=json.loads((evidence/'extra-results.json').read_text(encoding='utf-8'))

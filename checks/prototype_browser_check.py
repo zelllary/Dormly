@@ -1,8 +1,8 @@
 """Browser checks for local design previews; run only with a disposable Edge profile.
 Resets dormly.tasks.v1 and dormly.platform-preview.v1 in that browser profile.
-See checks/README.md before running. No application server or database is created.
+See docs/testing.md before running. No application server or database is created.
 """
-import base64,json,os,socket,struct,time,urllib.request
+import argparse,base64,json,os,socket,struct,time,urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -54,16 +54,29 @@ def goto(page):
  js("Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,3500))]).then(()=>true)")
  return js("({title:document.title,main:!!document.querySelector('#prototype-main'),errorCount:0})")
 def click(selector):js(f"document.querySelector({json.dumps(selector)}).focus();document.querySelector({json.dumps(selector)}).click()")
+def open_expense_form():
+ click('[data-action=new-expense]')
+ for _ in range(50):
+  if js("Boolean(document.querySelector('dialog[open] [name=amount]'))"):return
+  time.sleep(.1)
+ raise RuntimeError('Demo expense form did not open')
 def fill(selector,value):js(f"document.querySelector({json.dumps(selector)}).value={json.dumps(value)};document.querySelector({json.dumps(selector)}).dispatchEvent(new Event('input',{{bubbles:true}}))")
 def submit(selector):js(f"document.querySelector({json.dumps(selector)}).dispatchEvent(new Event('submit',{{bubbles:true,cancelable:true}}))")
 def shot(name):
  js("document.activeElement.blur();scrollTo({top:0,behavior:'instant'})")
  size=call('Page.getLayoutMetrics')['cssContentSize']
  data=call('Page.captureScreenshot',{'format':'png','captureBeyondViewport':True,'clip':{'x':0,'y':0,'width':size['width'],'height':min(size['height'],4500),'scale':1}})['data']
- Path('previews').mkdir(exist_ok=True)
- Path('previews/'+name+'.png').write_bytes(base64.b64decode(data))
+ screenshots=output/'screenshots'
+ screenshots.mkdir(exist_ok=True)
+ (screenshots/(name+'.png')).write_bytes(base64.b64decode(data))
 
 call('Page.enable');call('Runtime.enable');call('Emulation.setFocusEmulationEnabled',{'enabled':True})
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output',required=True,type=Path)
+output=parser.parse_args().output.resolve()
+if output.is_relative_to(Path(__file__).resolve().parents[1]):
+ parser.error('--output must be outside the source tree')
+output.mkdir(parents=True,exist_ok=True)
 viewport(1440);goto('index.html')
 js("localStorage.removeItem('dormly.platform-preview.v1');localStorage.removeItem('dormly.tasks.v1')")
 goto('index.html')
@@ -113,9 +126,9 @@ click('[data-action=task-view][data-view=list]');click('.proto-task [data-action
 goto('shopping.html');click('[data-action=new-shopping-list]');fill('[name=title]','Пробный список');submit('#preview-dialog form');click('[data-action=new-shopping-item]');fill('[name=title]','Печенье.');fill('[name=quantity]','2 пачки');submit('#preview-dialog form')
 check('shopping list and item',js("document.querySelector('.shopping-item h3').textContent==='Печенье.'"));click('[data-action=toggle-shopping-item]');check('shopping bought',js("document.querySelector('.shopping-item').classList.contains('bought')"))
 
-goto('expenses.html');click('[data-action=new-expense]');fill('[name=title]','Один рубль на троих');fill('[name=amount]','1');js("document.querySelector('[name=participants][value=Дима]').checked=false");submit('#preview-dialog form')
+goto('expenses.html');open_expense_form();fill('[name=title]','Один рубль на троих');fill('[name=amount]','1');js("document.querySelector('[name=participants][value=Дима]').checked=false");submit('#preview-dialog form')
 check('exact expense split',js("(()=>{const e=JSON.parse(localStorage.getItem('dormly.platform-preview.v1')).expenses[0];return e.amount===100&&JSON.stringify(e.shares)==='[34,33,33]'})()"))
-click('[data-action=new-expense]');fill('[name=title]','Неверный расход');fill('[name=amount]','-1');submit('#preview-dialog form');check('negative expense rejected',js("!!document.querySelector('#error-amount').textContent"));click('[data-action=close-dialog]')
+open_expense_form();fill('[name=title]','Неверный расход');fill('[name=amount]','-1');submit('#preview-dialog form');check('negative expense rejected',js("!!document.querySelector('#error-amount').textContent"));click('[data-action=close-dialog]')
 
 goto('events.html');const_before=js("document.querySelector('.event-card .button').textContent");click('.event-card .button');check('event join',js("document.querySelector('.event-card .button').textContent!=="+json.dumps(const_before)))
 click('[data-action=new-event]');fill('[name=title]','Пробная встреча');fill('textarea[name=description]','Соберёмся на чай.');fill('[name=date]','2026-12-01');fill('[name=place]','Общая гостиная');submit('#preview-dialog form');check('event created',js("document.querySelector('.event-card h3').textContent==='Пробная встреча'"))
@@ -140,7 +153,7 @@ goto('expenses.html');click('[data-action=new-expense]');fill('[name=title]','Р
 fill('[name=share-3]','0,25');submit('#preview-dialog form');check('manual split created',js("document.querySelector('.expense-card h3').textContent==='Ручное деление'"))
 click('[data-action=settle-expense]');submit('#preview-dialog form');check('debt settlement',js("JSON.parse(localStorage.getItem('dormly.platform-preview.v1')).expenses[0].settled.length===1"))
 check('final runtime exceptions',len(errors)==0)
-Path('prototype-test-results.json').write_text(json.dumps({'checks':results,'uncaughtErrors':errors,'pages':pages,'widths':[375,768,1440]},ensure_ascii=False,indent=2),encoding='utf-8')
+(output/'baseline-results.json').write_text(json.dumps({'checks':results,'uncaughtErrors':errors,'pages':pages,'widths':[375,768,1440]},ensure_ascii=False,indent=2),encoding='utf-8')
 print('TOTAL',len(results),flush=True)
 call('Browser.close')
 sock.close()
