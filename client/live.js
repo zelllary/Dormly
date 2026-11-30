@@ -2,6 +2,7 @@ import { api, request } from './api.js';
 import { connectRealtime } from './realtime.js';
 import { mountShell, renderDirectory } from './shell.js';
 import {action as button, avatar, heading, menu, mountMenus} from './ui.js';
+import {activeScope,changedScope,groupName,housingFormat,housingOptions,housingSection,invitationCode,scopeLabel,scopeTabs,selectScope} from './housing.js';
 import {mountUniversityPickers, universityPicker} from './university.js';
 
 const $=selector=>document.querySelector(selector);
@@ -9,9 +10,9 @@ const main=()=>$('#prototype-main');
 const path=location.pathname;
 const categories={cleaning:'Уборка',kitchen:'Кухня',shopping:'Покупки',general:'Общие дела'};
 let view,proposalOwner;
-let actor,block,members=[],tasks=[],series=[],socket,refreshTimer,shell;
+let actor,block,members=[],rooms=[],tasks=[],series=[],socket,refreshTimer,shell,taskRevision=0;
 let taskFilter={status:'',category:'',assigneeId:'',from:'',to:'',sort:'due'};
-let month, selectedDay, taskFiltersOpen=false, taskRefreshDeferred=false;
+let month, selectedDay, taskFiltersOpen=false, taskRefreshDeferred=false, taskAccessPending=false;
 const saveTaskHistory=()=>history.replaceState({...history.state,taskFilter,month,selectedDay},'');
 const input=(form,name)=>new FormData(form).get(name)?.toString()??'';
 const optional=(form,name)=>input(form,name)||null;
@@ -31,6 +32,7 @@ const options=(rows,display)=>rows.map(item=>[item.id,display(item)]);
 const dormitoryName=dorm=>[dorm.name,dorm.address,dorm.status==='unverified'?'Не подтверждено':null].filter(Boolean).join(' · ');
 const directoryRetry='<button type="button" class="button secondary" data-directory-retry hidden>Повторить загрузку справочника</button>';
 const userOptions=()=>options(members,label);
+const roomName=roomId=>rooms.find(room=>room.id===roomId)?.label;
 const categoryOptions=()=>Object.entries(categories);
 const passwordField=(name,label,auto,min=false)=>`<div class="live-password">${view.field(label,name,'','password',`required autocomplete="${auto}" maxlength="256"${min?' minlength="15"':''}`)}
   <button type="button" class="button secondary" data-live-action="password-toggle" aria-controls="field-${name}">Показать пароль</button>
@@ -47,9 +49,11 @@ const dueInstant=value=>window.temporal.Temporal.PlainDateTime.from(value).toZon
 const dueText=value=>value?new Intl.DateTimeFormat('ru',{timeZone:block.timezone,dateStyle:'short',timeStyle:'short'}).format(new Date(value)):'Без срока';
 const errorText=error=>error?.message??'Не удалось выполнить действие';
 function setError(container,error) {
-  const item=container.querySelector('.form-error')??$('#live-error');
-  if (item) item.textContent=errorText(error);
-  else view.toast(errorText(error));
+  const formError=container instanceof HTMLFormElement&&container.isConnected?container.querySelector('.form-error'):null;
+  const item=formError??$('#live-error');
+  const message=errorText(error)+(formError&&error.status===409?' · Введённые данные сохранены в форме':'');
+  if (item) item.textContent=message;
+  else view.toast(message);
   for (const [name,text] of Object.entries(error.fields??{})) {
     const field=container.querySelector('#error-'+CSS.escape(name));
     if (field) {
@@ -156,7 +160,7 @@ async function showPeople(query) {
     <div class="live-row-body"><h3>${h(user.name)}</h3><p>@${h(user.username)}${user.university?' · '+h(user.university):''}</p></div></div>
     ${user.interests?.length?`<div class="live-actions">${user.interests.map(interest=>`<span class="live-badge">${h(interest)}</span>`).join('')}</div>`:''}
     <div class="live-actions">${action('person','Открыть профиль',user.username)}${user.id!==actor.id?action('chat-person','Написать',user.id):''}
-    ${block?.role==='admin'&&user.id!==actor.id?menu(action('invite-person','Пригласить в блок',user.id),'Действия с профилем'):''}</div></article>`).join('')+
+    ${block?.role==='admin'&&user.id!==actor.id?menu(action('invite-person','Пригласить в '+housingFormat(block.kind).accusative,user.id),'Действия с профилем'):''}</div></article>`).join('')+
       (result.meta.nextCursor?action('people-next','Следующая страница',result.meta.nextCursor):''):'<p>Никого не нашли</p>';
 }
 
@@ -170,38 +174,48 @@ function residenceFields(universityId=null) {
 }
 
 async function showBlock() {
-  const {h,field}=view;
+  const {h,field,select}=view;
   const invitations=await api('/me/invitations');
+  const format=housingFormat(block?.kind);
+  const title=block?format.heading:housingSection;
+  document.title=title+' — Dormly';
   const target=new URLSearchParams(location.search).get('select');
   invitations.sort((a,b)=>Number(b.id===target)-Number(a.id===target)||Number(b.status==='pending')-Number(a.status==='pending'));
-  const invites=panel('Приглашения',(target&&!invitations.some(entry=>entry.id===target)?'<p role="status">Приглашение недоступно</p>':'')+(invitations.length?invitations.map(entry=>`<div class="live-row"${entry.id===target?' data-selected':''}><div class="live-row-body"><strong>Блок ${h(entry.label)}</strong>
+  const invites=panel('Приглашения',(target&&!invitations.some(entry=>entry.id===target)?'<p role="status">Приглашение недоступно</p>':'')+(invitations.length?invitations.map(entry=>`<div class="live-row"${entry.id===target?' data-selected':''}><div class="live-row-body"><strong>${h(groupName(entry))}</strong>
     <p>${entry.direction==='incoming'?'Входящее':'Исходящее'} · @${h(entry.username)} ·
     ${({pending:'ожидает ответа',accepted:'принято',declined:'отклонено',revoked:'отозвано',expired:'истекло'})[entry.status]}
     </p></div>${entry.status==='pending'?(entry.direction==='incoming'?(!block?action('accept','Принять',entry.id,{primary:true}):'')+
       menu(action('decline','Отклонить',entry.id),'Действия с приглашением'):menu(action('revoke','Отозвать',entry.id),'Действия с приглашением')):''}</div>`).join(''):'<p>Приглашений пока нет</p>'))
     .replace('<section ', '<section id="block-invitations" tabindex="-1" ');
   if (!block) {
-    const pick=residenceFields();
-    setPage(heading('Мой блок')+(new URLSearchParams(location.search).get('changed')==='1'?'<p role="status">Вы вышли из прежнего блока. Создайте новый или отправьте заявку по коду. До одобрения заявки доступ к новому блоку закрыт.</p>':'')+invites+'<div class="live-grid">'+panel('Создать блок',form('block',pick+field('Название или номер блока','label','','text','required maxlength="40"'),'Создать блок')+
-      '<div id="live-directory"></div>')+panel('Вступить по коду',form('join',field('Код блока','blockId','','text','required'),'Отправить заявку'))+'</div>'+
+    const pick=select('Формат проживания','kind',housingOptions,'block')+residenceFields();
+    setPage(heading(title)+(new URLSearchParams(location.search).get('changed')==='1'?'<p role="status">Вы покинули прежнюю группу. Создайте новую группу, примите приглашение или отправьте заявку по коду. Для вступления по заявке нужно одобрение администратора.</p>':'')+
+      invites+'<div class="live-grid">'+panel('Создать группу',form('block',pick+field('Название или номер '+format.genitive,'label','','text','required maxlength="40"'),'Создать '+format.accusative)+
+      '<div id="live-directory"></div>')+panel('Вступить по коду',form('join',field(invitationCode,'blockId','','text','required'),'Отправить заявку'))+'</div>'+
       '<details class="paper-panel live-filters"><summary>Нет нужного вуза</summary>'+action('propose-university','Предложить вуз')+'</details><p id="live-error" class="form-error" role="alert"></p>');
     $('[data-live-form=block] button[type=submit]').disabled=true;
     return;
   }
   const requests=block.role==='admin'?await api('/blocks/'+block.id+'/join-requests'):[];
   const role=block.role==='admin'?'Администратор':'Участник';
-  setPage(heading('Мой блок')+`<section class="profile-cover live-block-cover"><img src="/assets/dorm-world.svg" alt="" width="130" height="130"><div><h2>Блок ${h(block.label)}</h2>
+  setPage(heading(title)+`<section class="profile-cover live-block-cover"><img src="/assets/dorm-world.svg" alt="" width="130" height="130"><div><h2>${h(groupName(block))}</h2>
     <p>${h([block.university,block.dormitory,block.floor&&'Этаж '+block.floor].filter(Boolean).join(' · '))} <span class="live-badge current">${role}</span>
     ${block.dormitoryStatus==='unverified'?'<span class="live-badge">Общежитие не подтверждено</span>':''}</p><a class="button primary" href="/app/tasks">Общие задачи</a>
     <a class="button secondary" href="/app/tasks/calendar">Календарь дежурств</a>
-    ${action('change-block','Сменить блок')}</div></section>`+
+    ${action('change-block','Сменить жильё')}</div></section>`+
     '<div class="live-grid">'+panel('Участники',members.map(member=>`<article class="live-row">${avatar(member,h)}<div class="live-row-body"><h3>${h(member.name)}</h3>
-      <p>@${h(member.username)}${member.id===actor.id?' · Вы':''} · ${member.role==='admin'?'Администратор':'Участник'}</p></div>${block.role==='admin'&&member.id!==actor.id?
-      menu(action('transfer','Передать роль',member.id)+action('remove','Исключить',member.id,{icon:'remove',danger:true}),'Управление участником'):''}</article>`).join(''))+
+      <p>@${h(member.username)}${member.id===actor.id?' · Вы':''} · ${member.role==='admin'?'Администратор':'Участник'}
+      ${member.roomId?' · Комната '+h(roomName(member.roomId)??'') : ''}</p></div>${block.role==='admin'?
+      menu((rooms.length?action('room-member','Назначить комнату',member.id):'')+(member.id!==actor.id?
+        action('transfer','Передать роль',member.id)+action('remove','Исключить',member.id,{icon:'remove',danger:true}):''),'Управление участником'):''}</article>`).join(''))+
+    (block.kind==='room'?'':panel('Комнаты',
+      (rooms.length?'<ul>'+rooms.map(room=>'<li>Комната '+h(room.label)+'</li>').join('')+'</ul>':'<p>Комнат пока нет</p>')+
+      (block.role==='admin'?form('room-create',field('Номер комнаты','label','','text','required maxlength="40"'),'Добавить комнату'):'')))+
     invites+
     (block.role==='admin'?panel('Заявки',requests.length?requests.map(item=>`<p>${h(label(item))} ${action('approve','Одобрить',item.id)}${action('reject','Отклонить',item.id)}</p>`).join(''):'<p>Новых заявок нет</p>'):'')+
-    panel('Управление блоком','<div class="live-row"><div class="live-row-body"><p>Код для заявки</p><code>'+h(block.id)+'</code></div>'+
-      menu(action('leave','Выйти из блока','',{danger:true})+(block.role==='admin'?action('archive','Архивировать блок','',{danger:true}):''),'Действия блока')+'</div>')+
+    panel('Управление жильём','<div class="live-row"><div class="live-row-body"><p>'+invitationCode+'</p><code>'+h(block.id)+'</code></div>'+
+      menu(action('leave','Покинуть '+format.accusative,'',{danger:true})+
+        (block.role==='admin'?action('archive','Архивировать '+format.accusative,'',{danger:true}):''),'Действия с жильём')+'</div>')+
     '</div>'+(block.role==='admin'?'<details id="block-location" class="paper-panel live-filters"><summary>Изменить местоположение</summary>'+
       form('block-location',residenceFields(block.universityId),'Сохранить местоположение')+'</details>':'')+'<p id="live-error" role="alert"></p>');
   const editor=$('#block-location');
@@ -215,18 +229,19 @@ async function showBlock() {
 
 function changeBlockDialog() {
   const {h,select}=view;
+  const {accusative}=housingFormat(block.kind);
   const others=members.filter(member=>member.id!==actor.id);
   const lastAdmin=block.role==='admin'&&!others.some(member=>member.role==='admin');
   const archive=lastAdmin&&!others.length;
   const successor=lastAdmin&&others.length?select('Новый администратор','successorId',[
     ['', '— Выберите участника —'],...options(others,label)
   ],'','required'):'';
-  view.openDialog('Сменить блок',`<p>Сейчас вы состоите в блоке ${h(block.label)}. После выхода вы сможете создать новый блок или подать заявку в существующий по его коду.</p>
-    <p>Доступ к задачам, покупкам и чатам прежнего блока закроется. История и финансовые обязательства сохранятся. Вступление в другой блок требует одобрения его администратора или принятия приглашения.</p>`+
+  view.openDialog('Сменить жильё',`<p>Ваша жилая группа — «${h(groupName(block))}». После выхода вы сможете создать новую группу или подать заявку в существующую по её коду.</p>
+    <p>Доступ к задачам, покупкам и чатам прежней группы закроется. История и финансовые обязательства сохранятся. Вступить в другую группу можно после одобрения заявки или по приглашению.</p>`+
     (successor?'<p>Перед выходом передайте управление одному из оставшихся участников. Передача роли и выход выполнятся вместе.</p>'+successor:'')+
-    (archive?'<p>Вы единственный участник. При выходе пустой блок будет архивирован; его история сохранится.</p><input type="hidden" name="archiveIfAlone" value="true">':'')+
-    '<label><input type="checkbox" name="confirmed" required> Подтверждаю выход из текущего блока'+(archive?' и архивирование пустого блока':'')+'</label>'+
-    `<div class="form-actions">${submit('Выйти и выбрать другой блок')}${action('close-dialog','Отмена')}</div>`,'change-block',block.id);
+    (archive?'<p>Вы единственный участник. После выхода группа будет архивирована. Её история сохранится.</p><input type="hidden" name="archiveIfAlone" value="true">':'')+
+    `<label><input type="checkbox" name="confirmed" required> Подтверждаю, что хочу покинуть ${accusative}${archive?' с архивированием группы':''}</label>`+
+    `<div class="form-actions">${submit('Покинуть '+accusative+' и выбрать другое жильё')}${action('close-dialog','Отмена')}</div>`,'change-block',block.id);
 }
 
 function taskCard(item) {
@@ -240,6 +255,7 @@ function taskCard(item) {
   return `<article class="live-row${done?' live-completed':''}">${canToggle?`<button type="button" class="live-toggle" role="checkbox"
     aria-checked="${done}" aria-label="${status}" title="${status}" data-live-action="task-status" data-id="${h(item.id)}"></button>`:''}
     <div class="live-row-body"><h3>${h(item.title)}</h3><p>${categories[item.category]} · ${h(dueText(item.dueAt))} · ${h(names||'Без исполнителя')}</p>
+    ${item.roomId?`<span class="live-badge">Комната ${h(roomName(item.roomId)??'')}</span>`:''}
     ${done||overdue||item.seriesId?`<span class="live-badge${overdue?' urgent':''}">${done?'Выполнена':overdue?'Просрочено':'Повторяется'}</span>`:''}</div>
     ${!item.assigneeIds.length&&item.status==='active'?action('task-claim','Взять себе',item.id):''}
     ${menu((owner?action('task-edit','Изменить',item.id,{icon:'edit'})+action('task-delete','Удалить',item.id,{icon:'remove',danger:true}):'')+
@@ -247,10 +263,14 @@ function taskCard(item) {
 }
 
 async function showTasks(cursor='') {
+  if (taskAccessPending) return;
+  const revision=++taskRevision;
   const {h,select}=view;
   if (!block) return setPage(heading(path.endsWith('/calendar')?'Дежурства':'Задачи')+
-    panel('Ваш блок','<p>Создайте блок или вступите в него, чтобы увидеть общие дела</p><a href="/app/block">Открыть «Мой блок»</a>'));
-  const filters=new URLSearchParams();
+    panel(housingSection,`<p>Создайте группу или вступите в неё, чтобы увидеть общие дела</p><a href="/app/block">Открыть «${housingSection}»</a>`));
+  const scope=activeScope(block);
+  const roomQuery=scope==='room'?'scope=room':'';
+  const filters=new URLSearchParams({scope});
   for (const key of ['status','category','assigneeId','sort']) if (taskFilter[key]) filters.set(key,taskFilter[key]);
   if (taskFilter.from) filters.set('dueFrom',dueInstant(taskFilter.from+'T00:00'));
   if (taskFilter.to) {
@@ -259,7 +279,7 @@ async function showTasks(cursor='') {
   }
   if (cursor) filters.set('cursor',cursor);
   const calendar=path.endsWith('/calendar');
-  let result;
+  let result,plans;
   if (calendar) {
     month??=dateKey().slice(0,7);
     if (!selectedDay?.startsWith(month)) selectedDay=dateKey().startsWith(month)?dateKey():month+'-01';
@@ -267,24 +287,38 @@ async function showTasks(cursor='') {
     const next=new Date(current);
     next.setUTCMonth(next.getUTCMonth()+1);
     const end=next.toISOString().slice(0,10);
-    const [events,plans]=await Promise.all([
-      api('/blocks/'+block.id+'/calendar?'+new URLSearchParams({from:month+'-01',to:end,...taskFilter.category&&{category:taskFilter.category}})),
-      api('/blocks/'+block.id+'/task-series')
+    let events;
+    [events,plans]=await Promise.all([
+      api('/blocks/'+block.id+'/calendar?'+new URLSearchParams({scope,from:month+'-01',to:end,...taskFilter.category&&{category:taskFilter.category}})),
+      api('/blocks/'+block.id+'/task-series?'+new URLSearchParams({scope}))
     ]);
-    series=plans;
     result={data:events.tasks};
   } else {
     result=await request('/blocks/'+block.id+'/tasks?'+filters);
   }
-  tasks=cursor?[...tasks,...result.data]:result.data;
+  if (revision!==taskRevision) return;
+  const nextTasks=cursor?[...tasks,...result.data]:result.data;
   const target=calendar?null:new URLSearchParams(location.search).get('select');
   let linkedTask,missingTarget=false;
   if(target) {
     try {
-      linkedTask=tasks.find(item=>item.id===target)??await api('/tasks/'+encodeURIComponent(target));
-      if(!tasks.some(item=>item.id===target)) tasks.push(linkedTask);
+      linkedTask=nextTasks.find(item=>item.id===target)??await api('/tasks/'+encodeURIComponent(target));
+      if (revision!==taskRevision) return;
+      if (Boolean(linkedTask.roomId)!==(scope==='room')) {
+        if (linkedTask.roomId&&linkedTask.roomId!==block.roomId) {
+          linkedTask=null;
+          missingTarget=true;
+        } else {
+          selectScope(block,linkedTask.roomId);
+          return await showTasks();
+        }
+      }
+      if(linkedTask&&!nextTasks.some(item=>item.id===target)) nextTasks.push(linkedTask);
     } catch (error) { if (![400,403,404].includes(error.status)) throw error;missingTarget=true; }
   }
+  if (revision!==taskRevision) return;
+  tasks=nextTasks;
+  series=plans??[];
   const settings=select('Категория','category',[['','Все категории'],...categoryOptions()],taskFilter.category)+
     (calendar?'':select('Статус','status',[['','Все'],['active','Активные'],['done','Выполненные']],taskFilter.status)+
     select('Исполнитель','assigneeId',[['','Все'],...userOptions()],taskFilter.assigneeId)+
@@ -300,9 +334,10 @@ async function showTasks(cursor='') {
       .map(([status,title])=>panel(title,tasks.filter(item=>item.status===status&&item!==linkedTask).map(taskCard).join('')||'<p>Дел по выбранным условиям пока нет</p>')).join('');
   taskFiltersOpen=$('.live-filters')?.open??taskFiltersOpen;
   setPage(heading(calendar?'Дежурства':'Задачи',action('task-new',calendar?'Разовое дежурство':'Новая задача','',{primary:true}),
-    `Блок ${h(block.label)} · ${h(block.timezone)}`)+
-    '<div class="live-toolbar">'+(calendar?action('series-new','Повторяющееся дежурство'):'<a class="button secondary" href="/app/tasks?mine=1">Мои задачи</a>')+
-    `<a class="button secondary" href="${calendar?'/app/tasks':'/app/tasks/calendar'}">${calendar?'Список задач':'Календарь'}</a>`+
+    `${h(groupName(block))} · ${h(block.timezone)}`)+
+    scopeTabs(block,h)+
+    '<div class="live-toolbar">'+(calendar?action('series-new','Повторяющееся дежурство'):`<a class="button secondary" href="/app/tasks?mine=1${roomQuery?'&'+roomQuery:''}">Мои задачи</a>`)+
+    `<a class="button secondary" href="${calendar?'/app/tasks':'/app/tasks/calendar'}${roomQuery?'?'+roomQuery:''}">${calendar?'Список задач':'Календарь'}</a>`+
     menu(action('import','Импортировать мои задачи из демо'),'Другие действия')+'</div>'+
     `<details class="live-filters"${taskFiltersOpen?' open':''}><summary>Фильтры</summary>`+
     form('task-filter',`<div class="task-filters">${settings}</div>`,'Применить')+'</details><p id="live-error" class="form-error" role="alert"></p>'+
@@ -333,32 +368,47 @@ function calendarGrid(byDate) {
   return '<div class="calendar-grid">'+names.map(name=>`<div class="calendar-day-name">${name}</div>`).join('')+cells.join('')+'</div>';
 }
 
-function assigneeFields(ids=[]) {
+function assigneeFields(ids=[],roomId=null) {
   const {h}=view;
-  return `<fieldset><legend>Исполнители</legend>${userOptions().map(([id,name])=>
-    `<label><input type="checkbox" name="assigneeIds" value="${h(id)}"${ids.includes(id)?' checked':''}> ${h(name)}</label>`).join('')}</fieldset>`;
+  return `<fieldset><legend>Исполнители</legend>${members.filter(member=>!roomId||member.roomId===roomId).map(member=>
+    `<label data-assignee-room="${h(member.roomId??'')}"><input type="checkbox" name="assigneeIds" value="${h(member.id)}"${ids.includes(member.id)?' checked':''}> ${h(label(member))}</label>`).join('')}</fieldset>`;
 }
 function taskDialog(item) {
-  const {field,select}=view;
+  const {h,field,select}=view;
   const initial=item?.dueAt?localTime(item.dueAt):'';
+  const selected=item?.roomId??(!item&&activeScope(block)==='room'?block.roomId:null);
+  const scope=taskScopePicker(item,'Область задачи',selected);
   view.openDialog(item?'Изменить задачу':'Новое общее дело',
     field('Название','title',item?.title??'','text','required maxlength="80"')+
-    select('Категория','category',categoryOptions(),item?.category??'cleaning')+assigneeFields(item?.assigneeIds)+
+    select('Категория','category',categoryOptions(),item?.category??'cleaning')+scope+assigneeFields(item?.assigneeIds,item?.roomId)+
     field('Срок · '+block.timezone,'dueAt',initial,'datetime-local')+
     (item?`<input type="hidden" name="version" value="${item.version}">`:'')+submit('Сохранить'),'task',item?.id);
+  initializeTaskScope();
+}
+function taskScopePicker(item,title,selected) {
+  if (!block.roomId) return '';
+  if (item) return '<p>Область · '+scopeLabel(item.roomId)+'</p>';
+  return view.select(title,'taskRoom',[['','Вся группа'],[block.roomId,'Комната '+roomName(block.roomId)]],selected??'');
+}
+function initializeTaskScope() {
+  const control=$('#preview-dialog [name=taskRoom]');
+  if(control) changeDirectory({target:control});
 }
 function seriesDialog(plan,occurrence) {
   const {field,select,h}=view;
   const start=occurrence??(plan&&plan.startDate>dateKey()?plan.startDate:dateKey());
+  const selected=plan?.roomId??(!plan&&activeScope(block)==='room'?block.roomId:null);
   view.openDialog(plan?'Изменить будущие дежурства':'Повторяющееся дежурство',
     field('Название','title',plan?.title??'','text','required maxlength="80"')+
-    select('Категория','category',categoryOptions(),plan?.category??'cleaning')+assigneeFields(plan?.assigneeIds)+
+    select('Категория','category',categoryOptions(),plan?.category??'cleaning')+taskScopePicker(plan,'Область дежурства',selected)+
+    assigneeFields(plan?.assigneeIds,plan?.roomId)+
     select('Повторение','cadence',[['daily','По дням'],['weekly','По неделям']],plan?.cadence)+
     field('Интервал','interval',plan?.interval??'1','number','required min="1" max="52"')+
     `<fieldset data-weekdays${plan?.cadence==='weekly'?'':' hidden disabled'}><legend>Дни недели</legend>${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((name,i)=>`<label><input type="checkbox" name="weekdays" value="${i+1}"${plan?.weekdays.includes(i+1)?' checked':''}> ${name}</label>`).join('')}</fieldset>`+
     field('Время · '+block.timezone,'localTime',plan?.localTime??'18:00','time','required')+
     field(plan?'Изменить начиная с даты · ближайшие 30 дней':'Начало','startDate',start,'date','required')+field('Окончание','endDate',plan?.endDate??'','date')+
     (plan?`<input type="hidden" name="version" value="${h(plan.version)}">`:'')+submit('Сохранить'),'series',plan?.id);
+  initializeTaskScope();
 }
 let importRows=[];
 function importDialog() {
@@ -368,7 +418,7 @@ function importDialog() {
   try { rows=raw?JSON.parse(raw):[]; } catch { /* a broken legacy value is kept intact */ }
   importRows=Array.isArray(rows)?rows.filter(item=>item&&typeof item.id==='string'&&typeof item.title==='string').slice(0,50):[];
   if (!importRows.length) return view.toast('В этом браузере нет доступных локальных задач');
-  view.openDialog('Предварительный просмотр импорта',`<p>Выберите задачи и сопоставьте имена с участниками блока · Прежние записи останутся в браузере</p>`+
+  view.openDialog('Предварительный просмотр импорта',`<p>Выберите задачи и сопоставьте имена с участниками группы. Прежние записи останутся в браузере.</p>`+
     importRows.map((item,i)=>{const names=Array.isArray(item.assignees)?item.assignees:item.owner?[item.owner]:[];
       return `<fieldset><legend>${h(item.title)}</legend><label><input type="checkbox" name="selected" value="${i}"> Импортировать ${item.done?'как новое активное дело':''}</label>`+
         names.map((name,j)=>select('Было назначено · '+String(name),'assignee-'+i+'-'+j,[['','Без назначения'],...userOptions()])).join('')+
@@ -476,13 +526,22 @@ async function onSubmit(event) {
       const choice=input(current,'floorId');
       const location={universityId,dormitoryId:optional(current,'dormitoryId'),
         ...(choice==='manual'?{floorNumber:input(current,'floorNumber')}:{floorId:choice||null})};
-      if(kind==='block') await write('/blocks',{...location,label:input(current,'label')});
+      if(kind==='block') await write('/blocks',{...location,label:input(current,'label'),kind:input(current,'kind')});
       else if(location.universityId!==block.universityId||location.dormitoryId!==block.dormitoryId||location.floorId!==block.floorId) {
         await write('/blocks/'+block.id+'/location',{...location,locationVersion:block.locationVersion},'PATCH');
       }
       await refreshBlock();
       await showBlock();
-      return view.toast(kind==='block'?'Блок создан':'Местоположение обновлено');
+      return view.toast(kind==='block'?housingFormat(block.kind).created:'Местоположение обновлено');
+    }
+    if (kind==='room-create'||kind==='room-member') {
+      if (kind==='room-create') await write('/blocks/'+block.id+'/rooms',{label:input(current,'label')});
+      else {
+        await write('/blocks/'+block.id+'/members/'+current.dataset.id+'/room',{roomId:optional(current,'roomId')},'PATCH');
+        view.closeDialog();
+      }
+      await refreshBlock();
+      return await showBlock();
     }
     if (kind==='join') {
       await write('/blocks/'+encodeURIComponent(input(current,'blockId').trim())+'/join-requests');
@@ -518,7 +577,9 @@ async function onSubmit(event) {
     if (kind==='task') {
       const payload={ title:input(current,'title'),category:input(current,'category'),assigneeIds:submitted.getAll('assigneeIds'),dueAt:due('dueAt') };
       if (id) payload.version=Number(input(current,'version'));
+      else if (input(current,'taskRoom')) payload.roomId=input(current,'taskRoom');
       const result=await write(id?'/tasks/'+id:'/blocks/'+block.id+'/tasks',payload,id?'PATCH':'POST',id?undefined:creationKey(current,payload));
+      if (!id) selectScope(block,result.roomId,true);
       view.closeDialog();
       await showTasks();
       return view.toast(result.warnings?.join(' · ')||'Задача сохранена');
@@ -528,7 +589,9 @@ async function onSubmit(event) {
         cadence:input(current,'cadence'),interval:Number(input(current,'interval')),weekdays:submitted.getAll('weekdays').map(Number),
         startDate:input(current,'startDate'),endDate:optional(current,'endDate'),localTime:input(current,'localTime')};
       if (id) Object.assign(payload,{version:Number(input(current,'version')),fromOccurrence:payload.startDate});
+      else if (input(current,'taskRoom')) payload.roomId=input(current,'taskRoom');
       const result=await write(id?'/task-series/'+id:'/blocks/'+block.id+'/task-series',payload,id?'PATCH':'POST',id?undefined:creationKey(current,payload));
+      if (!id) selectScope(block,result.roomId);
       view.closeDialog();
       await showTasks();
       return view.toast(result.warnings?.join(' · ')||'Серия сохранена');
@@ -563,6 +626,20 @@ const directoryChanges=new WeakMap();
 function changeDirectory(event) {
   const control=event.target;
   const current=control.form;
+  if (control.name==='kind'&&current?.dataset.liveForm==='block') {
+    const format=housingFormat(control.value);
+    current.querySelector('label[for=field-label]').textContent='Название или номер '+format.genitive;
+    current.querySelector('button[type=submit]').textContent='Создать '+format.accusative;
+    return;
+  }
+  if (control.name==='taskRoom'&&current) {
+    for (const option of current.querySelectorAll('[data-assignee-room]')) {
+      const checkbox=option.querySelector('input');
+      option.hidden=checkbox.disabled=Boolean(control.value&&option.dataset.assigneeRoom!==control.value);
+      if (checkbox.disabled) checkbox.checked=false;
+    }
+    return;
+  }
   const weekdays=current?.querySelector('[data-weekdays]');
   if (control.name==='cadence'&&weekdays) {
     weekdays.hidden=weekdays.disabled=control.value!=='weekly';
@@ -659,12 +736,12 @@ async function loadDirectory(control,current,initial) {
       if(floorId.value&&floorId.value!=='manual') params.set('floorId',floorId.value);
       const rows=await api('/blocks?'+params);
       if(!latest()) return;
-      blocks.innerHTML=rows.length?'<h3>Проверенные блоки</h3>'+rows.map(item=>`<p>${view.h([item.label,item.dormitory,item.floor&&'этаж '+item.floor].filter(Boolean).join(' · '))} ${action('choose-block','Подать заявку',item.id)}</p>`).join(''):'';
+      blocks.innerHTML=rows.length?'<h3>Проверенные группы</h3>'+rows.map(item=>`<p>${view.h([groupName(item),item.dormitory,item.floor&&'этаж '+item.floor].filter(Boolean).join(' · '))} ${action('choose-block','Подать заявку',item.id)}</p>`).join(''):'';
     }
   } catch(error) {
     if(latest()) {
       if(error.status===401) return navigate('/login');
-      status.textContent=name==='floorId'?'Не удалось загрузить список блоков':'Не удалось загрузить справочник';
+      status.textContent=name==='floorId'?'Не удалось загрузить список групп':'Не удалось загрузить справочник';
       retry.hidden=false;
       retry.onclick=()=>void loadDirectory(control,current,initial);
     }
@@ -704,6 +781,14 @@ async function onClick(event) {
     if (code==='people-next') return await showPeople(lastPeopleQuery+'&cursor='+id);
     if (code==='chat-person') {const chat=await write('/chats/direct',{peerId:id});return navigate('/app/chats?select='+chat.id);}
     if (code==='invite-person') {await write('/blocks/'+block.id+'/invitations',{inviteeId:id}); return view.toast('Приглашение отправлено');}
+    if (code==='room-member') {
+      const member=members.find(item=>item.id===id);
+      if (!member) return;
+      const {h,select}=view;
+      return view.openDialog('Назначить комнату','<p>'+h(label(member))+'</p>'+
+        select('Комната','roomId',[['','Без комнаты'],...options(rooms,room=>'Комната '+room.label)],member.roomId??'')+
+        submit('Сохранить комнату'),'room-member',id);
+    }
     if (code==='choose-block') {
       const input=$('[data-live-form=join] [name=blockId]');
       input.value=id;
@@ -727,7 +812,12 @@ async function onClick(event) {
         field('Название вуза','name','','text','required')+field('Город','city','','text','required')+submit('Отправить'),'proposal');
     }
     if (['accept','decline','revoke','approve','reject','leave','archive','remove','transfer'].includes(code)) {
-      if (['leave','archive','remove','transfer'].includes(code)&&!confirm('Подтвердить действие над членством в блоке?')) return;
+      if (['leave','archive','remove','transfer'].includes(code)) {
+        const {accusative}=housingFormat(block.kind);
+        const question={leave:'Покинуть '+accusative,archive:'Архивировать '+accusative,
+          remove:'Исключить участника из группы',transfer:'Передать роль администратора'}[code];
+        if (!confirm(question+'?')) return;
+      }
       button.disabled=true;
       if (code==='revoke') await write('/invitations/'+id,undefined,'DELETE');
       if (['accept','decline'].includes(code)) await write('/invitations/'+id+'/'+code);
@@ -784,8 +874,11 @@ async function onClick(event) {
     if (!item) return;
     if (code==='task-edit') return taskDialog(item);
     if (code==='task-history') {
+      const room=block.roomId,membershipId=block.membershipId;
       const history=await api('/tasks/'+id+'/history');
-      const names={create:'Создана',edit:'Изменена',status:'Статус изменён',claim:'Назначена',delete:'Удалена','series.generate':'По расписанию','assignee.left':'Исполнитель вышел'};
+      if (membershipId!==block?.membershipId||room!==block?.roomId) return;
+      const names={create:'Создана',edit:'Изменена',status:'Статус изменён',claim:'Назначена',delete:'Удалена','series.generate':'По расписанию',
+        'assignee.left':'Исполнитель вышел','assignee.room.changed':'Исполнитель сменил комнату'};
       return view.openDialog('История задачи',history.map(row=>`<p>${view.h(names[row.action]??row.action)} · ${view.h(dueText(row.createdAt))}</p>`).join(''));
     }
     button.disabled=true;
@@ -807,29 +900,54 @@ async function onClick(event) {
   } finally {button.disabled=false;}
 }
 
+async function blockDetails(scope) {
+  return scope?Promise.all([
+    api('/blocks/'+scope.id+'/members'),
+    scope.kind==='room'?[]:api('/blocks/'+scope.id+'/rooms')
+  ]):[[],[]];
+}
 async function refreshBlock() {
   block=await api('/me/block');
-  members=block?await api('/blocks/'+block.id+'/members'):[];
+  [members,rooms]=await blockDetails(block);
 }
 function taskRefreshBlocked() {
   return $('#preview-dialog').open||$('.live-menu[open],[data-busy]')||
     document.activeElement?.closest('.live-filters');
 }
-function refreshTasks() {
+function clearTaskAccess() {
+  taskAccessPending=true;
+  taskRevision++;
+  tasks=[];
+  series=[];
+  if ($('#preview-dialog').open) view.closeDialog();
+  main().textContent='Обновление доступа…';
+}
+let needsTaskRefresh=false, scopeRefresh=0;
+function refreshTasks(checkOnly=false) {
+  const revision=++scopeRefresh;
+  needsTaskRefresh||=!checkOnly;
   clearTimeout(refreshTimer);
   refreshTimer=setTimeout(async()=>{
     try {
       const latest=await api('/me/block');
-      const changedMembership=latest?.membershipId!==block?.membershipId;
-      if (!changedMembership&&taskRefreshBlocked()) {
+      if (revision!==scopeRefresh) return;
+      const accessChanged=changedScope(block,latest);
+      if (!accessChanged&&!needsTaskRefresh&&!taskAccessPending) return;
+      needsTaskRefresh=false;
+      if (!accessChanged&&!taskAccessPending&&taskRefreshBlocked()) {
         taskRefreshDeferred=true;
         return;
       }
       taskRefreshDeferred=false;
-      if (changedMembership&&$('#preview-dialog').open) view.closeDialog();
       const focused=document.activeElement?.closest('[data-live-action]');
+      if (accessChanged&&!taskAccessPending) clearTaskAccess();
+      const details=await blockDetails(latest);
+      if (revision!==scopeRefresh) return;
+      if (latest&&latest.id!==block?.id) socket?.emit('scope:subscribe',latest.id,()=>{});
+      if (taskAccessPending) void shell.refreshCounts();
       block=latest;
-      members=block?await api('/blocks/'+block.id+'/members'):[];
+      [members,rooms]=details;
+      taskAccessPending=false;
       await showTasks();
       if (focused&&!focused.isConnected&&document.activeElement===document.body) {
         const {liveAction,id=''}=focused.dataset;
@@ -838,21 +956,32 @@ function refreshTasks() {
         (replacement??main()).focus({preventScroll:true});
       }
     }
-    catch(error) {if (error.status===401) return navigate('/login');setError(main(),error);}
+    catch(error) {
+      if (revision!==scopeRefresh) return;
+      if (error.status===401) return navigate('/login');
+      if (taskAccessPending) main().textContent='Не удалось обновить доступ к задачам. Повторяем проверку…';
+      else setError(main(),error);
+    }
   },150);
 }
 async function startSocket() {
   if (!block) return;
-  const blockId=block.id;
   void connectRealtime().then(connection=>{
     socket=connection;
-    socket.on('connect',()=>socket.emit('scope:subscribe',blockId,()=>refreshTasks()));
-    socket.on('task:event',refreshTasks);
-    socket.on('scope:revoked',refreshTasks);
-    socket.on('disconnect',refreshTasks);
+    socket.on('connect',()=>{
+      if (block) socket.emit('scope:subscribe',block.id,()=>refreshTasks());
+      else refreshTasks();
+    });
+    socket.on('task:event',()=>refreshTasks());
+    socket.on('scope:revoked',()=>{clearTaskAccess();refreshTasks();});
+    socket.on('platform:event',event=>{
+      if (event.type==='room.access') clearTaskAccess();
+      if (event.type==='room.access'||event.type==='rooms.changed') refreshTasks();
+    });
+    socket.on('disconnect',()=>refreshTasks());
   }).catch(()=>{});
   const poll=setInterval(()=>{
-    if ((!socket?.connected||taskRefreshDeferred)&&!taskRefreshBlocked()) refreshTasks();
+    refreshTasks(socket?.connected&&!taskRefreshDeferred);
   },4000);
   window.addEventListener('pageshow',event=>{if(event.persisted) refreshTasks();});
   window.addEventListener('pagehide',event=>{if(!event.persisted){clearInterval(poll);socket?.disconnect();}});
@@ -866,7 +995,7 @@ export async function mount(components) {
   document.head.append(stylesheet);
   mountMenus();
   $('.prototype-badge').hidden=true;
-  document.querySelector('footer span')?.replaceChildren('Аккаунты, блоки и общие дела');
+  document.querySelector('footer span')?.replaceChildren('Аккаунты, жильё и общие дела');
   $('.skip-link').addEventListener('click',event=>{event.preventDefault();main().focus();});
   document.querySelectorAll('a.brand').forEach(link=>link.href='/');
   document.title='Dormly';
@@ -906,7 +1035,7 @@ export async function mount(components) {
     if (!actor?.emailVerified) return navigate('/login');
     await refreshBlock();
     const {mountSocial}=await import('./social.js');
-    return mountSocial({view,actor,block,members,main});
+    return mountSocial({view,actor,block,members,main,shell});
   }
   document.addEventListener('submit',onSubmit);
   document.addEventListener('click',onClick);

@@ -46,8 +46,8 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
       await expect(page).toHaveURL('/app');
     }
     await expect(page.getByRole('heading',{name:'Привет, '+prefix+'!'})).toBeVisible();
-    await expect(page.getByRole('link',{name:'Открыть «Мой блок»'})).toBeVisible();
-    await page.getByRole('link',{name:'Открыть «Мой блок»'}).click();
+    await expect(page.getByRole('link',{name:'Открыть «Моё жильё»'})).toBeVisible();
+    await page.getByRole('link',{name:'Открыть «Моё жильё»'}).click();
     await expect(page).toHaveURL('/app/block');
   }
   async function block(page:Page,label:string,checkReset=false) {
@@ -205,7 +205,7 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
   await expect(shopping.getByText('Активных списков пока нет')).toBeVisible();
   await userA.goto('/app/block');
   await account(userB,'boris');
-  await userB.getByLabel('Код блока').fill(blockId);
+  await userB.getByLabel('Код приглашения').fill(blockId);
   await userB.getByRole('button',{name:'Отправить заявку'}).click();
   await expect(userB.getByText('Заявка отправлена администратору')).toBeVisible();
   await userA.reload();

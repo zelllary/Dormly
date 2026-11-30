@@ -5,6 +5,7 @@ import {conflict,data,day,digest,forbidden,HttpError,idParam,missing,parse,title
 import type {Database} from '../db/index.ts';
 import type {Identity} from './auth.ts';
 import {checkVersion,once,requestKey,signal,withBlock,type BlockContext} from './shared.ts';
+import {requireRoomScope,roomField,scopeFilter,scopeSql} from './group-rooms.ts';
 
 const minor=z.string().regex(/^\d{1,9}$/).refine(value=>/^\d+$/.test(value)&&BigInt(value)<=100000000n);
 const positiveMinor=minor.refine(value=>/^\d+$/.test(value)&&BigInt(value)>0n);
@@ -33,7 +34,7 @@ export function splitExpense(amount:string,participants:string[],shares?:Positio
   return ids.map(userId=>({userId,amountMinor:String(byId.get(userId))}));
 }
 
-const fields=`e.id,e.block_id AS "blockId",e.created_by AS "createdBy",e.source_shopping_item_id AS "sourceShoppingItemId",e.status,
+const fields=`e.id,e.block_id AS "blockId",e.room_id AS "roomId",e.created_by AS "createdBy",e.source_shopping_item_id AS "sourceShoppingItemId",e.status,
   e.version,e.current_revision AS "revision",r.title,r.amount_minor::text AS "amountMinor",r.currency,r.category,
   r.expense_date::text AS date,r.payer_id AS "payerId",e.created_at AS "createdAt"`;
 async function expense(tx:Database,id:string) {
@@ -42,10 +43,11 @@ async function expense(tx:Database,id:string) {
   if(!row) throw missing();
   return row;
 }
-async function activeUsers({tx,blockId}:BlockContext,ids:string[]) {
+async function activeUsers({tx,blockId,roomId}:BlockContext,ids:string[]) {
   const keys=[...new Set(ids)];
-  const result=await tx.query('SELECT user_id FROM block_memberships WHERE block_id=$1 AND left_at IS NULL AND user_id=ANY($2::uuid[])',[blockId,keys]);
-  if(result.rowCount!==keys.length) throw new HttpError(422,'INVALID_PARTICIPANTS','Выберите действующих участников блока');
+  const result=await tx.query(`SELECT user_id FROM block_memberships WHERE block_id=$1 AND left_at IS NULL AND user_id=ANY($2::uuid[])
+    AND ($3::uuid IS NULL OR room_id=$3)`,[blockId,keys,roomId]);
+  if(result.rowCount!==keys.length) throw new HttpError(422,'INVALID_PARTICIPANTS',roomId?'Выберите участников этой комнаты':'Выберите действующих участников группы');
 }
 async function permanent(ctx:BlockContext,req:FastifyRequest,scope:string,operation:string,body:unknown,action:()=>Promise<string>) {
   const key=requestKey(req);
@@ -83,8 +85,8 @@ async function newRevision(ctx:BlockContext,id:string,revision:number,body:Expen
   }
 }
 async function create(ctx:BlockContext,body:ExpenseInput,source:string|null,hash:string|null) {
-  const {rows:[row]}=await ctx.tx.query(`INSERT INTO expenses(block_id,created_by,source_shopping_item_id,source_hash)
-    VALUES($1,$2,$3,$4) RETURNING id`,[ctx.blockId,ctx.actor,source,hash]);
+  const {rows:[row]}=await ctx.tx.query(`INSERT INTO expenses(block_id,created_by,source_shopping_item_id,source_hash,room_id)
+    VALUES($1,$2,$3,$4,$5) RETURNING id`,[ctx.blockId,ctx.actor,source,hash,ctx.roomId]);
   await newRevision(ctx,row.id,1,body,null);
   await audit(ctx,row.id,'expense.create');
   return row.id as string;
@@ -102,13 +104,40 @@ async function settlement(tx:Database,id:string) {
 }
 
 export async function expenseRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity) {
-  app.get('/blocks/:blockId/expenses',async req=>withBlock(db,auth,req,async({tx,blockId})=>data((await tx.query(
-    `SELECT ${fields} FROM expenses e JOIN expense_revisions r ON (r.expense_id,r.revision_no)=(e.id,e.current_revision)
-      WHERE e.block_id=$1 ORDER BY e.created_at DESC,e.id LIMIT 100`,[blockId])).rows)));
+  app.get('/blocks/:blockId/expenses',async req=>withBlock(db,auth,req,async({tx,blockId,memberRoomId})=>{
+    const {scope}=parse(z.strictObject({scope:scopeFilter}),req.query);
+    return data((await tx.query(`SELECT ${fields} FROM expenses e JOIN expense_revisions r ON (r.expense_id,r.revision_no)=(e.id,e.current_revision)
+      WHERE e.block_id=$1 AND ${scopeSql('e.room_id','$2','$3')} ORDER BY e.created_at DESC,e.id LIMIT 100`,[blockId,memberRoomId,scope])).rows);
+  }));
+  app.get('/me/financial-obligations',async req=>{
+    const actor=(await auth.requireActor(req)).id;
+    const result=await db.query(`WITH own_ledger AS MATERIALIZED (
+      SELECT l.* FROM ledger_entries l WHERE $1 IN (l.debtor_id,l.creditor_id)
+        AND NOT EXISTS(SELECT 1 FROM expense_access a WHERE a.expense_id=l.expense_id AND a.user_id=$1)
+    ), own_debts AS (
+      SELECT l.expense_id AS "expenseId",l.debtor_id AS "debtorId",l.creditor_id AS "creditorId",
+        sum(l.amount_minor)::text AS "amountMinor",u.name AS "counterpartyName"
+      FROM own_ledger l JOIN users u ON u.id=CASE WHEN l.debtor_id=$1 THEN l.creditor_id ELSE l.debtor_id END
+      GROUP BY l.expense_id,l.debtor_id,l.creditor_id,u.id HAVING sum(l.amount_minor)>0
+    ), own_settlements AS (
+      SELECT s.id,s.expense_id AS "expenseId",s.debtor_id AS "debtorId",s.creditor_id AS "creditorId",
+        s.amount_minor::text AS "amountMinor",s.status,u.name AS "counterpartyName",
+        r.id AS "reversalId",r.requested_by AS "reversalRequestedBy"
+      FROM settlements s JOIN users u ON u.id=CASE WHEN s.debtor_id=$1 THEN s.creditor_id ELSE s.debtor_id END
+      LEFT JOIN settlement_reversal_requests r ON r.settlement_id=s.id AND r.status='pending'
+      WHERE $1 IN (s.debtor_id,s.creditor_id) AND NOT EXISTS(SELECT 1 FROM expense_access a WHERE a.expense_id=s.expense_id AND a.user_id=$1)
+      ORDER BY s.created_at DESC,s.id
+    )
+    SELECT coalesce((SELECT jsonb_agg(d) FROM own_debts d),'[]') AS debts,
+      coalesce((SELECT jsonb_agg(s) FROM own_settlements s),'[]') AS settlements`,[actor]);
+    return data(result.rows[0]);
+  });
   app.post('/blocks/:blockId/expenses',async(req,reply)=>{
-    const {operationId,...body}=parse(inputs.extend({operationId:uuid}),req.body);
+    const {operationId,...body}=parse(inputs.extend({operationId:uuid,roomId:roomField}),req.body);
     const result=await withBlock(db,auth,req,async ctx=>{
-      const id=await permanent(ctx,req,'expense:'+ctx.blockId,operationId,body,()=>create(ctx,body,null,null));
+      requireRoomScope(body.roomId,ctx.memberRoomId);
+      const scoped={...ctx,roomId:body.roomId??null};
+      const id=await permanent(ctx,req,'expense:'+ctx.blockId,operationId,body,()=>create(scoped,body,null,null));
       return expense(ctx.tx,id);
     });
     return reply.code(201).send(data(result));
@@ -157,11 +186,12 @@ export async function expenseRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity
       audit:(await tx.query('SELECT action,reason,actor_id AS "actorId",created_at AS "createdAt" FROM financial_audit WHERE expense_id=$1 ORDER BY id',[id])).rows
     });
   },'expenses'));
-  app.get('/blocks/:blockId/balances',async req=>withBlock(db,auth,req,async({tx,blockId})=>{
+  app.get('/blocks/:blockId/balances',async req=>withBlock(db,auth,req,async({tx,blockId,memberRoomId})=>{
+    const {scope}=parse(z.strictObject({scope:scopeFilter}),req.query);
     const debts=(await tx.query(`SELECT l.expense_id AS "expenseId",l.debtor_id AS "debtorId",l.creditor_id AS "creditorId",
       sum(l.amount_minor)::text AS "amountMinor" FROM ledger_entries l JOIN expenses e ON e.id=l.expense_id
-      WHERE e.block_id=$1 GROUP BY l.expense_id,l.debtor_id,l.creditor_id HAVING sum(l.amount_minor)>0
-      ORDER BY l.expense_id,l.debtor_id,l.creditor_id`,[blockId])).rows;
+      WHERE e.block_id=$1 AND ${scopeSql('e.room_id','$2','$3')} GROUP BY l.expense_id,l.debtor_id,l.creditor_id HAVING sum(l.amount_minor)>0
+      ORDER BY l.expense_id,l.debtor_id,l.creditor_id`,[blockId,memberRoomId,scope])).rows;
     const positions=new Map<string,bigint>();
     for(const d of debts) {
       positions.set(d.debtorId,(positions.get(d.debtorId)??0n)-BigInt(d.amountMinor));
@@ -199,14 +229,13 @@ export async function expenseRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity
       const sid=await permanent(ctx,req,'settlement:'+id,operationId,body,async()=>{
         const current=await expense(ctx.tx,id);
         if(current.status!=='active'||await currentDebt(ctx.tx,id,body.debtorId,body.creditorId)<BigInt(body.amountMinor)) throw conflict('Сумма превышает остаток долга');
-        await activeUsers(ctx,[body.debtorId,body.creditorId]);
         const {rows:[result]}=await ctx.tx.query(`INSERT INTO settlements(expense_id,block_id,debtor_id,creditor_id,amount_minor,requested_by)
           VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,[id,ctx.blockId,body.debtorId,body.creditorId,body.amountMinor,ctx.actor]);
         await audit(ctx,id,'settlement.request');
         return result.id;
       });
       return settlement(ctx.tx,sid);
-    },'expenses');
+    },'expenses','expenses');
     return reply.code(201).send(data(row));
   });
   for(const action of ['confirm','reject'] as const) app.post('/settlements/:id/'+action,async req=>withBlock(db,auth,req,async ctx=>{
@@ -224,7 +253,7 @@ export async function expenseRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity
     await ctx.tx.query('UPDATE settlements SET status=$2,decided_by=$3,reason=$4 WHERE id=$1',[item.id,next,ctx.actor,body.reason??null]);
     await audit(ctx,item.expenseId,'settlement.'+next,body.reason);
     return data(await settlement(ctx.tx,item.id));
-  },'settlements'));
+  },'settlements','settlements'));
   app.post('/settlements/:id/reversal-requests',async(req,reply)=>{
     const {operationId,...body}=parse(z.strictObject({operationId:uuid,reason}),req.body);
     const result=await withBlock(db,auth,req,async ctx=>{
@@ -239,7 +268,7 @@ export async function expenseRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity
         return row.id;
       });
       return {id};
-    },'settlements');
+    },'settlements','settlements');
     return reply.code(201).send(data(result));
   });
   for(const action of ['confirm','reject'] as const) app.post('/settlement-reversals/:id/'+action,async req=>withBlock(db,auth,req,async ctx=>{
@@ -258,5 +287,5 @@ export async function expenseRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity
     await ctx.tx.query('UPDATE settlement_reversal_requests SET status=$2,decided_by=$3 WHERE id=$1',[id,status,ctx.actor]);
     await audit(ctx,item.expenseId,'settlement.reversal-'+status,row.reason);
     return data({id,status});
-  },'settlement_reversal_requests'));
+  },'settlement_reversal_requests','settlement_reversal_requests'));
 }

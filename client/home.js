@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { connectRealtime } from './realtime.js';
+import { changedScope, groupName, housingFormat, housingSection } from './housing.js';
 
 const tasksLink = '/app/tasks?mine=1';
 const blockLink = '/app/block';
@@ -71,8 +72,9 @@ export function mountHome({ main, actor, h, shell, onExpired }) {
       if (!scope) {
         const rows = (await api('/me/invitations')).filter(item => item.direction === 'incoming' && item.status === 'pending').slice(0, 3);
         return rows.length
-          ? rows.map(item => row('Тебя пригласили в блок ' + item.label, '@' + item.username)).join('') + link(blockLink + '#block-invitations', 'Посмотреть приглашения', 'button primary')
-          : empty('Можно создать блок или отправить заявку по коду соседей') + link(blockLink, 'Открыть «Мой блок»', 'button primary');
+          ? rows.map(item => row('Тебя пригласили в ' + housingFormat(item.kind).accusative + ' ' + item.label, '@' + item.username)).join('') +
+            link(blockLink + '#block-invitations', 'Посмотреть приглашения', 'button primary')
+          : empty('Можно создать группу или отправить заявку по коду приглашения') + link(blockLink, 'Открыть «' + housingSection + '»', 'button primary');
       }
       const rows = (await loadTasks(scope, { dueTo: now.toISOString() }))
         .filter(item => item.dueAt && Date.parse(item.dueAt) < +now).slice(0, 3);
@@ -150,7 +152,7 @@ export function mountHome({ main, actor, h, shell, onExpired }) {
   function load(key, now = new Date()) {
     const revision = generation;
     const scope = block;
-    const scoped = key === 'attention' || closedKeys.includes(key) || key === 'events';
+    const scoped = key === 'attention' || closedKeys.includes(key) || key === 'events' || key === 'notices';
     if (pending.has(key) && (!scoped || pending.get(key).revision === revision)) return pending.get(key).request;
     const request = (async () => {
       try {
@@ -180,12 +182,13 @@ export function mountHome({ main, actor, h, shell, onExpired }) {
     subscribed = null;
     if (reconnect) socket.disconnect().connect();
     context('Твои дела и жизнь общежития');
-    for (const key of ['attention', ...closedKeys, 'events']) show(key, skeleton);
+    for (const key of ['attention', ...closedKeys, 'events', 'notices']) show(key, skeleton);
+    shell.setCount('notices',0);
     for (const key of closedKeys) {
       if (cards[key].contains(document.activeElement)) main.focus({ preventScroll: true });
       cards[key].hidden = true;
     }
-    heading('attention', 'Мой блок');
+    heading('attention', housingSection);
   }
 
   let membershipRequest;
@@ -194,7 +197,7 @@ export function mountHome({ main, actor, h, shell, onExpired }) {
       const revision = generation;
       membershipRequest = api('/me/block').then(scope => {
         if (revision !== generation) return block;
-        if (block !== undefined && scope?.membershipId !== block?.membershipId) clearScope();
+        if (block !== undefined && changedScope(block,scope)) clearScope();
         block = scope;
         if (scope && socket?.connected && subscribed !== scope.id) {
           subscribed = scope.id;
@@ -218,19 +221,20 @@ export function mountHome({ main, actor, h, shell, onExpired }) {
     activeRefresh = (async () => {
       try {
         const scope = await checkMembership();
-        context(scope ? [date(now,scope.timezone,false),`Блок ${scope.label}`,scope.dormitory??scope.university,
+        context(scope ? [date(now,scope.timezone,false),groupName(scope),scope.dormitory??scope.university,
           scope.floor&&`этаж ${scope.floor}`].filter(Boolean).join(' · ') : 'Твои дела и жизнь общежития');
-        heading('attention', scope ? 'Требует внимания' : 'Мой блок');
+        heading('attention', scope ? 'Требует внимания' : housingSection);
         for (const key of closedKeys) cards[key].hidden = !scope;
-        await Promise.all([notices, currentEvents(), load('attention', now), ...(scope ? closedKeys.map(key => load(key, now)) : [])]);
+        await Promise.all([revision === generation ? notices : load('notices', now), currentEvents(),
+          load('attention', now), ...(scope ? closedKeys.map(key => load(key, now)) : [])]);
       } catch (error) {
         if (handleSession(error)) return;
         if (block) clearScope();
         block = undefined;
         context('Твои дела и жизнь общежития');
-        heading('attention', 'Мой блок');
+        heading('attention', housingSection);
         for (const key of closedKeys) cards[key].hidden = true;
-        show('attention', errorHTML(noAccess(error) ? 'Доступ к блоку ограничен' : 'Не удалось загрузить информацию о блоке'));
+        show('attention', errorHTML(noAccess(error) ? 'Доступ к группе ограничен' : 'Не удалось загрузить информацию о жилье'));
         await Promise.all([notices, currentEvents()]);
       } finally {
         main.querySelector('#home-status').textContent = '';
@@ -264,6 +268,7 @@ export function mountHome({ main, actor, h, shell, onExpired }) {
     socket.on('disconnect', () => { subscribed = null; queueRefresh(); });
     socket.on('task:event', queueRefresh);
     socket.on('platform:event', event => {
+      if (event.type==='room.access') clearScope();
       queueRefresh();
       if (event.type.startsWith('message.')) void shell.refreshCounts();
     });

@@ -1,22 +1,48 @@
 import type { FastifyRequest } from 'fastify';
 import type pg from 'pg';
-import { conflict, digest, forbidden, idParam, missing, parse, uuid } from '../core.ts';
+import { conflict, digest, forbidden, HttpError, idParam, missing, parse, uuid } from '../core.ts';
 import { transaction, type Database } from '../db/index.ts';
 import type { Identity } from './auth.ts';
 import { lockBlock, membership } from './groups.ts';
+import {mayReadScope} from './group-rooms.ts';
 
-export type BlockContext = {tx:pg.PoolClient; blockId:string; actor:string; role:'member'|'admin'};
-export type BlockResource = 'shopping_lists'|'shopping_items'|'expenses'|'settlements'|'settlement_reversal_requests';
+export type BlockContext = {tx:pg.PoolClient; blockId:string; actor:string; role:'member'|'admin'; memberRoomId:string|null;roomId:string|null};
+const resources = {
+  shopping_lists:'SELECT block_id,room_id FROM shopping_lists WHERE id=$1',
+  shopping_items:`SELECT i.block_id,l.room_id FROM shopping_items i JOIN shopping_lists l ON l.id=i.list_id
+    WHERE i.id=$1 AND i.deleted_at IS NULL`,
+  expenses:'SELECT block_id,room_id FROM expenses WHERE id=$1',
+  settlements:`SELECT e.block_id,e.room_id FROM settlements s JOIN expenses e ON e.id=s.expense_id WHERE s.id=$1`,
+  settlement_reversal_requests:`SELECT e.block_id,e.room_id FROM settlement_reversal_requests r
+    JOIN settlements s ON s.id=r.settlement_id JOIN expenses e ON e.id=s.expense_id WHERE r.id=$1`
+};
+type BlockResource = keyof typeof resources;
+const financialParty = {
+  expenses:'SELECT 1 FROM ledger_entries WHERE expense_id=$1 AND $2 IN (debtor_id,creditor_id) LIMIT 1',
+  settlements:'SELECT 1 FROM settlements WHERE id=$1 AND $2 IN (debtor_id,creditor_id)',
+  settlement_reversal_requests:`SELECT 1 FROM settlement_reversal_requests r JOIN settlements s ON s.id=r.settlement_id
+    WHERE r.id=$1 AND $2 IN (s.debtor_id,s.creditor_id)`
+};
 
-export async function withBlock<T>(db:pg.Pool,auth:Identity,req:FastifyRequest,fn:(context:BlockContext)=>Promise<T>,resource?:BlockResource) {
+export async function withBlock<T>(db:pg.Pool,auth:Identity,req:FastifyRequest,fn:(context:BlockContext)=>Promise<T>,
+  resource?:BlockResource,personal?:keyof typeof financialParty) {
   const actor=(await auth.requireActor(req)).id;
   const id=idParam(req,resource?'id':'blockId');
   return transaction(db,async tx=>{
-    const blockId=resource?(await tx.query<{block_id:string}>(`SELECT block_id FROM ${resource} WHERE id=$1`,[id])).rows[0]?.block_id:id;
+    const blockId=resource?(await tx.query<{block_id:string}>(resources[resource],[id])).rows[0]?.block_id:id;
     if (!blockId) throw missing();
-    await lockBlock(tx,blockId);
-    const {role}=await membership(tx,blockId,actor);
-    return fn({tx,blockId,actor,role});
+    if (personal) {
+      if (!(await tx.query('SELECT id FROM blocks WHERE id=$1 FOR UPDATE',[blockId])).rowCount) throw missing();
+    } else await lockBlock(tx,blockId);
+    const target=resource?(await tx.query<{room_id:string|null}>(resources[resource],[id])).rows[0]:{room_id:null};
+    if (!target) throw missing();
+    const member=await membership(tx,blockId,actor).catch(error=>{
+      if (!personal||!(error instanceof HttpError)||error.status!==404) throw error;
+      return null;
+    });
+    if (!(member&&mayReadScope(target.room_id,member.roomId)) &&
+      !(personal&&(await tx.query(financialParty[personal],[id,actor])).rowCount)) throw missing();
+    return fn({tx,blockId,actor,role:member?.role??'member',memberRoomId:member?.roomId??null,roomId:target.room_id});
   });
 }
 

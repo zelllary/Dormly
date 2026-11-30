@@ -15,7 +15,7 @@ const retained="created_at>now()-interval '720 hours'";
 const display:Record<Kind,{label:string;path:string}>={
   'task.assigned':{label:'Вам назначили задачу',path:'/app/tasks'},
   'task.reminder':{label:'Приближается срок задачи',path:'/app/tasks'},
-  'invitation.received':{label:'Приглашение в блок',path:'/app/block'},
+  'invitation.received':{label:'Приглашение в жилую группу',path:'/app/block'},
   'shopping.changed':{label:'Изменились общие покупки',path:'/app/shopping'},
   'expense.changed':{label:'Обновление общих расходов',path:'/app/expenses'},
   'message.received':{label:'Новое сообщение',path:'/app/chats'},
@@ -42,13 +42,14 @@ export async function processNotifications(db:pg.Pool) {
     for(const row of records.rows) {
       if(row.type==='task.changed' && row.details.newAssignees?.length) {
         const target=await tx.query(`SELECT a.user_id FROM tasks t JOIN task_assignees ass ON ass.task_id=t.id
-          JOIN residence_access a ON a.epoch=ass.membership_id
+          JOIN task_access a ON a.membership_id=ass.membership_id AND a.task_id=t.id
           WHERE t.id=$1 AND t.status='active' AND t.deleted_at IS NULL AND a.user_id=ANY($2::uuid[])`,[row.resource_id,row.details.newAssignees]);
         await deliver(tx,target.rows.map(item=>item.user_id),row.id,'task.assigned','task',row.resource_id,row.actor_id);
       }
       if(row.type==='invite.created'&&row.recipient_id) await deliver(tx,[row.recipient_id],row.id,'invitation.received','invitation',row.resource_id,row.actor_id);
       if(row.type==='shopping.changed'||row.type==='expense.changed') {
-        const target=await tx.query('SELECT user_id FROM residence_access WHERE block_id=$1',[row.block_id]);
+        const target=await tx.query(row.type==='shopping.changed'?
+          'SELECT user_id FROM shopping_access WHERE list_id=$1':'SELECT user_id FROM expense_access WHERE expense_id=$1',[row.resource_id]);
         await deliver(tx,target.rows.map(item=>item.user_id),row.id,row.type,row.type==='shopping.changed'?'shopping':'expense',row.resource_id,row.actor_id);
       }
       if(row.type==='message.created'&&row.details.messageId) {
@@ -72,7 +73,7 @@ export async function reminders(db:pg.Pool) {
   await transaction(db,async tx=>{
     await tx.query('SELECT pg_advisory_xact_lock(725924)');
     const tasks=await tx.query<{id:string;schedule:string;users:string[]}>(`SELECT t.id,extract(epoch FROM t.due_at)::text AS schedule,array_agg(a.user_id) AS users
-      FROM tasks t JOIN task_assignees ass ON ass.task_id=t.id JOIN residence_access a ON a.epoch=ass.membership_id
+      FROM tasks t JOIN task_assignees ass ON ass.task_id=t.id JOIN task_access a ON a.membership_id=ass.membership_id AND a.task_id=t.id
       WHERE t.status='active' AND t.deleted_at IS NULL AND t.due_at>now() AND t.due_at<=now()+interval '24 hours'
       GROUP BY t.id ORDER BY t.due_at,t.id`);
     for(const row of tasks.rows) await deliver(tx,row.users,'task:'+row.id+':'+row.schedule,'task.reminder','task',row.id);

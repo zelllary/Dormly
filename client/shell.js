@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { housingSection } from './housing.js';
 
 const sections = {
   life: ['Быт', [['/app/tasks', 'Задачи'], ['/app/tasks/calendar', 'Дежурства'], ['/app/shopping', 'Покупки'], ['/app/expenses', 'Расходы']]],
@@ -11,8 +12,8 @@ const blockPage = path === '/app/block' || path === '/app/block/setup';
 const current = (url, type = 'page') => url ? ` aria-current="${type}"` : '';
 const noticePath = '/app/notifications';
 
-function navLink([url, name], active = path === url, counter = '') {
-  return `<a href="${url}"${current(active)}>${name}${counter}</a>`;
+function navLink([url, name], active = path === url, counter = '', icon = '') {
+  return `<a href="${url}"${current(active)}>${icon ? `<span aria-hidden="true">${icon}</span>` : ''}${name}${counter}</a>`;
 }
 
 const count = kind => `<span class="cabinet-count" data-count="${kind}" aria-hidden="true" hidden></span>`;
@@ -56,18 +57,19 @@ export function mountShell({ actor, h, main, onExpired }) {
   profile.insertAdjacentHTML('beforebegin', `<a class="cabinet-notices" href="${noticePath}" aria-label="Уведомления"${current(path === noticePath)}>
     <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21h4M5 17h14l-2-3V9a5 5 0 0 0-10 0v5z"/></svg><span class="cabinet-notice-label">Уведомления</span>${count('notices')}</a>`);
 
-  const home = navLink(['/app', 'Главная'], path === '/app' && !directory);
-  const block = navLink(['/app/block', 'Мой блок'], blockPage);
+  const homeItem = ['/app', 'Главная'];
+  const housingItem = ['/app/block', housingSection];
+  const homePage = path === '/app' && !directory;
   const rail = document.querySelector('.prototype-nav');
   rail.className = 'cabinet-rail';
   rail.hidden = false;
-  rail.innerHTML = home + block + Object.values(sections).map(([title, links]) =>
+  rail.innerHTML = navLink(homeItem, homePage) + navLink(housingItem, blockPage) + Object.values(sections).map(([title, links]) =>
     `<div class="cabinet-group"><h2>${title}</h2>${links.map(chatLink).join('')}</div>`).join('');
   rail.insertAdjacentHTML('beforebegin', '<div class="cabinet-layout"></div>');
   rail.previousElementSibling.append(rail, main);
   header.insertAdjacentHTML('afterend', `<nav class="cabinet-bottom" aria-label="Разделы Dormly">
-    ${home.replace('>Главная', '><span aria-hidden="true">⌂</span>Главная')}
-    ${block.replace('>Мой блок', '><span aria-hidden="true">▣</span>Мой блок')}
+    ${navLink(homeItem, homePage, '', '⌂')}
+    ${navLink(housingItem, blockPage, '', '▣')}
     ${Object.entries(sections).map(([key, [title, links]]) => {
       const own = directory && directoryKey === key;
       return `<a href="/app?section=${key}"${current(own || links.some(([url]) => url === path), own ? 'page' : 'location')}><span aria-hidden="true">${key === 'life' ? '☷' : '▤'}</span>${title}${key === 'social' ? count('chats') : ''}</a>`;
@@ -86,7 +88,7 @@ export function mountShell({ actor, h, main, onExpired }) {
     }
   }
 
-  const isHome = path === '/app' && !directory;
+  const ownsNotices = path === '/app' && !directory || path === '/app/notifications';
   let pending;
   function refreshCounts() {
     if (pending) return pending;
@@ -100,7 +102,7 @@ export function mountShell({ actor, h, main, onExpired }) {
     };
     pending = Promise.all([
       load('/chats', 'chats', rows => rows.reduce((sum, row) => sum + Number(row.unread), 0)),
-      ...(isHome ? [] : [load('/me/notifications?unread=true', 'notices', result => result.unread)])
+      ...(ownsNotices ? [] : [load('/me/notifications?unread=true', 'notices', result => result.unread)])
     ]).finally(() => { pending = null; });
     return pending;
   }

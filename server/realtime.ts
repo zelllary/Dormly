@@ -66,7 +66,10 @@ export function realtime(app:FastifyInstance,db:pg.Pool,config:Config,auth:Ident
             if (!socket) continue;
             const actor=await auth.lookupCookies(cookies(socket.request.headers.cookie));
             if (!actor?.email_verified_at) continue;
-            try { await membership(db,event.scope,actor.id); } catch { continue; }
+            const access=event.type==='task.series.changed'?`SELECT 1 FROM task_series s JOIN residential_scope_access a
+              ON a.block_id=s.block_id AND a.room_id IS NOT DISTINCT FROM s.room_id WHERE s.id=$1 AND a.user_id=$2`:
+              'SELECT 1 FROM task_access WHERE task_id=$1 AND user_id=$2';
+            if (!(await db.query(access,[event.resourceId,actor.id])).rowCount) continue;
             socket.emit('task:event',envelope);
           }
           continue;
@@ -82,6 +85,10 @@ export function realtime(app:FastifyInstance,db:pg.Pool,config:Config,auth:Ident
               [event.resourceId,userId,details.messageId])).rowCount) continue;
           } else if (event.type.startsWith('event.')) {
             if (!(await db.query('SELECT 1 FROM event_access WHERE event_id=$1 AND user_id=$2',[event.resourceId,userId])).rowCount) continue;
+          } else if (event.type==='shopping.changed'||event.type==='expense.changed') {
+            const access=event.type==='shopping.changed'?'SELECT 1 FROM shopping_access WHERE list_id=$1 AND user_id=$2':
+              'SELECT 1 FROM expense_access WHERE expense_id=$1 AND user_id=$2';
+            if (!(await db.query(access,[event.resourceId,userId])).rowCount) continue;
           } else if (!recipientId) {
             if (!event.scope) continue;
             try { await membership(db,event.scope,userId); } catch { continue; }

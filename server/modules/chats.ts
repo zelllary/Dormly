@@ -15,8 +15,9 @@ const messageFields=`m.id,m.chat_id AS "chatId",m.seq::text,m.sender_id AS "send
   m.updated_at AS "updatedAt",m.deleted_at AS "deletedAt",m.version,u.username AS "senderUsername"`;
 
 export async function chatRights(tx:Database,chat:string,actor:string) {
-  const {rows:[row]}=await tx.query(`SELECT chat_access.epoch,c.kind,c.low_user_id,c.high_user_id,c.scope_id
-    FROM chat_access JOIN chats c ON c.id=chat_access.chat_id WHERE c.id=$1 AND chat_access.user_id=$2`,[chat,actor]);
+  const {rows:[row]}=await tx.query(`SELECT chat_access.epoch,c.kind,c.low_user_id,c.high_user_id,c.scope_id,r.block_id
+    FROM chat_access JOIN chats c ON c.id=chat_access.chat_id LEFT JOIN group_rooms r ON r.id=c.room_id
+    WHERE c.id=$1 AND chat_access.user_id=$2`,[chat,actor]);
   if(!row) throw missing();
   return row;
 }
@@ -39,17 +40,20 @@ export async function chatRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity) {
   app.get('/chats',async req=>{
     const actor=(await auth.requireActor(req)).id;
     return data(await transaction(db,async tx=>{
-      const {rows:[access]}=await tx.query('SELECT * FROM residence_access WHERE user_id=$1',[actor]);
+      const {rows:[access]}=await tx.query(`SELECT a.*,m.room_id FROM residence_access a JOIN block_memberships m ON m.id=a.epoch
+        WHERE a.user_id=$1`,[actor]);
       if(access) {
-        const kinds=['block',...(access.affiliated?['floor','dormitory']:[])];
-        const ids=[access.block_id,...(access.affiliated?[access.floor_id,access.dormitory_id]:[])];
+        const kinds=['block',...(access.room_id?['room']:[]),...(access.affiliated?['floor','dormitory']:[])];
+        const ids=[access.block_id,...(access.room_id?[access.room_id]:[]),...(access.affiliated?[access.floor_id,access.dormitory_id]:[])];
         await tx.query(`INSERT INTO chats(kind,scope_id) SELECT * FROM unnest($1::text[],$2::uuid[])
           ON CONFLICT(kind,scope_id) DO NOTHING`,[kinds,ids]);
       }
-      return (await tx.query(`SELECT c.id,c.kind,c.scope_id AS "scopeId",u.id AS "peerId",u.username AS "peerUsername",
+      return (await tx.query(`SELECT c.id,c.kind,c.scope_id AS "scopeId",r.label AS "roomLabel",u.id AS "peerId",u.username AS "peerUsername",
+        CASE WHEN c.kind='room' THEN a.epoch END AS "roomEpoch",
         (SELECT count(*)::int FROM messages m WHERE m.chat_id=c.id AND m.created_at>=a.since
           AND m.sender_id<>$1 AND m.deleted_at IS NULL AND m.seq>coalesce(p.last_read_seq,0)) AS unread
         FROM chat_access a JOIN chats c ON c.id=a.chat_id
+        LEFT JOIN group_rooms r ON r.id=c.room_id
         LEFT JOIN users u ON u.id=CASE WHEN c.low_user_id=$1 THEN c.high_user_id ELSE c.low_user_id END
         LEFT JOIN chat_read_positions p ON (p.chat_id,p.user_id,p.epoch)=(c.id,a.user_id,a.epoch)
         WHERE a.user_id=$1 ORDER BY c.kind,u.username,c.id LIMIT 100`,[actor])).rows;
@@ -120,7 +124,12 @@ export async function chatRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity) {
     const id=idParam(req);
     const body=parse(z.strictObject({version,...method==='PATCH'?{body:bodyText}:{}}),req.body) as {version:number;body?:string};
     return data(await transaction(db,async tx=>{
-      const before=await message(tx,id,actor);
+      let before=await message(tx,id,actor);
+      const access=await chatRights(tx,before.chatId,actor);
+      if(access.block_id) {
+        await lockBlock(tx,access.block_id);
+        before=await message(tx,id,actor);
+      }
       if(before.senderId!==actor) throw forbidden();
       if(before.deletedAt) throw missing();
       checkVersion(before.version,body.version);

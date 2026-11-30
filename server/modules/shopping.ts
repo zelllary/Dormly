@@ -5,8 +5,9 @@ import {conflict,data,HttpError,idParam,missing,parse,title,uuid,version} from '
 import type { Database } from '../db/index.ts';
 import type { Identity } from './auth.ts';
 import {checkVersion,once,owns,requestKey,signal,withBlock,type BlockContext} from './shared.ts';
+import {requireRoomScope,roomField,scopeFilter,scopeSql} from './group-rooms.ts';
 
-const listFields='id,block_id AS "blockId",title,created_by AS "createdBy",archived_at AS "archivedAt",version';
+const listFields='id,block_id AS "blockId",room_id AS "roomId",title,created_by AS "createdBy",archived_at AS "archivedAt",version';
 const itemFields=`i.id,i.block_id AS "blockId",i.list_id AS "listId",i.title,i.quantity::text,i.unit,i.estimated_minor::text AS "estimatedMinor",
   m.user_id AS "assigneeId",i.created_by AS "createdBy",i.bought_at AS "boughtAt",i.bought_by AS "boughtBy",i.version`;
 const itemInput=z.strictObject({
@@ -35,8 +36,8 @@ function available(row:{archivedAt:Date|null}) {
 async function assignee(context:BlockContext,id:string|null) {
   if(!id) return null;
   const {rows:[row]}=await context.tx.query(`SELECT id FROM block_memberships
-    WHERE block_id=$1 AND user_id=$2 AND left_at IS NULL`,[context.blockId,id]);
-  if(!row) throw new HttpError(422,'INVALID_ASSIGNEE','Выберите участника этого блока');
+    WHERE block_id=$1 AND user_id=$2 AND left_at IS NULL AND ($3::uuid IS NULL OR room_id=$3)`,[context.blockId,id,context.roomId]);
+  if(!row) throw new HttpError(422,'INVALID_ASSIGNEE',context.roomId?'Выберите участника этой комнаты':'Выберите участника этой группы');
   return row.id;
 }
 async function history(context:BlockContext,listId:string,itemId:string|null,action:string,before:unknown,after:unknown,revision:number) {
@@ -45,17 +46,23 @@ async function history(context:BlockContext,listId:string,itemId:string|null,act
   await signal(context.tx,{type:'shopping.changed',resourceId:listId,blockId:context.blockId,actor:context.actor,version:revision});
 }
 export async function shoppingRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity) {
-  app.get('/blocks/:blockId/shopping-lists',async req=>withBlock(db,auth,req,async({tx,blockId})=>data(
-    (await tx.query(`SELECT ${listFields} FROM shopping_lists WHERE block_id=$1 ORDER BY archived_at NULLS FIRST,created_at,id`,[blockId])).rows)));
+  app.get('/blocks/:blockId/shopping-lists',async req=>withBlock(db,auth,req,async({tx,blockId,memberRoomId})=>{
+    const {scope}=parse(z.strictObject({scope:scopeFilter}),req.query);
+    return data((await tx.query(`SELECT ${listFields} FROM shopping_lists WHERE block_id=$1 AND ${scopeSql('room_id','$2','$3')}
+      ORDER BY archived_at NULLS FIRST,created_at,id`,[blockId,memberRoomId,scope])).rows);
+  }));
   app.post('/blocks/:blockId/shopping-lists',async(req,reply)=>{
-    const body=parse(z.strictObject({title}),req.body);
-    const row=await withBlock(db,auth,req,ctx=>once(ctx.tx,ctx.actor,'shopping-list:'+ctx.blockId,requestKey(req),body,async()=>{
-      const {rows:[next]}=await ctx.tx.query(`INSERT INTO shopping_lists(block_id,title,created_by) VALUES($1,$2,$3) RETURNING ${listFields}`,
-        [ctx.blockId,body.title,ctx.actor]);
-      await history(ctx,next.id,null,'list.create',null,next,next.version);
-      return next;
-    }));
-    return reply.code(201).send(data(row));
+    const body=parse(z.strictObject({title,roomId:roomField}),req.body);
+    const row=await withBlock(db,auth,req,ctx=>{
+      requireRoomScope(body.roomId,ctx.memberRoomId);
+      return once(ctx.tx,ctx.actor,'shopping-list:'+ctx.blockId,requestKey(req),body,async()=>{
+        const {rows:[next]}=await ctx.tx.query(`INSERT INTO shopping_lists(block_id,title,created_by,room_id) VALUES($1,$2,$3,$4) RETURNING ${listFields}`,
+          [ctx.blockId,body.title,ctx.actor,body.roomId??null]);
+        await history(ctx,next.id,null,'list.create',null,next,next.version);
+        return next;
+      });
+    });
+    return reply.code(201).send(data({...row,roomId:row.roomId??null}));
   });
   app.patch('/shopping-lists/:id',async req=>withBlock(db,auth,req,async ctx=>{
     const id=idParam(req);
@@ -94,11 +101,13 @@ export async function shoppingRoutes(app:FastifyInstance,db:pg.Pool,auth:Identit
     checkVersion(before.version,body.version);
     await ctx.tx.query(`UPDATE shopping_items SET title=coalesce($2,title),quantity=coalesce($3,quantity),unit=coalesce($4,unit),
       estimated_minor=CASE WHEN $5 THEN $6 ELSE estimated_minor END,
-      assignee_membership_id=CASE WHEN $7 THEN $8 ELSE assignee_membership_id END,
+      assignee_membership_id=CASE WHEN $7 THEN $8
+        WHEN $9=false AND NOT EXISTS(SELECT 1 FROM block_memberships m WHERE m.id=shopping_items.assignee_membership_id
+          AND m.left_at IS NULL AND ($11::uuid IS NULL OR m.room_id=$11)) THEN NULL ELSE assignee_membership_id END,
       bought_at=CASE WHEN $9::boolean THEN coalesce(bought_at,now()) WHEN $9=false THEN NULL ELSE bought_at END,
       bought_by=CASE WHEN $9 THEN coalesce(bought_by,$10) WHEN $9=false THEN NULL ELSE bought_by END,version=version+1 WHERE id=$1`,
       [before.id,body.title??null,body.quantity??null,body.unit??null,body.estimatedMinor!==undefined,body.estimatedMinor??null,
-        body.assigneeId!==undefined,body.assigneeId===undefined?null:await assignee(ctx,body.assigneeId),body.bought??null,ctx.actor]);
+        body.assigneeId!==undefined,body.assigneeId===undefined?null:await assignee(ctx,body.assigneeId),body.bought??null,ctx.actor,ctx.roomId]);
     const after=await item(ctx.tx,before.id);
     await history(ctx,before.listId,before.id,'item.edit',before,after,after.version);
     return data(after);

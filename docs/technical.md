@@ -151,14 +151,17 @@ Idempotency-Key — UUID, кеш предложен на 24 часа; финан
 | `GET /dormitories/:id/floors` | Доступные этажи по номеру с `status`. Объединённые записи исключены из справочника |
 | `GET /floors/:id/blocks` | Минимальные поля официальных групп, не их задачи/участники |
 | `POST /directory-proposals` | Для общежития `{kind:'dormitory', universityId, name, city, street, house}`. `201` возвращает добавленное `unverified` общежитие; `200` возвращает существующее по совпавшему адресу. Предложения вуза и прежнего типа этажа сохраняются для модерации (`202`) |
-| `GET /blocks?universityId=&dormitoryId=&floorId=&query=` | До 50 подходящих проверенных блоков с UUID, названием и местом. Только `universityId` обязателен. Членство и закрытые данные маршрут не выдаёт |
-| `POST /blocks` | Создать закрытый блок. Обязательны `universityId` и `label`, `dormitoryId` и этаж необязательны. Этаж передаётся через `floorId` или `floorNumber` (1–99) и относится к выбранному общежитию. Для прежних клиентов `floorId` также позволяет определить вуз и общежитие. Создатель атомарно получает роль администратора |
+| `GET /blocks?universityId=&dormitoryId=&floorId=&query=` | До 50 подходящих проверенных групп с UUID, названием, форматом `kind` и местом. Только `universityId` обязателен. Членство и закрытые данные маршрут не выдаёт |
+| `POST /blocks` | Создать закрытую жилую группу. `kind` принимает `block` (по умолчанию), `room` или `apartment`. Обязательны `universityId` и `label`, общежитие и этаж необязательны. Этаж передаётся через `floorId` или `floorNumber` (1–99). Для прежних клиентов `floorId` также определяет вуз и общежитие. Создатель получает роль администратора |
 | `PATCH /blocks/:blockId/location` | Администратор заменяет местоположение той же структурой без `label`. Клиент передаёт `locationVersion` из `/me/block` для защиты от устаревшего сохранения. При смене места подтверждение блока сбрасывается, история и членство сохраняются |
 | `POST /blocks/:blockId/join-requests` | Заявка на вступление без доступа до одобрения |
 | `GET /blocks/:blockId/join-requests` | Только admin данного блока |
 | `POST /join-requests/:id/decision` | Admin соответствующего блока, approve/reject; idempotent переход |
-| `GET /me/block` | Свой подтверждённый блок либо null/onboarding |
-| `GET /blocks/:blockId/members` | Active membership, только разрешённые профили соседей |
+| `GET /me/block` | Текущая группа с `kind` и своим `roomId` (может быть `null`). При отсутствии группы возвращает `null` |
+| `GET /blocks/:blockId/members` | Активные участники группы, разрешённые поля их профилей и назначенный `roomId` |
+| `GET /blocks/:blockId/rooms` | Список `{id,label}` для активных участников группы |
+| `POST /blocks/:blockId/rooms` | Администратор блока или квартиры передаёт `{label}`. Дубликат номера возвращает `409`. В отдельной комнате вложенных комнат нет |
+| `PATCH /blocks/:blockId/members/:userId/room` | Администратор назначает активному участнику `{roomId}` своей группы или сбрасывает назначение через `{roomId:null}`. Смена комнаты снимает назначения с активных задач прежней комнаты в той же транзакции |
 | `POST /blocks/:blockId/invitations` | Admin, inviteeId; адресат не выбирается через email-экспорт |
 | `GET /me/invitations` | Только свои |
 | `POST /invitations/:id/accept` | Только адресат; recheck inviter/group/membership в транзакции |
@@ -167,7 +170,7 @@ Idempotency-Key — UUID, кеш предложен на 24 часа; финан
 | `POST /blocks/:blockId/leave` | Свой выход и отзыв подписок. `successorId` передаёт роль активному участнику в той же транзакции. `archive: true, onlyIfAlone: true` архивирует блок при отсутствии других участников |
 | `DELETE /blocks/:blockId/members/:userId` | Admin; нельзя обойти last-admin guard |
 | `POST /blocks/:blockId/admin-transfer` | Текущий admin, target active user, повторная проверка/подтверждение |
-| `GET /moderation/block-requests` | Только moderator, ограниченная выдача вместе с `locationVersion` |
+| `GET /moderation/block-requests` | Только moderator, ограниченная выдача вместе с `kind` и `locationVersion` |
 | `POST /moderation/block-requests/:id/decision` | Проверяет `decision` и `locationVersion` из просмотренной заявки. Устаревшая версия возвращает `409` |
 | `POST /moderation/directory-proposals/:id/decision` | Проверяемая модерация справочника |
 | `GET /moderation/residences` | Очередь пользовательских общежитий и этажей для модератора |
@@ -178,21 +181,31 @@ Idempotency-Key — UUID, кеш предложен на 24 часа; финан
 
 | Метод и путь | Назначение |
 | --- | --- |
-| `GET /blocks/:blockId/tasks` | status/category/assigneeId/dueFrom/dueTo/sort/cursor |
-| `POST /blocks/:blockId/tasks` | title, category, assigneeIds, dueAt; Idempotency-Key |
-| `GET /tasks/:id` | Только участник фактической группы |
+| `GET /blocks/:blockId/tasks` | Общие задачи группы и задачи своей комнаты. Фильтры status/category/assigneeId/dueFrom/dueTo/sort/cursor |
+| `POST /blocks/:blockId/tasks` | `title`, `category`, `assigneeIds`, `dueAt`, необязательный `roomId` и заголовок `Idempotency-Key`. Без `roomId` задача общая. Для задачи комнаты создатель и исполнители должны состоять в ней |
+| `GET /tasks/:id` | Общий доступ внутри группы или доступ внутри комнаты. Недоступная задача возвращает `404` |
 | `PATCH /tasks/:id` | Поля задачи, включая необязательный assigneeIds=[], author/admin, version |
 | `PATCH /tasks/:id/status` | active/done и version, отдельная проверка прав статуса |
 | `POST /tasks/:id/claim` | Взять неназначенную задачу на себя; active membership, атомарная проверка version/текущих назначений |
 | `DELETE /tasks/:id` | Автор/admin, version; soft delete, подтверждение в UI |
 | `GET /tasks/:id/history` | Автор изменений/даты без приватных полей профилей |
-| `GET /blocks/:blockId/task-series` / `POST /blocks/:blockId/task-series` | Список/создание расписания |
+| `GET /blocks/:blockId/task-series` / `POST /blocks/:blockId/task-series` | Список и создание общих и комнатных расписаний |
 | `PATCH /task-series/:id` | Изменить выбранный и последующие экземпляры серии, version и fromOccurrence; завершённая история не переписывается |
 | `PATCH /tasks/:id` для экземпляра | Правка только выбранного экземпляра, сохранение исключения серии |
 | `DELETE /task-series/:id` | Остановка будущего повторения, не удаление выполненного |
-| `GET /blocks/:blockId/calendar?from=&to=&category=` | Задачи/дежурства на ограниченный диапазон |
+| `GET /blocks/:blockId/calendar?from=&to=&category=` | Общие задачи и дежурства, плюс задачи комнаты участника, на ограниченный диапазон |
 | `POST /blocks/:blockId/task-imports` | Opt-in batch, source ids и явное сопоставление исполнителей |
 | `GET /blocks/:blockId/sync?cursor=` | Доступные изменения или указание full refetch после устаревшего cursor |
+
+### Область доступа жилой группы
+
+Миграция `014_residential_scopes.sql` добавляет необязательный `room_id` к сериям дежурств, спискам покупок и расходам. `NULL` означает общую запись, в том числе для уже сохранённых данных. Область фиксируется при создании. Существующие маршруты списка задач, календаря, серий, покупок, расходов и балансов принимают `scope=group|room|all`. При отсутствии параметра возвращаются обе доступные области. `scope=room` обращается к комнате текущего участника.
+
+При создании задачи, серии, списка покупок или расхода можно передать `roomId` текущей комнаты. Прямые запросы по ID проверяют область родительского ресурса, включая историю, назначение и изменение. Администратор получает доступ к комнатной записи по тому же правилу членства. События Socket.IO и уведомления проверяют текущий доступ через `residential_scope_access` и представления модулей.
+
+`GET /chats` возвращает диалог `kind: 'room'` с `roomLabel` и идентификатором текущего периода `roomEpoch`. Чтение, поиск, счётчик, изменения сообщений и доставка используют начало этого периода. `GET /me/block` также возвращает свой `roomEpoch` для обновления интерфейса после переезда.
+
+`GET /me/financial-obligations` возвращает собственные открытые долги и погашения по расходам, полные карточки которых потеряли доступность после переезда или выхода из группы. Выписка исключает сторонние доли, описания и комментарии. Текущие редакции, долг и погашения по-прежнему используют единый денежный журнал в копейках. Прежние контрагенты могут запросить, подтвердить и отменить своё погашение через существующие маршруты.
 
 ### 5. покупки
 
@@ -265,7 +278,7 @@ Idempotency-Key — UUID, кеш предложен на 24 часа; финан
 | --- | --- |
 | Auth | Нормализация и сроки — D02; уникальность на БД, token расходуется атомарно |
 | Me / поиск | Новый username проверяется как register; конфликт 409, userId сохраняется; публичного setter platform_role нет |
-| Task create | title, category, assigneeIds, dueAt; сервер назначает id/createdBy/blockId/version; [] допустим, назначения только active того же блока |
+| Task scope | В ответах `roomId:null` означает общую задачу. Область фиксируется при создании. Для чтения, истории, изменения и удаления комнатной задачи требуется членство в самой комнате, включая администратора |
 | Пример task | `{"title":"Убрать кухню","category":"kitchen","assigneeIds":["uuid-A","uuid-B"],"dueAt":"2026-12-01T18:00:00+03:00"}`; uuid-A/B — обозначения, не валидные UUID |
 | Shopping item | title, quantity decimal string, unit, estimatedMinor integer string или null, assigneeId или null |
 | POST /shopping-items/:id/expense | actualAmountMinor, payerId, participantIds/доли, operationId и Idempotency-Key; active membership того же блока; одна транзакция и UNIQUE source_shopping_item_id |
@@ -286,6 +299,7 @@ Worker повторяет неотправленное; PostgreSQL LISTEN/NOTIFY
 Handshake использует сессию/Origin; scope subscribe проверяет сервер и возвращает ack, произвольная client room не даёт доступ
 Envelope: `{ eventId, type, scope, resourceId, version, occurredAt }`
 Типы: task.changed, task.deleted, shopping.changed, expense.changed, message.created/updated/deleted, event.changed, notification.created/read, membership.revoked
+Перед отправкой `task.changed` и `task.deleted` сервер сверяет текущий доступ к задаче. `room.access` сообщает только перемещённому жильцу, что нужно обновить доступ. `rooms.changed` сообщает участникам группы, что нужно обновить состав комнат. Оба события обходятся без ID задач.
 Не рассылать email/room labels/закрытые тексты посторонним; payload сообщения допустим только после проверки подписки
 Клиент дедуплицирует eventId и получает проекцию; reconnect → REST history/sync/refetch, старый cursor → полный разрешённый снимок
 Все сессии вышедшего участника отписываются; следующий запрос отклоняется
@@ -322,8 +336,9 @@ UUID PK; timestamptz/UTC для instants, date для календарной д�
 | `universities` | UUID `id`, `name`, `short_name`, `city`, уникальный `source_key` для записей из официальной выгрузки. Для учебной и ранее созданной записи `short_name` может быть `NULL` |
 | `dormitories` | `id`, `university_id`, `name`, `timezone`, `address`, `source_key`, `available_floors`, `status`, `created_by`, `merged_into_id`. Вставки адреса сериализуются по вузу, поиск дубля сравнивает нормализованный адрес |
 | `floors` | id, dormitory_id, label; UNIQUE(dormitory_id, label) |
-| `blocks` | id, floor_id, label, status active/archived, affiliation_status pending/verified/rejected, requested_by, verified_by/at |
-| `block_memberships` | id, block_id, user_id, role member/admin, status pending/active/left/removed, joined_at, left_at, approved_by, history_from_seq |
+| `blocks` | id, floor_id, label, kind block/room/apartment, status active/archived, affiliation_status pending/verified/rejected, requested_by, verified_by/at |
+| `group_rooms` | id, block_id, label, label_key, уникальный нормализованный номер в группе |
+| `block_memberships` | id, block_id, user_id, room_id nullable, role member/admin, status pending/active/left/removed, joined_at, left_at, approved_by, history_from_seq |
 | `block_join_requests` | id, block_id, user_id, status pending/approved/rejected/cancelled, decided_by/at; одна pending-заявка пары, approve только admin и атомарное создание membership |
 | `block_invitations` | id, block_id, inviter_id, invitee_id, status pending/accepted/declined/revoked/expired, expires_at, responded_at |
 | `files` | id, owner_id, object_key, media_type, size, width, height, status, created_at |
@@ -332,13 +347,15 @@ UUID PK; timestamptz/UTC для instants, date для календарной д�
 
 | Таблица | Поля и ограничения |
 | --- | --- |
-| `tasks` | id, block_id, title, category, status active/done, due_at nullable, created_by, completed_by/at, series_id nullable, occurrence_at nullable, deleted_at, version |
+| `tasks` | id, block_id, room_id nullable, title, category, status active/done, due_at nullable, created_by, completed_by/at, series_id nullable, occurrence_at nullable, deleted_at, version |
 | `task_assignees` | task_id, block_id, membership_id; UNIQUE(task_id,membership_id); membership той же группы |
 | `task_series` | id, block_id, title template, category, timezone, cadence daily/weekly, interval, weekdays, local_time, start_date, end_date, active, version |
 | `task_series_assignees` | series_id, membership_id, block_id; назначение только участникам группы |
 | `task_history` | id, task_id, actor_id, action, before/after разрешённых полей, created_at |
 | `local_import_batches` | id, block_id, actor_id, client_batch_id, created_at; UNIQUE(actor_id,client_batch_id) |
 | `local_import_items` | batch_id, source_task_id, task_id; UNIQUE(batch_id,source_task_id) |
+
+Миграция `013_group_rooms.sql` присваивает существующим группам формат `block`, сохраняет их ID, участников, задачи и историю. Составные внешние ключи пары `(room_id, block_id)` привязывают членство и задачи только к комнатам той же группы. Для напоминаний, уведомлений и Socket.IO используется представление текущего доступа `task_access`.
 
 ### Покупки — этап 5
 

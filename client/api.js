@@ -20,7 +20,7 @@ export async function request(path,{method='GET',body,key,retry=true}={}) {
       return request(path,{method,body,key,retry:false});
     }
     const message=result.error?.message??'Не удалось выполнить действие';
-    const error=new Error(response.status===409?message+' · Введённые данные сохранены в форме':message);
+    const error=new Error(message);
     throw Object.assign(error,{status:response.status,code:result.error?.code,fields:result.error?.fields});
   }
   return result;

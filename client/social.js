@@ -1,15 +1,16 @@
 import {api,request} from './api.js';
 import {connectRealtime} from './realtime.js';
 import {action as button, avatar, decimalMoney, expenseLimit, heading, menu, minorUnits, moneyField, showMoneyFormatError} from './ui.js';
+import {activeScope,changedScope,groupName,housingFormat,housingSection,scopeLabel,scopeTabs,selectScope} from './housing.js';
 
 const $=selector=>document.querySelector(selector);
 const page=location.pathname.split('/').at(-1);
 const param=new URLSearchParams(location.search);
-let view,actor,block,members,main,currentSelection=param.get('select');
+let view,actor,block,members,main,shell,currentSelection=param.get('select');
 let rows=[],items=[],detail,balances=[],cursor,sessionError,refreshTimer;
 let queryText='',draft='',draftId,unreadOnly=false,throughCursor='0',eventType='',myEvents=false;
-let eventFiltersOpen=false,eventRequest;
-let expenseRequest,eventTypes=[];
+let eventFiltersOpen=false,eventRequest,noticeRequest;
+let expenseRequest,shoppingRequest,accessRevision=0,eventTypes=[];
 const get=(form,name)=>new FormData(form).get(name)?.toString()??'';
 const positiveExpense={max:expenseLimit,positive:true};
 const expenseShare={max:expenseLimit,required:true};
@@ -37,7 +38,9 @@ const unavailable='<p class="live-unavailable" role="status">Объект нед
 const toggle=(name,label,id,checked)=>`<button type="button" class="live-toggle" role="checkbox" aria-checked="${checked}"
   aria-label="${label}" title="${label}" data-social-action="${name}" data-id="${h(id)}"></button>`;
 const blockPath=()=>'/blocks/'+block.id;
-const memberOptions=()=>members.map(row=>[row.id,row.name+' · @'+row.username]);
+const memberOptions=(roomId=null)=>members.filter(row=>!roomId||row.roomId===roomId).map(row=>[row.id,row.name+' · @'+row.username]);
+const shoppingScope=()=>currentRow(currentSelection)?.roomId??null;
+const tabRoom=()=>activeScope(block)==='room'?block.roomId:null;
 const memberName=id=>members.find(row=>row.id===id)?.name??'Бывший участник';
 const canEdit=row=>row.createdBy===actor.id||block?.role==='admin';
 const timeText=(value,timezone)=>new Intl.DateTimeFormat('ru',{dateStyle:'short',timeStyle:'short',...(timezone?{timeZone:timezone}:{})}).format(new Date(value));
@@ -55,8 +58,9 @@ function error(error,form) {
   const expenseErrors={'Расход уже сторнирован':'Расход уже отменён',
     'Сначала отмените подтверждённые расчёты':'Сначала отмените подтверждённые погашения'};
   const message=(page==='expenses'?expenseErrors[error.message]:null)||error.message||'Не удалось выполнить действие';
-  const target=form?.querySelector('.form-error')??$('#social-status');
-  if(target) target.textContent=message;
+  const formError=form?.isConnected?form.querySelector('.form-error'):null;
+  const target=formError??$('#social-status');
+  if(target) target.textContent=message+(formError&&error.status===409?' · Введённые данные сохранены в форме':'');
   else view.toast(message);
   for(const [key,value] of Object.entries(error.fields??{})) {
     const control=form?.elements.namedItem(key);
@@ -74,7 +78,7 @@ function rememberSelection(id, record=false) {
 }
 function currentRow(id) {return rows.find(row=>row.id===id);}
 function blankBlock() {
-  render(heading(page==='shopping'?'Покупки':'Расходы')+panel('Ваш блок','<p>Создайте блок или вступите в существующий, чтобы открыть общий раздел</p>'+link('/app/block','Мой блок')));
+  render(heading(page==='shopping'?'Покупки':'Расходы')+panel(housingSection,'<p>Создайте группу или вступите в неё, чтобы открыть общий раздел</p>'+link('/app/block',housingSection)));
 }
 async function refreshBlock() {
   block=await api('/me/block');
@@ -82,13 +86,25 @@ async function refreshBlock() {
 }
 
 async function showShopping() {
+  const requestId=shoppingRequest=Symbol();
   if(!block) return blankBlock();
-  rows=await api(blockPath()+'/shopping-lists');
-  const missing=currentSelection&&!currentRow(currentSelection);
-  if(!currentRow(currentSelection)) currentSelection=rows[0]?.id;
-  const current=currentRow(currentSelection);
-  items=current?await api('/shopping-lists/'+current.id+'/items'):[];
-  const linked=new Map((await api(blockPath()+'/expenses')).filter(row=>row.sourceShoppingItemId).map(row=>[row.sourceShoppingItemId,row.id]));
+  const all=await api(blockPath()+'/shopping-lists');
+  if(shoppingRequest!==requestId) return;
+  const selected=all.find(row=>row.id===currentSelection);
+  const missing=currentSelection&&!selected;
+  if (selected) selectScope(block,selected.roomId);
+  const roomId=tabRoom();
+  const next=all.filter(row=>row.roomId===roomId);
+  const current=selected??next[0];
+  const [nextItems,expenses]=await Promise.all([
+    current?api('/shopping-lists/'+current.id+'/items'):[],
+    api(blockPath()+'/expenses?scope='+activeScope(block))
+  ]);
+  if(shoppingRequest!==requestId) return;
+  rows=next;
+  currentSelection=current?.id;
+  items=nextItems;
+  const linked=new Map(expenses.filter(row=>row.sourceShoppingItemId).map(row=>[row.sourceShoppingItemId,row.id]));
   const tabs=rows.map(row=>action('shop-select',h(row.title)+(row.archivedAt?' · архив':''),row.id,{attrs:`aria-pressed="${row.id===currentSelection}"`})).join('');
   const controls=action('list-new','Новый список')+
     (current? action('list-history','История',current.id)+(canEdit(current)?action('list-edit','Переименовать',current.id)+
@@ -105,66 +121,82 @@ async function showShopping() {
       ${inExpense?`<a href="/app/expenses?select=${encodeURIComponent(linked.get(row.id))}">Учтено в расходах</a>`:''}</div>${menu(actions,'Действия с покупкой')}</article>`;
   };
   render(heading('Покупки',current&&!current.archivedAt?action('item-new','Добавить товар',current.id,{primary:true}):
-    !current?action('list-new','Новый список','',{primary:true}):'', 'Блок '+h(block.label))+
-    (missing?unavailable:'')+(current?`<div class="live-toolbar" aria-label="Списки покупок">${tabs}${menu(controls,'Управление списками')}</div>`+
+    !current?action('list-new','Новый список','',{primary:true}):'', h(groupName(block)))+
+    scopeTabs(block,h)+(missing?unavailable:'')+(current?`<div class="live-toolbar" aria-label="Списки покупок">${tabs}${menu(controls,'Управление списками')}</div>`+
       panel('Нужно купить',items.filter(row=>!row.boughtAt).map(itemRow).join('')||'<p>В этом списке нет ожидающих покупок</p>')+
       panel('Куплено',items.filter(row=>row.boughtAt).map(itemRow).join('')||'<p>Покупок пока нет</p>'):
       panel('Списки покупок','<p>Создайте список, чтобы добавлять товары</p>')));
 }
 function listDialog(row) {
-  popup(row?'Название списка':'Новый список',field('Название','title',row?.title??'','text','required maxlength="80"')+(row?version(row.version):''),'list',row?.id);
+  const scope=block.roomId&&(row?'<p>Область · '+scopeLabel(row.roomId)+'</p>':
+    select('Область списка','roomId',[['','Вся группа'],[block.roomId,'Моя комната']],tabRoom()??''));
+  popup(row?'Название списка':'Новый список',field('Название','title',row?.title??'','text','required maxlength="80"')+
+    (scope||'')+(row?version(row.version):''),'list',row?.id);
 }
 function itemDialog(row) {
   popup(row?'Изменить товар':'Добавить товар',field('Название товара','title',row?.title??'','text','required maxlength="80"')+
     field('Количество','quantity',row?.quantity??'1','text','required inputmode="decimal" pattern="[0-9]{1,9}([.,][0-9]{1,3})?"')+
     field('Единица','unit',row?.unit??'шт','text','required maxlength="24"')+
     moneyField(field,'Оценочная стоимость, ₽','estimatedMinor',decimalMoney(row?.estimatedMinor))+
-    select('Ответственный','assigneeId',[['','Без назначения'],...memberOptions()],row?.assigneeId)+(row?version(row.version):''),'item',row?.id);
+    select('Ответственный','assigneeId',[['','Без назначения'],...memberOptions(shoppingScope())],row?.assigneeId)+(row?version(row.version):''),'item',row?.id);
 }
 const showListHistory=async id=>{
+  const revision=accessRevision;
   const history=await api('/shopping-lists/'+id+'/history');
-  const names={'list.create':'Создан список','list.edit':'Список изменён','list.archive':'Список в архиве','item.create':'Добавлен товар','item.edit':'Товар изменён','item.delete':'Товар удалён'};
+  if(revision!==accessRevision) return;
+  const names={'list.create':'Создан список','list.edit':'Список изменён','list.archive':'Список в архиве','item.create':'Добавлен товар','item.edit':'Товар изменён','item.delete':'Товар удалён',
+    'assignee.room.changed':'Исполнитель сменил комнату'};
   popup('История списка',history.map(entry=>`<p>${h(names[entry.action]??entry.action)} · ${h(memberName(entry.actorId))} · ${h(timeText(entry.createdAt))}
     ${entry.after?.title?' · '+h(entry.after.title):''}</p>`).join('')||'<p>Изменений пока нет</p>');
 };
 
 async function showExpenses({background=false}={}) {
   const requestId=expenseRequest=Symbol();
-  if(!block) return blankBlock();
+  const ownRequest=api('/me/financial-obligations');
+  if(!block) {
+    const own=await ownRequest;
+    if(expenseRequest!==requestId) return;
+    if(!own.debts.length&&!own.settlements.length) return blankBlock();
+    return render(heading('Расходы')+personalFinances(own));
+  }
   const selected=currentSelection;
-  const [nextRows,nextBalances,nextDetail]=await Promise.all([
-    api(blockPath()+'/expenses'),api(blockPath()+'/balances'),
+  const scope=activeScope(block);
+  const [nextRows,nextBalances,nextDetail,own]=await Promise.all([
+    api(blockPath()+'/expenses?scope='+scope),api(blockPath()+'/balances?scope='+scope),
     selected?api('/expenses/'+encodeURIComponent(selected)).catch(error=>{
       if (![400,403,404].includes(error.status)) throw error;
       return null;
-    }):null
+    }):null,ownRequest
   ]);
   if(expenseRequest!==requestId||background&&refreshBlocked()) return;
+  if(nextDetail&&Boolean(nextDetail.roomId)!==(scope==='room')) {
+    if(nextDetail.roomId&&nextDetail.roomId!==block.roomId) return;
+    selectScope(block,nextDetail.roomId);
+    return await showExpenses({background});
+  }
   [rows,balances,detail]=[nextRows,nextBalances,nextDetail];
   if(detail&&!currentRow(detail.id)) rows.unshift(detail);
   const debtRows=rows=>rows.map(row=>`<div class="live-row"><div class="live-row-body"><p>${h(memberName(row.debtorId))} → ${h(memberName(row.creditorId))} · ${rub(row.amountMinor)}</p>
-    <p>${h(currentRow(row.expenseId)?.title??'Расход блока')}</p></div>${row.debtorId===actor.id?
+    <p>${h(currentRow(row.expenseId)?.title??'Общий расход')}</p></div>${row.debtorId===actor.id?
       action('settle','Сообщить о погашении',row.expenseId+':'+row.creditorId):''}</div>`).join('');
   const owed=balances.debts.filter(row=>row.debtorId===actor.id), due=balances.debts.filter(row=>row.creditorId===actor.id);
   const total=(title,rows)=>panel(title,`<strong class="live-total">${rub(rows.reduce((sum,row)=>sum+BigInt(row.amountMinor),0n))}</strong>`+
     (rows.length?debtRows(rows):'<p>Открытых расчётов нет</p>'));
   const positions=balances.balances.map(row=>`<p>${h(memberName(row.userId))} · ${rub(row.amountMinor)}</p>`).join('');
-  render(heading('Расходы',action('expense-new','Добавить расход','',{primary:true}),'Блок '+h(block.label))+
-    '<div class="live-grid live-balance">'+total('Вы должны',owed)+total('Вам должны',due)+'</div>'+
+  render(heading('Расходы',action('expense-new','Добавить расход','',{primary:true}),h(groupName(block)))+
+    scopeTabs(block,h)+'<div class="live-grid live-balance">'+total('Вы должны',owed)+total('Вам должны',due)+'</div>'+
     (selected&&!detail?unavailable:'')+
     panel('История расходов',rows.map(row=>`<article class="expense-entry"><div class="live-row"><div class="live-row-body"><h3>${h(row.title)}</h3>
       <p>${h(row.date)} · Оплатил(а) ${h(memberName(row.payerId))}${row.status==='voided'?' · Отменён':''}</p>
       ${action('expense-detail',row.id===detail?.id?'Свернуть':'Подробнее',row.id,{attrs:`aria-expanded="${row.id===detail?.id}" aria-controls="expense-${h(row.id)}"`})}</div>
       <strong>${rub(row.amountMinor)}</strong>${row.id===detail?.id?expenseMenu(detail):''}</div>
       <div id="expense-${h(row.id)}"${row.id===detail?.id?' class="expense-breakdown"':' hidden'}>${row.id===detail?.id?expenseDetail(detail):''}</div></article>`).join('')||'<p>Расходов пока нет</p>')+
-    panel('Расчёты блока',`<details class="live-filters"><summary>Другие обязательства и балансы</summary>${debtRows(balances.debts.filter(row=>row.debtorId!==actor.id&&row.creditorId!==actor.id))||'<p>Других непогашенных долгов нет</p>'}
-    ${positions?'<h3>Балансы</h3>'+positions:''}</details>`));
+    panel('Расчёты '+(scope==='room'?'комнаты':housingFormat(block.kind).genitive),`<details class="live-filters"><summary>Другие обязательства и балансы</summary>${debtRows(balances.debts.filter(row=>row.debtorId!==actor.id&&row.creditorId!==actor.id))||'<p>Других непогашенных долгов нет</p>'}
+    ${positions?'<h3>Балансы</h3>'+positions:''}</details>`)+personalFinances(own));
 }
-function expenseDetail(row) {
+function settlementRow(entry,reversal,parties) {
   const statuses={pending:'Ожидает подтверждения',confirmed:'Подтверждено',rejected:'Отклонено',reversed:'Отменено'};
-  const settlements=row.settlements.map(entry=>{
     const own=actor.id===entry.creditorId||actor.id===entry.debtorId;
-    const reversal=row.reversals.find(x=>x.settlementId===entry.id&&x.status==='pending');
     let actions='';
     if(entry.status==='pending'&&actor.id===entry.creditorId) {
       actions=action('settle-confirm','Подтвердить погашение',entry.id)+action('settle-reject','Отклонить',entry.id);
@@ -173,9 +205,20 @@ function expenseDetail(row) {
     } else if(entry.status==='confirmed'&&own&&!reversal) {
       actions=action('reversal-new','Запросить отмену погашения',entry.id);
     }
-    return `<p>${h(memberName(entry.debtorId))} → ${h(memberName(entry.creditorId))} · ${rub(entry.amountMinor)} · ${statuses[entry.status]}${entry.reason?' · '+h(entry.reason):''}
+    return `<p>${h(parties)} · ${rub(entry.amountMinor)} · ${statuses[entry.status]}${entry.reason?' · '+h(entry.reason):''}
     ${reversal?' · Запрошена отмена':''}</p>${actions?`<div class="live-actions">${actions}</div>`:''}`;
-  }).join('');
+}
+function personalFinances({debts,settlements}) {
+  if(!debts.length&&!settlements.length) return '';
+  const parties=row=>actor.id===row.debtorId?'Вы → '+row.counterpartyName:row.counterpartyName+' → Вы';
+  return panel('Личные расчёты после переезда',debts.map(row=>`<div class="live-row"><p>${h(parties(row))} · ${rub(row.amountMinor)}</p>
+    ${row.debtorId===actor.id?action('settle','Сообщить о погашении',row.expenseId+':'+row.creditorId):''}</div>`).join('')+
+    (settlements.length?'<h3>Погашения</h3>'+settlements.map(row=>settlementRow(row,
+      row.reversalId?{id:row.reversalId,requestedBy:row.reversalRequestedBy}:null,parties(row))).join(''):''));
+}
+function expenseDetail(row) {
+  const settlements=row.settlements.map(entry=>settlementRow(entry,
+    row.reversals.find(x=>x.settlementId===entry.id&&x.status==='pending'),memberName(entry.debtorId)+' → '+memberName(entry.creditorId))).join('');
   return '<h4>Распределение суммы</h4>'+
     row.shares.map(share=>`<p>${h(memberName(share.userId))} · ${rub(share.amountMinor)}</p>`).join('')+
     '<h4>Погашения</h4>'+(settlements||'<p>Погашений пока нет</p>');
@@ -187,7 +230,9 @@ function expenseMenu(row) {
 }
 function expenseDialog(row,shoppingId) {
   const known=row?.shares??[];
-  const parties=memberOptions().map(([id,name])=>{
+  const roomId=row?row.roomId:shoppingId?shoppingScope():tabRoom();
+  const people=memberOptions(roomId);
+  const parties=people.map(([id,name])=>{
     const share=known.find(item=>item.userId===id);
     const selected=row?Boolean(share):id===actor.id;
     const enabled=Boolean(row&&selected);
@@ -196,19 +241,22 @@ function expenseDialog(row,shoppingId) {
         {disabled:!enabled})}</div></div>`;
   }).join('');
   popup(shoppingId?'Перенести покупку в расходы':row?'Редактировать расход':'Добавить расход',
-    (shoppingId?'':field('Название расхода','title',row?.title??'','text','required maxlength="80"'))+
+    (block?.roomId?'<p>Область · '+scopeLabel(roomId)+'</p>':'')+(shoppingId?'':field('Название расхода','title',row?.title??'','text','required maxlength="80"'))+
     moneyField(field,'Фактическая сумма, ₽','amountMinor',decimalMoney(row?.amountMinor),{required:true})+
     field('Категория','category',row?.category??(shoppingId?'Покупки':'Общее'),'text','required maxlength="40"')+
     field('Дата','date',row?.date??today(),'date','required')+
-    select('Плательщик','payerId',memberOptions(),row?.payerId??actor.id)+
+    select('Плательщик','payerId',people,row?.payerId??actor.id)+
     select('Деление','split',[['equal','Поровну'],['manual','Вручную']],row?'manual':'equal')+
     `<fieldset><legend>Участники</legend>${parties}</fieldset>`+
-    (row?version(row.version)+field('Причина','reason','','text','required maxlength="300"'):''),
+    (row?version(row.version)+field('Причина','reason','','text','required maxlength="300"'):'')+
+    (!row&&!shoppingId&&roomId?`<input type="hidden" name="roomId" value="${h(roomId)}">`:''),
     shoppingId?'transfer':row?'expense-edit':'expense',shoppingId??row?.id);
 }
 const reasonPopup=(title,kind,id)=>popup(title,field('Причина','reason','','text','required maxlength="300"'),kind,id,'Подтвердить');
 async function showExpenseHistory(id) {
+  const revision=accessRevision;
   const value=await api('/expenses/'+id+'/history');
+  if(revision!==accessRevision) return;
   const labels={'expense.create':'Расход добавлен','expense.revise':'Расход изменён','expense.void':'Расход отменён',
     'settlement.request':'Запрошено подтверждение погашения','settlement.confirmed':'Погашение подтверждено',
     'settlement.rejected':'Погашение отклонено','settlement.reversal-request':'Запрошена отмена погашения',
@@ -219,8 +267,9 @@ async function showExpenseHistory(id) {
     +value.audit.map(row=>`<p>${h(labels[row.action]??'Финансовая операция')} · ${h(memberName(row.actorId))} · ${h(timeText(row.createdAt))}${row.reason?' · '+h(row.reason):''}</p>`).join(''));
 }
 
-const chatNames={block:'Чат блока',floor:'Чат этажа',dormitory:'Чат общежития'};
-const chatTitle=row=>chatNames[row.kind]??('@'+row.peerUsername);
+const chatNames={floor:'Чат этажа',dormitory:'Чат общежития'};
+const chatTitle=row=>row.kind==='room'?'Чат комнаты '+row.roomLabel:
+  row.kind==='block'?'Чат '+housingFormat(block?.kind).genitive:chatNames[row.kind]??('@'+row.peerUsername);
 const dayGroup=value=>new Intl.DateTimeFormat('ru',{dateStyle:'long'}).format(new Date(value));
 const shortTime=value=>new Intl.DateTimeFormat('ru',{hour:'2-digit',minute:'2-digit'}).format(new Date(value));
 const previews=new Map(), peers=new Map(), chatCardJobs=new Map();
@@ -293,6 +342,8 @@ function clearChatAccess() {
   peers.clear();
   chatRequest=null;
   items=[];
+  rows=[];
+  queryText='';
   cursor=null;
   renderedChat=null;
   lastRead=null;
@@ -349,6 +400,12 @@ async function showChats({more=false}={}) {
   chatRequest=requestId;
   const nextRows=await api('/chats');
   if (chatRequest!==requestId||currentSelection!==requestedChat) return;
+  if (nextRows.some(row=>row.kind==='room'&&currentRow(row.id)&&currentRow(row.id).roomEpoch!==row.roomEpoch)) {
+    clearChatAccess();
+    if($('#preview-dialog').open) view.closeDialog();
+    main().textContent='Обновление доступа…';
+    return await showChats();
+  }
   for (const row of nextRows) if (currentRow(row.id)?.unread!==row.unread) previews.delete(row.id);
   rows=nextRows;
   for (const id of previews.keys()) if (!currentRow(id)) previews.delete(id);
@@ -460,7 +517,7 @@ async function showBlocked() {
     (blocked.length?blocked.map(row=>`<p>@${h(row.username)} ${action('unblock','Разблокировать',row.id)}</p>`).join(''):'<p>Список пуст</p>'));
 }
 
-const eventLabels={platform:'Все аккаунты Dormly',block:'Блок',floor:'Этаж',dormitory:'Общежитие'};
+const eventLabels={platform:'Все аккаунты Dormly',block:'Жилая группа',floor:'Этаж',dormitory:'Общежитие'};
 const participantForms={one:'участник',few:'участника',many:'участников',other:'участника'};
 const participantRules=new Intl.PluralRules('ru');
 const eventDate=(value,timeZone)=>new Intl.DateTimeFormat('ru',{
@@ -552,10 +609,15 @@ function eventDialog(row) {
 const noticeLabels={'task.assigned':'Назначение задач','task.reminder':'Сроки задач и дежурств','shopping.changed':'Покупки',
   'expense.changed':'Расходы','invitation.received':'Приглашения','message.received':'Сообщения','event.changed':'Мероприятия','event.reminder':'Начало мероприятий'};
 async function showNotices({more=false}={}) {
+  const requestId=noticeRequest=Symbol();
   const params=new URLSearchParams();
   if(unreadOnly) params.set('unread','true');
   if(more&&cursor) params.set('cursor',cursor);
-  const value=await api('/me/notifications?'+params);
+  const value=await api('/me/notifications?'+params).catch(error=>{
+    if (noticeRequest===requestId) throw error;
+  });
+  if(noticeRequest!==requestId) return;
+  shell.setCount('notices',value.unread);
   if(!more) throughCursor=value.throughCursor;
   cursor=value.nextCursor;
   rows=more?[...rows,...value.items]:value.items;
@@ -579,6 +641,13 @@ async function showNotices({more=false}={}) {
         ${menu(action('notice-read',row.readAt?'Отметить непрочитанным':'Отметить прочитанным',row.id),'Действия с уведомлением')}</article>`;
     }).join('')||
     '<p>Уведомлений пока нет</p>')+(cursor?action('notice-more','Показать ещё'):''));
+}
+function clearNoticeAccess() {
+  noticeRequest=null;
+  rows=[];
+  cursor=null;
+  throughCursor='0';
+  shell.setCount('notices',0);
 }
 async function preferences() {
   const values=await api('/me/notification-preferences');
@@ -724,6 +793,7 @@ async function submitted(event) {
     switch(name) {
       case 'list': {
         const payload={title:get(form,'title')};
+        if(!id&&get(form,'roomId')) payload.roomId=get(form,'roomId');
         const row=await save(id?'/shopping-lists/'+id:blockPath()+'/shopping-lists',
           id?{...payload,version:v()}:payload,id?'PATCH':'POST',id?undefined:stableKey(form,payload));
         rememberSelection(row.id);
@@ -746,6 +816,7 @@ async function submitted(event) {
         const amount=readMoney(form,'amountMinor',positiveExpense);
         if(name==='transfer') payload.actualAmountMinor=amount;
         else {payload.amountMinor=amount;payload.title=get(form,'title');}
+        if(name==='expense'&&get(form,'roomId')) payload.roomId=get(form,'roomId');
         const key=stableKey(form,payload);
         const path=name==='transfer'?'/shopping-items/'+id+'/expense':name==='expense-edit'?'/expenses/'+id+'/revisions':blockPath()+'/expenses';
         const row=await save(path,name==='expense-edit'?{...payload,version:v(),reason:get(form,'reason')}:{...payload,operationId:key},'POST',key);
@@ -759,7 +830,7 @@ async function submitted(event) {
         const payload={debtorId:actor.id,creditorId,amountMinor:readMoney(form,'amountMinor',positiveExpense)};
         const key=stableKey(form,payload);
         await save('/expenses/'+expenseId+'/settlements',{...payload,operationId:key},'POST',key);
-        rememberSelection(expenseId);
+        if(currentRow(expenseId)) rememberSelection(expenseId);
         break;
       }
       case 'settle-reject': await save('/settlements/'+id+'/reject',{reason:get(form,'reason')}); break;
@@ -838,7 +909,7 @@ async function submitted(event) {
 }
 
 export async function mountSocial(context) {
-  ({view,actor,block,members,main}=context);
+  ({view,actor,block,members,main,shell}=context);
   if(page==='chats') {
     document.body.classList.add('cabinet-chat');
     const viewport=window.visualViewport;
@@ -885,17 +956,22 @@ export async function mountSocial(context) {
     if(selected!==currentSelection) void switchChat(selected,{record:false,returnTo:selected?null:currentSelection}).catch(error);
   });
   const prefix={shopping:'shopping.',expenses:'expense.',chats:'message.',events:'event.',notifications:'notification.'}[page];
+  const roomSensitive=page!=='events';
   let membershipCheck=false,accessLost=false;
+  function clearScopedPage() {
+    accessRevision++;
+    if(page==='chats') clearChatAccess();
+    if(page==='events') eventRequest=null;
+    if(page==='shopping') {shoppingRequest=null;items=[];rows=[];}
+    if(page==='expenses') {expenseRequest=null;detail=null;rows=[];}
+    if(page==='notifications') clearNoticeAccess();
+    if($('#preview-dialog').open) view.closeDialog();
+    main().textContent='Обновление доступа…';
+  }
   function scheduleRefresh(refreshContext=false,revoked=false) {
     membershipCheck||=refreshContext;
     accessLost||=revoked;
-    if(revoked) {
-      if(page==='chats') clearChatAccess();
-      if(page==='events') eventRequest=null;
-      if(page==='expenses') expenseRequest=null;
-      if($('#preview-dialog').open) view.closeDialog();
-      main().textContent='Обновление доступа…';
-    }
+    if(revoked) clearScopedPage();
     clearTimeout(refreshTimer);
     refreshTimer=setTimeout(async()=>{
       try {
@@ -905,18 +981,15 @@ export async function mountSocial(context) {
           await refreshBlock();
           const locationRevoked=former?.affiliationStatus==='verified'&&(block?.affiliationStatus!=='verified'||
             former.dormitoryId!==block?.dormitoryId||former.floorId!==block?.floorId);
-          if (former&&(former.membershipId!==block?.membershipId||locationRevoked)) {
+          if (former&&(former.membershipId!==block?.membershipId||locationRevoked||
+            roomSensitive&&changedScope(former,block))) {
             accessLost=true;
-            if (page==='chats') clearChatAccess();
-            if (page==='events') eventRequest=null;
+            clearScopedPage();
           }
         }
         const force=accessLost;
-        if(accessLost) {
-          if($('#preview-dialog').open) view.closeDialog();
-          main().textContent='Обновление доступа…';
-          accessLost=false;
-        } else if(refreshBlocked()) return;
+        if(accessLost) accessLost=false;
+        else if(refreshBlocked()) return;
         if(!sessionError) await reload({background:!force});
       } catch(cause) {
         if(cause.status===401) {sessionError=true;return location.assign('/login');}
@@ -936,6 +1009,8 @@ export async function mountSocial(context) {
     connection.on('connect',()=>scheduleRefresh(true));
     connection.on('platform:event',event=>{
       if(event.type==='residence.revoked') scheduleRefresh(true,true);
+      else if(event.type==='room.access'&&roomSensitive) scheduleRefresh(true,true);
+      else if(event.type==='rooms.changed'&&['shopping','expenses'].includes(page)) scheduleRefresh(true);
       else if(event.type.startsWith(prefix)) {
         if(page==='chats') previews.delete(event.resourceId);
         scheduleRefresh();

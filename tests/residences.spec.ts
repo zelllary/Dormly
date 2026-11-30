@@ -70,10 +70,10 @@ test('add a residence, reuse a duplicate, create a block and edit or omit its lo
   await page.getByRole('button',{name:'Сохранить местоположение'}).click();
   await expect(page.getByText('Местоположение обновлено',{exact:true})).toBeVisible();
   await expect(page.getByText(/Корпус QA · Этаж 14/)).toHaveCount(0);
-  await page.getByRole('button',{name:'Сменить блок'}).click();
+  await page.getByRole('button',{name:'Сменить жильё'}).click();
   const move=page.getByRole('dialog');
   await move.getByRole('checkbox').check();
-  await move.getByRole('button',{name:'Выйти и выбрать другой блок'}).click();
+  await move.getByRole('button',{name:'Покинуть блок и выбрать другое жильё'}).click();
   await expect(page).toHaveURL('/app/block?changed=1');
   await chooseUniversity();
   await page.getByLabel('Название или номер блока').fill('Без адреса '+tag);
