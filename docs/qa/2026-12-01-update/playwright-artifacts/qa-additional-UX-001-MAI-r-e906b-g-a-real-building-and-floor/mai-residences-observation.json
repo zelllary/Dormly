@@ -1,0 +1,96 @@
+{
+  "sourceCommit": "0efde3c9e6f89c28c72c44274ef1e6d40a31d911",
+  "scenario": "UX-001-MAI-FIX",
+  "date": "2026-12-01T15:42:16.113Z",
+  "dormitories": [
+    {
+      "id": "4e0ce9d6-b2e3-40d9-8bf0-2cf0444bf226",
+      "name": "Корпус № 1",
+      "address": "Москва, ул. Дубосековская, д. 9",
+      "timezone": "Europe/Moscow",
+      "status": "verified",
+      "hasFloorRange": true
+    },
+    {
+      "id": "5e0313cb-0d8f-4700-b8bc-1a9c22b08100",
+      "name": "Корпус № 2",
+      "address": "Москва, ул. Дубосековская, д. 13",
+      "timezone": "Europe/Moscow",
+      "status": "verified",
+      "hasFloorRange": true
+    },
+    {
+      "id": "0c9232cf-16a5-4662-a853-72077b260c89",
+      "name": "Корпус № 3 • Общежитие «Башня»",
+      "address": "Москва, ул. Константина Царёва, д. 12, стр. 1",
+      "timezone": "Europe/Moscow",
+      "status": "verified",
+      "hasFloorRange": true
+    },
+    {
+      "id": "6dedf65d-4952-4256-8cc7-68ac3249ec85",
+      "name": "Корпус № 4 • Общежитие «Морг»",
+      "address": "Москва, Факультетский пер., д. 10",
+      "timezone": "Europe/Moscow",
+      "status": "verified",
+      "hasFloorRange": true
+    },
+    {
+      "id": "9346e667-c0bc-43bd-a463-3c1e3035e068",
+      "name": "Корпус № 5",
+      "address": "Москва, ул. Панфилова, д. 20, стр. 1",
+      "timezone": "Europe/Moscow",
+      "status": "verified",
+      "hasFloorRange": true
+    },
+    {
+      "id": "0a517953-bac5-47d6-9895-a03f7f9ea011",
+      "name": "Корпус № 6 • Общежитие «Альфа»",
+      "address": "Москва, ул. Дубосековская, д. 5",
+      "timezone": "Europe/Moscow",
+      "status": "verified",
+      "hasFloorRange": true
+    },
+    {
+      "id": "a6110719-f442-4280-bc6a-5eab699261b5",
+      "name": "Корпус № 7А",
+      "address": "Москва, ул. Вилиса Лациса, д. 18",
+      "timezone": "Europe/Moscow",
+      "status": "verified",
+      "hasFloorRange": true
+    },
+    {
+      "id": "59d97446-484d-41f0-969a-79cd33d14172",
+      "name": "Корпус № 7В",
+      "address": "Москва, ул. Вилиса Лациса, д. 14",
+      "timezone": "Europe/Moscow",
+      "status": "verified",
+      "hasFloorRange": true
+    },
+    {
+      "id": "a14e750a-6300-425b-bccd-7126f4c7a8a6",
+      "name": "Общежитие «Дружба»",
+      "address": "Москва, ул. Фестивальная, д. 4, к. 3",
+      "timezone": "Europe/Moscow",
+      "status": "verified",
+      "hasFloorRange": true
+    }
+  ],
+  "selectedDormitory": "9346e667-c0bc-43bd-a463-3c1e3035e068",
+  "block": {
+    "id": "884d6430-8d36-4606-9517-f557f80ad7a6",
+    "label": "МАИ QA a8379b8253",
+    "affiliationStatus": "pending",
+    "role": "admin",
+    "membershipId": "70564b48-692a-4e92-ab94-8250edf57499",
+    "floor": "3",
+    "dormitory": "Корпус № 5",
+    "dormitoryStatus": "verified",
+    "timezone": "Europe/Moscow",
+    "university": "Федеральное государственное автономное образовательное учреждение высшего образования «Московский авиационный институт (национальный исследовательский университет)»",
+    "universityId": "41da94dc-79c5-4082-9815-e38deb069cd3",
+    "dormitoryId": "9346e667-c0bc-43bd-a463-3c1e3035e068",
+    "floorId": "abf4adbe-2893-4910-a26f-050443f7a9c4",
+    "locationVersion": 1
+  }
+}

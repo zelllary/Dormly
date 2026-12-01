@@ -1,0 +1,27 @@
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:32708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:32708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 7 tests using 1 worker
+
+[1A[2K(node:2028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:2028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/7] tests\block-switch.spec.ts:5:1 › visible relocation flow supports cancellation, successor, approved joining and an empty block
+[1A[2K[2/7] tests\calendar.spec.ts:5:1 › demo calendar highlights the local current date across the year boundary
+[1A[2K[3/7] tests\platform.spec.ts:5:1 › A and B share server tasks, C has no access, standalone demo still loads
+[1A[2K[4/7] tests\qa-additional.spec.ts:7:1 › UX-001: MAI residence catalog allows selecting a real building and floor
+[1A[2K[5/7] tests\qa-extra.spec.ts:19:1 › LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07
+[1A[2K[6/7] tests\residences.spec.ts:5:1 › add a residence, reuse a duplicate, create a block and edit or omit its location
+[1A[2K[7/7] tests\social.spec.ts:17:1 › three browsers collaborate across shopping, expenses, chats, events and notifications
+[1A[2K  7 passed (2.1m)

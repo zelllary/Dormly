@@ -1,0 +1,28 @@
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:22728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:22728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 8 tests using 1 worker
+
+[1A[2K(node:23620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:23620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/8] tests\block-switch.spec.ts:5:1 › visible relocation flow supports cancellation, successor, approved joining and an empty block
+[1A[2K[2/8] tests\calendar.spec.ts:5:1 › demo calendar highlights the local current date across the year boundary
+[1A[2K[3/8] tests\platform.spec.ts:5:1 › A and B share server tasks, C has no access, standalone demo still loads
+[1A[2K[4/8] tests\qa-additional.spec.ts:32:1 › events load in tens, preserve filters and can retry a failed next page
+[1A[2K[5/8] tests\qa-additional.spec.ts:105:1 › a future event remains accessible after 100 past events and cancelled events stay off the home card
+[1A[2K[6/8] tests\qa-extra.spec.ts:19:1 › LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07
+[1A[2K[7/8] tests\residences.spec.ts:5:1 › add a residence, reuse a duplicate, create a block and edit or omit its location
+[1A[2K[8/8] tests\social.spec.ts:17:1 › three browsers collaborate across shopping, expenses, chats, events and notifications
+[1A[2K  8 passed (1.9m)

@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-01",
+  "startedAt": "2026-12-01T19:41:49.521052+03:00",
+  "sourceCommit": "0efde3c9e6f89c28c72c44274ef1e6d40a31d911",
+  "sourceRef": "0efde3c",
+  "runtime": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-ol8c831d",
+  "stages": [
+    {
+      "name": "02-typecheck",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 8.47,
+      "log": "02-typecheck.log"
+    },
+    {
+      "name": "03-unit",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 4.6,
+      "log": "03-unit.log"
+    },
+    {
+      "name": "04-docker-version",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 0.09,
+      "log": "04-docker-version.log"
+    },
+    {
+      "name": "05-test-services",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 3.64,
+      "log": "05-test-services.log"
+    },
+    {
+      "name": "06-integration",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 9.93,
+      "log": "06-integration.log"
+    },
+    {
+      "name": "07-e2e",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 123.59,
+      "log": "07-e2e.log"
+    },
+    {
+      "name": "99-cleanup",
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 1.25,
+      "log": "99-cleanup.log"
+    }
+  ],
+  "limits": [],
+  "sourcePatch": {
+    "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\changes\\events-pagination.patch",
+    "sha256": "7c108c0c13c5995c5b84c09e3fcf12fe2fdff6b0132c66d7b581c29096ea580e"
+  },
+  "nodeVersion": "v24.22.3",
+  "nodeDirectory": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node",
+  "dependencyCache": {
+    "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local",
+    "lockSha256": "b48cc3ba19d5f28143ee300dbb998aeb7c0e116e179609a884cb27f3117801a2"
+  },
+  "testHarnessPortOverride": {
+    "originalMailpit": 8025,
+    "mailpit": 28025,
+    "smtp": 21025,
+    "postgres": 15435,
+    "helperOriginalSha256": "ff211287ea53859f675ebae769e1a221f9cb3c70d20c6b77f5b7ed2d69c9518f",
+    "helperAdaptedSha256": "ff211287ea53859f675ebae769e1a221f9cb3c70d20c6b77f5b7ed2d69c9518f"
+  },
+  "composeProject": "dormly-qa-beda3cc61f",
+  "nativeMailpit": {
+    "version": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\mailpit.exe v1.27.10 compiled with go1.25.2 on windows/amd64\n\nUpdate available: v1.34.1\nRun `C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\mailpit.exe version -u` to update (requires read/write access to install directory).",
+    "binarySha256": "23f0f1aa312f01ff4aa43750564a2496e37c18d9e14d2f5664f1f877e0ddf197",
+    "reusedExecutable": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\mailpit.exe"
+  },
+  "additionalQaSpecSha256": "ec8fb6b8ead0e485fd2bbad13185c43eb26ea73fa481ce9c94db73cee563fa2f",
+  "browserTestTimeoutMs": 180000,
+  "existingBrowserOnly": false,
+  "additionalSpec": {
+    "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\tools\\events-pagination.spec.ts",
+    "sha256": "84fb04e6a9b509132994479c29905a5e924f22e26ccdb5a94d294faf1a92cab0"
+  },
+  "nativeMailpitStopped": true,
+  "completedAt": "2026-12-01T19:44:31.993529+03:00"
+}

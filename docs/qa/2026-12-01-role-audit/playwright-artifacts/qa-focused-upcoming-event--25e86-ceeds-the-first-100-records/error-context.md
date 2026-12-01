@@ -1,0 +1,1491 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: qa-focused.spec.ts >> upcoming event remains discoverable when the history exceeds the first 100 records
+- Location: tests\qa-focused.spec.ts:103:1
+
+# Error details
+
+```
+Error: The home page must show the accessible upcoming event
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+```
+
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - link "К содержимому" [ref=e2] [cursor=pointer]:
+    - /url: "#prototype-main"
+  - banner [ref=e3]:
+    - link "Dormly — главная" [ref=e4] [cursor=pointer]:
+      - /url: /app
+      - img [ref=e5]
+      - text: Dormly
+    - link "Уведомления" [ref=e8] [cursor=pointer]:
+      - /url: /app/notifications
+      - img [ref=e9]
+      - generic [ref=e11]: Уведомления
+    - link "Профиль · audit10110bcdad" [ref=e12] [cursor=pointer]:
+      - /url: /app/profile
+      - generic [ref=e13]: A
+  - generic [ref=e14]:
+    - navigation "Разделы Dormly" [ref=e15]:
+      - link "Главная" [ref=e16] [cursor=pointer]:
+        - /url: /app
+      - link "Мой блок" [ref=e17] [cursor=pointer]:
+        - /url: /app/block
+      - generic [ref=e18]:
+        - heading "Быт" [level=2] [ref=e19]
+        - link "Задачи" [ref=e20] [cursor=pointer]:
+          - /url: /app/tasks
+        - link "Дежурства" [ref=e21] [cursor=pointer]:
+          - /url: /app/tasks/calendar
+        - link "Покупки" [ref=e22] [cursor=pointer]:
+          - /url: /app/shopping
+        - link "Расходы" [ref=e23] [cursor=pointer]:
+          - /url: /app/expenses
+      - generic [ref=e24]:
+        - heading "Общение" [level=2] [ref=e25]
+        - link "Чаты" [ref=e26] [cursor=pointer]:
+          - /url: /app/chats
+        - link "Мероприятия" [ref=e27] [cursor=pointer]:
+          - /url: /app/events
+        - link "Студенты" [ref=e28] [cursor=pointer]:
+          - /url: /app/people
+    - main [ref=e29]:
+      - generic [ref=e30]:
+        - heading "Мероприятия" [level=1] [ref=e32]
+        - button "Создать мероприятие" [ref=e34] [cursor=pointer]
+      - group "Представление мероприятий" [ref=e35]:
+        - button "Все мероприятия" [pressed] [ref=e36] [cursor=pointer]
+        - button "Мои мероприятия" [ref=e37] [cursor=pointer]
+        - button "Фильтры" [ref=e38] [cursor=pointer]
+      - generic [ref=e39]:
+        - article "Ещё одно прошлое QA" [ref=e40]:
+          - time [ref=e42]: 15 мая в 15:55 UTC+0
+          - heading "Ещё одно прошлое QA" [level=2] [ref=e43]
+          - paragraph [ref=e44]: QA
+          - paragraph [ref=e45]: Вы организатор
+          - paragraph [ref=e46]: QA · Все аккаунты Dormly
+          - paragraph [ref=e47]: 0 участников
+          - generic [ref=e48]: Регистрация закрыта
+          - group [ref=e49]:
+            - generic "Описание" [ref=e50] [cursor=pointer]
+          - group [ref=e52]:
+            - button "Действия с мероприятием" [ref=e53] [cursor=pointer]:
+              - img [ref=e54]
+        - article "Прошлое QA 99" [ref=e55]:
+          - time [ref=e57]: 24 августа в 15:55 UTC+0
+          - heading "Прошлое QA 99" [level=2] [ref=e58]
+          - paragraph [ref=e59]: QA
+          - paragraph [ref=e60]: Вы организатор
+          - paragraph [ref=e61]: QA · Все аккаунты Dormly
+          - paragraph [ref=e62]: 0 участников
+          - generic [ref=e63]: Регистрация закрыта
+          - group [ref=e64]:
+            - generic "Описание" [ref=e65] [cursor=pointer]
+          - group [ref=e67]:
+            - button "Действия с мероприятием" [ref=e68] [cursor=pointer]:
+              - img [ref=e69]
+        - article "Прошлое QA 98" [ref=e70]:
+          - time [ref=e72]: 25 августа в 15:55 UTC+0
+          - heading "Прошлое QA 98" [level=2] [ref=e73]
+          - paragraph [ref=e74]: QA
+          - paragraph [ref=e75]: Вы организатор
+          - paragraph [ref=e76]: QA · Все аккаунты Dormly
+          - paragraph [ref=e77]: 0 участников
+          - generic [ref=e78]: Регистрация закрыта
+          - group [ref=e79]:
+            - generic "Описание" [ref=e80] [cursor=pointer]
+          - group [ref=e82]:
+            - button "Действия с мероприятием" [ref=e83] [cursor=pointer]:
+              - img [ref=e84]
+        - article "Прошлое QA 97" [ref=e85]:
+          - time [ref=e87]: 26 августа в 15:55 UTC+0
+          - heading "Прошлое QA 97" [level=2] [ref=e88]
+          - paragraph [ref=e89]: QA
+          - paragraph [ref=e90]: Вы организатор
+          - paragraph [ref=e91]: QA · Все аккаунты Dormly
+          - paragraph [ref=e92]: 0 участников
+          - generic [ref=e93]: Регистрация закрыта
+          - group [ref=e94]:
+            - generic "Описание" [ref=e95] [cursor=pointer]
+          - group [ref=e97]:
+            - button "Действия с мероприятием" [ref=e98] [cursor=pointer]:
+              - img [ref=e99]
+        - article "Прошлое QA 96" [ref=e100]:
+          - time [ref=e102]: 27 августа в 15:55 UTC+0
+          - heading "Прошлое QA 96" [level=2] [ref=e103]
+          - paragraph [ref=e104]: QA
+          - paragraph [ref=e105]: Вы организатор
+          - paragraph [ref=e106]: QA · Все аккаунты Dormly
+          - paragraph [ref=e107]: 0 участников
+          - generic [ref=e108]: Регистрация закрыта
+          - group [ref=e109]:
+            - generic "Описание" [ref=e110] [cursor=pointer]
+          - group [ref=e112]:
+            - button "Действия с мероприятием" [ref=e113] [cursor=pointer]:
+              - img [ref=e114]
+        - article "Прошлое QA 95" [ref=e115]:
+          - time [ref=e117]: 28 августа в 15:55 UTC+0
+          - heading "Прошлое QA 95" [level=2] [ref=e118]
+          - paragraph [ref=e119]: QA
+          - paragraph [ref=e120]: Вы организатор
+          - paragraph [ref=e121]: QA · Все аккаунты Dormly
+          - paragraph [ref=e122]: 0 участников
+          - generic [ref=e123]: Регистрация закрыта
+          - group [ref=e124]:
+            - generic "Описание" [ref=e125] [cursor=pointer]
+          - group [ref=e127]:
+            - button "Действия с мероприятием" [ref=e128] [cursor=pointer]:
+              - img [ref=e129]
+        - article "Прошлое QA 94" [ref=e130]:
+          - time [ref=e132]: 29 августа в 15:55 UTC+0
+          - heading "Прошлое QA 94" [level=2] [ref=e133]
+          - paragraph [ref=e134]: QA
+          - paragraph [ref=e135]: Вы организатор
+          - paragraph [ref=e136]: QA · Все аккаунты Dormly
+          - paragraph [ref=e137]: 0 участников
+          - generic [ref=e138]: Регистрация закрыта
+          - group [ref=e139]:
+            - generic "Описание" [ref=e140] [cursor=pointer]
+          - group [ref=e142]:
+            - button "Действия с мероприятием" [ref=e143] [cursor=pointer]:
+              - img [ref=e144]
+        - article "Прошлое QA 93" [ref=e145]:
+          - time [ref=e147]: 30 августа в 15:55 UTC+0
+          - heading "Прошлое QA 93" [level=2] [ref=e148]
+          - paragraph [ref=e149]: QA
+          - paragraph [ref=e150]: Вы организатор
+          - paragraph [ref=e151]: QA · Все аккаунты Dormly
+          - paragraph [ref=e152]: 0 участников
+          - generic [ref=e153]: Регистрация закрыта
+          - group [ref=e154]:
+            - generic "Описание" [ref=e155] [cursor=pointer]
+          - group [ref=e157]:
+            - button "Действия с мероприятием" [ref=e158] [cursor=pointer]:
+              - img [ref=e159]
+        - article "Прошлое QA 92" [ref=e160]:
+          - time [ref=e162]: 31 августа в 15:55 UTC+0
+          - heading "Прошлое QA 92" [level=2] [ref=e163]
+          - paragraph [ref=e164]: QA
+          - paragraph [ref=e165]: Вы организатор
+          - paragraph [ref=e166]: QA · Все аккаунты Dormly
+          - paragraph [ref=e167]: 0 участников
+          - generic [ref=e168]: Регистрация закрыта
+          - group [ref=e169]:
+            - generic "Описание" [ref=e170] [cursor=pointer]
+          - group [ref=e172]:
+            - button "Действия с мероприятием" [ref=e173] [cursor=pointer]:
+              - img [ref=e174]
+        - article "Прошлое QA 91" [ref=e175]:
+          - time [ref=e177]: 1 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 91" [level=2] [ref=e178]
+          - paragraph [ref=e179]: QA
+          - paragraph [ref=e180]: Вы организатор
+          - paragraph [ref=e181]: QA · Все аккаунты Dormly
+          - paragraph [ref=e182]: 0 участников
+          - generic [ref=e183]: Регистрация закрыта
+          - group [ref=e184]:
+            - generic "Описание" [ref=e185] [cursor=pointer]
+          - group [ref=e187]:
+            - button "Действия с мероприятием" [ref=e188] [cursor=pointer]:
+              - img [ref=e189]
+        - article "Прошлое QA 90" [ref=e190]:
+          - time [ref=e192]: 2 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 90" [level=2] [ref=e193]
+          - paragraph [ref=e194]: QA
+          - paragraph [ref=e195]: Вы организатор
+          - paragraph [ref=e196]: QA · Все аккаунты Dormly
+          - paragraph [ref=e197]: 0 участников
+          - generic [ref=e198]: Регистрация закрыта
+          - group [ref=e199]:
+            - generic "Описание" [ref=e200] [cursor=pointer]
+          - group [ref=e202]:
+            - button "Действия с мероприятием" [ref=e203] [cursor=pointer]:
+              - img [ref=e204]
+        - article "Прошлое QA 89" [ref=e205]:
+          - time [ref=e207]: 3 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 89" [level=2] [ref=e208]
+          - paragraph [ref=e209]: QA
+          - paragraph [ref=e210]: Вы организатор
+          - paragraph [ref=e211]: QA · Все аккаунты Dormly
+          - paragraph [ref=e212]: 0 участников
+          - generic [ref=e213]: Регистрация закрыта
+          - group [ref=e214]:
+            - generic "Описание" [ref=e215] [cursor=pointer]
+          - group [ref=e217]:
+            - button "Действия с мероприятием" [ref=e218] [cursor=pointer]:
+              - img [ref=e219]
+        - article "Прошлое QA 88" [ref=e220]:
+          - time [ref=e222]: 4 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 88" [level=2] [ref=e223]
+          - paragraph [ref=e224]: QA
+          - paragraph [ref=e225]: Вы организатор
+          - paragraph [ref=e226]: QA · Все аккаунты Dormly
+          - paragraph [ref=e227]: 0 участников
+          - generic [ref=e228]: Регистрация закрыта
+          - group [ref=e229]:
+            - generic "Описание" [ref=e230] [cursor=pointer]
+          - group [ref=e232]:
+            - button "Действия с мероприятием" [ref=e233] [cursor=pointer]:
+              - img [ref=e234]
+        - article "Прошлое QA 87" [ref=e235]:
+          - time [ref=e237]: 5 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 87" [level=2] [ref=e238]
+          - paragraph [ref=e239]: QA
+          - paragraph [ref=e240]: Вы организатор
+          - paragraph [ref=e241]: QA · Все аккаунты Dormly
+          - paragraph [ref=e242]: 0 участников
+          - generic [ref=e243]: Регистрация закрыта
+          - group [ref=e244]:
+            - generic "Описание" [ref=e245] [cursor=pointer]
+          - group [ref=e247]:
+            - button "Действия с мероприятием" [ref=e248] [cursor=pointer]:
+              - img [ref=e249]
+        - article "Прошлое QA 86" [ref=e250]:
+          - time [ref=e252]: 6 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 86" [level=2] [ref=e253]
+          - paragraph [ref=e254]: QA
+          - paragraph [ref=e255]: Вы организатор
+          - paragraph [ref=e256]: QA · Все аккаунты Dormly
+          - paragraph [ref=e257]: 0 участников
+          - generic [ref=e258]: Регистрация закрыта
+          - group [ref=e259]:
+            - generic "Описание" [ref=e260] [cursor=pointer]
+          - group [ref=e262]:
+            - button "Действия с мероприятием" [ref=e263] [cursor=pointer]:
+              - img [ref=e264]
+        - article "Прошлое QA 85" [ref=e265]:
+          - time [ref=e267]: 7 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 85" [level=2] [ref=e268]
+          - paragraph [ref=e269]: QA
+          - paragraph [ref=e270]: Вы организатор
+          - paragraph [ref=e271]: QA · Все аккаунты Dormly
+          - paragraph [ref=e272]: 0 участников
+          - generic [ref=e273]: Регистрация закрыта
+          - group [ref=e274]:
+            - generic "Описание" [ref=e275] [cursor=pointer]
+          - group [ref=e277]:
+            - button "Действия с мероприятием" [ref=e278] [cursor=pointer]:
+              - img [ref=e279]
+        - article "Прошлое QA 84" [ref=e280]:
+          - time [ref=e282]: 8 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 84" [level=2] [ref=e283]
+          - paragraph [ref=e284]: QA
+          - paragraph [ref=e285]: Вы организатор
+          - paragraph [ref=e286]: QA · Все аккаунты Dormly
+          - paragraph [ref=e287]: 0 участников
+          - generic [ref=e288]: Регистрация закрыта
+          - group [ref=e289]:
+            - generic "Описание" [ref=e290] [cursor=pointer]
+          - group [ref=e292]:
+            - button "Действия с мероприятием" [ref=e293] [cursor=pointer]:
+              - img [ref=e294]
+        - article "Прошлое QA 83" [ref=e295]:
+          - time [ref=e297]: 9 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 83" [level=2] [ref=e298]
+          - paragraph [ref=e299]: QA
+          - paragraph [ref=e300]: Вы организатор
+          - paragraph [ref=e301]: QA · Все аккаунты Dormly
+          - paragraph [ref=e302]: 0 участников
+          - generic [ref=e303]: Регистрация закрыта
+          - group [ref=e304]:
+            - generic "Описание" [ref=e305] [cursor=pointer]
+          - group [ref=e307]:
+            - button "Действия с мероприятием" [ref=e308] [cursor=pointer]:
+              - img [ref=e309]
+        - article "Прошлое QA 82" [ref=e310]:
+          - time [ref=e312]: 10 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 82" [level=2] [ref=e313]
+          - paragraph [ref=e314]: QA
+          - paragraph [ref=e315]: Вы организатор
+          - paragraph [ref=e316]: QA · Все аккаунты Dormly
+          - paragraph [ref=e317]: 0 участников
+          - generic [ref=e318]: Регистрация закрыта
+          - group [ref=e319]:
+            - generic "Описание" [ref=e320] [cursor=pointer]
+          - group [ref=e322]:
+            - button "Действия с мероприятием" [ref=e323] [cursor=pointer]:
+              - img [ref=e324]
+        - article "Прошлое QA 81" [ref=e325]:
+          - time [ref=e327]: 11 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 81" [level=2] [ref=e328]
+          - paragraph [ref=e329]: QA
+          - paragraph [ref=e330]: Вы организатор
+          - paragraph [ref=e331]: QA · Все аккаунты Dormly
+          - paragraph [ref=e332]: 0 участников
+          - generic [ref=e333]: Регистрация закрыта
+          - group [ref=e334]:
+            - generic "Описание" [ref=e335] [cursor=pointer]
+          - group [ref=e337]:
+            - button "Действия с мероприятием" [ref=e338] [cursor=pointer]:
+              - img [ref=e339]
+        - article "Прошлое QA 80" [ref=e340]:
+          - time [ref=e342]: 12 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 80" [level=2] [ref=e343]
+          - paragraph [ref=e344]: QA
+          - paragraph [ref=e345]: Вы организатор
+          - paragraph [ref=e346]: QA · Все аккаунты Dormly
+          - paragraph [ref=e347]: 0 участников
+          - generic [ref=e348]: Регистрация закрыта
+          - group [ref=e349]:
+            - generic "Описание" [ref=e350] [cursor=pointer]
+          - group [ref=e352]:
+            - button "Действия с мероприятием" [ref=e353] [cursor=pointer]:
+              - img [ref=e354]
+        - article "Прошлое QA 79" [ref=e355]:
+          - time [ref=e357]: 13 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 79" [level=2] [ref=e358]
+          - paragraph [ref=e359]: QA
+          - paragraph [ref=e360]: Вы организатор
+          - paragraph [ref=e361]: QA · Все аккаунты Dormly
+          - paragraph [ref=e362]: 0 участников
+          - generic [ref=e363]: Регистрация закрыта
+          - group [ref=e364]:
+            - generic "Описание" [ref=e365] [cursor=pointer]
+          - group [ref=e367]:
+            - button "Действия с мероприятием" [ref=e368] [cursor=pointer]:
+              - img [ref=e369]
+        - article "Прошлое QA 78" [ref=e370]:
+          - time [ref=e372]: 14 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 78" [level=2] [ref=e373]
+          - paragraph [ref=e374]: QA
+          - paragraph [ref=e375]: Вы организатор
+          - paragraph [ref=e376]: QA · Все аккаунты Dormly
+          - paragraph [ref=e377]: 0 участников
+          - generic [ref=e378]: Регистрация закрыта
+          - group [ref=e379]:
+            - generic "Описание" [ref=e380] [cursor=pointer]
+          - group [ref=e382]:
+            - button "Действия с мероприятием" [ref=e383] [cursor=pointer]:
+              - img [ref=e384]
+        - article "Прошлое QA 77" [ref=e385]:
+          - time [ref=e387]: 15 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 77" [level=2] [ref=e388]
+          - paragraph [ref=e389]: QA
+          - paragraph [ref=e390]: Вы организатор
+          - paragraph [ref=e391]: QA · Все аккаунты Dormly
+          - paragraph [ref=e392]: 0 участников
+          - generic [ref=e393]: Регистрация закрыта
+          - group [ref=e394]:
+            - generic "Описание" [ref=e395] [cursor=pointer]
+          - group [ref=e397]:
+            - button "Действия с мероприятием" [ref=e398] [cursor=pointer]:
+              - img [ref=e399]
+        - article "Прошлое QA 76" [ref=e400]:
+          - time [ref=e402]: 16 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 76" [level=2] [ref=e403]
+          - paragraph [ref=e404]: QA
+          - paragraph [ref=e405]: Вы организатор
+          - paragraph [ref=e406]: QA · Все аккаунты Dormly
+          - paragraph [ref=e407]: 0 участников
+          - generic [ref=e408]: Регистрация закрыта
+          - group [ref=e409]:
+            - generic "Описание" [ref=e410] [cursor=pointer]
+          - group [ref=e412]:
+            - button "Действия с мероприятием" [ref=e413] [cursor=pointer]:
+              - img [ref=e414]
+        - article "Прошлое QA 75" [ref=e415]:
+          - time [ref=e417]: 17 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 75" [level=2] [ref=e418]
+          - paragraph [ref=e419]: QA
+          - paragraph [ref=e420]: Вы организатор
+          - paragraph [ref=e421]: QA · Все аккаунты Dormly
+          - paragraph [ref=e422]: 0 участников
+          - generic [ref=e423]: Регистрация закрыта
+          - group [ref=e424]:
+            - generic "Описание" [ref=e425] [cursor=pointer]
+          - group [ref=e427]:
+            - button "Действия с мероприятием" [ref=e428] [cursor=pointer]:
+              - img [ref=e429]
+        - article "Прошлое QA 74" [ref=e430]:
+          - time [ref=e432]: 18 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 74" [level=2] [ref=e433]
+          - paragraph [ref=e434]: QA
+          - paragraph [ref=e435]: Вы организатор
+          - paragraph [ref=e436]: QA · Все аккаунты Dormly
+          - paragraph [ref=e437]: 0 участников
+          - generic [ref=e438]: Регистрация закрыта
+          - group [ref=e439]:
+            - generic "Описание" [ref=e440] [cursor=pointer]
+          - group [ref=e442]:
+            - button "Действия с мероприятием" [ref=e443] [cursor=pointer]:
+              - img [ref=e444]
+        - article "Прошлое QA 73" [ref=e445]:
+          - time [ref=e447]: 19 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 73" [level=2] [ref=e448]
+          - paragraph [ref=e449]: QA
+          - paragraph [ref=e450]: Вы организатор
+          - paragraph [ref=e451]: QA · Все аккаунты Dormly
+          - paragraph [ref=e452]: 0 участников
+          - generic [ref=e453]: Регистрация закрыта
+          - group [ref=e454]:
+            - generic "Описание" [ref=e455] [cursor=pointer]
+          - group [ref=e457]:
+            - button "Действия с мероприятием" [ref=e458] [cursor=pointer]:
+              - img [ref=e459]
+        - article "Прошлое QA 72" [ref=e460]:
+          - time [ref=e462]: 20 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 72" [level=2] [ref=e463]
+          - paragraph [ref=e464]: QA
+          - paragraph [ref=e465]: Вы организатор
+          - paragraph [ref=e466]: QA · Все аккаунты Dormly
+          - paragraph [ref=e467]: 0 участников
+          - generic [ref=e468]: Регистрация закрыта
+          - group [ref=e469]:
+            - generic "Описание" [ref=e470] [cursor=pointer]
+          - group [ref=e472]:
+            - button "Действия с мероприятием" [ref=e473] [cursor=pointer]:
+              - img [ref=e474]
+        - article "Прошлое QA 71" [ref=e475]:
+          - time [ref=e477]: 21 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 71" [level=2] [ref=e478]
+          - paragraph [ref=e479]: QA
+          - paragraph [ref=e480]: Вы организатор
+          - paragraph [ref=e481]: QA · Все аккаунты Dormly
+          - paragraph [ref=e482]: 0 участников
+          - generic [ref=e483]: Регистрация закрыта
+          - group [ref=e484]:
+            - generic "Описание" [ref=e485] [cursor=pointer]
+          - group [ref=e487]:
+            - button "Действия с мероприятием" [ref=e488] [cursor=pointer]:
+              - img [ref=e489]
+        - article "Прошлое QA 70" [ref=e490]:
+          - time [ref=e492]: 22 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 70" [level=2] [ref=e493]
+          - paragraph [ref=e494]: QA
+          - paragraph [ref=e495]: Вы организатор
+          - paragraph [ref=e496]: QA · Все аккаунты Dormly
+          - paragraph [ref=e497]: 0 участников
+          - generic [ref=e498]: Регистрация закрыта
+          - group [ref=e499]:
+            - generic "Описание" [ref=e500] [cursor=pointer]
+          - group [ref=e502]:
+            - button "Действия с мероприятием" [ref=e503] [cursor=pointer]:
+              - img [ref=e504]
+        - article "Прошлое QA 69" [ref=e505]:
+          - time [ref=e507]: 23 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 69" [level=2] [ref=e508]
+          - paragraph [ref=e509]: QA
+          - paragraph [ref=e510]: Вы организатор
+          - paragraph [ref=e511]: QA · Все аккаунты Dormly
+          - paragraph [ref=e512]: 0 участников
+          - generic [ref=e513]: Регистрация закрыта
+          - group [ref=e514]:
+            - generic "Описание" [ref=e515] [cursor=pointer]
+          - group [ref=e517]:
+            - button "Действия с мероприятием" [ref=e518] [cursor=pointer]:
+              - img [ref=e519]
+        - article "Прошлое QA 68" [ref=e520]:
+          - time [ref=e522]: 24 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 68" [level=2] [ref=e523]
+          - paragraph [ref=e524]: QA
+          - paragraph [ref=e525]: Вы организатор
+          - paragraph [ref=e526]: QA · Все аккаунты Dormly
+          - paragraph [ref=e527]: 0 участников
+          - generic [ref=e528]: Регистрация закрыта
+          - group [ref=e529]:
+            - generic "Описание" [ref=e530] [cursor=pointer]
+          - group [ref=e532]:
+            - button "Действия с мероприятием" [ref=e533] [cursor=pointer]:
+              - img [ref=e534]
+        - article "Прошлое QA 67" [ref=e535]:
+          - time [ref=e537]: 25 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 67" [level=2] [ref=e538]
+          - paragraph [ref=e539]: QA
+          - paragraph [ref=e540]: Вы организатор
+          - paragraph [ref=e541]: QA · Все аккаунты Dormly
+          - paragraph [ref=e542]: 0 участников
+          - generic [ref=e543]: Регистрация закрыта
+          - group [ref=e544]:
+            - generic "Описание" [ref=e545] [cursor=pointer]
+          - group [ref=e547]:
+            - button "Действия с мероприятием" [ref=e548] [cursor=pointer]:
+              - img [ref=e549]
+        - article "Прошлое QA 66" [ref=e550]:
+          - time [ref=e552]: 26 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 66" [level=2] [ref=e553]
+          - paragraph [ref=e554]: QA
+          - paragraph [ref=e555]: Вы организатор
+          - paragraph [ref=e556]: QA · Все аккаунты Dormly
+          - paragraph [ref=e557]: 0 участников
+          - generic [ref=e558]: Регистрация закрыта
+          - group [ref=e559]:
+            - generic "Описание" [ref=e560] [cursor=pointer]
+          - group [ref=e562]:
+            - button "Действия с мероприятием" [ref=e563] [cursor=pointer]:
+              - img [ref=e564]
+        - article "Прошлое QA 65" [ref=e565]:
+          - time [ref=e567]: 27 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 65" [level=2] [ref=e568]
+          - paragraph [ref=e569]: QA
+          - paragraph [ref=e570]: Вы организатор
+          - paragraph [ref=e571]: QA · Все аккаунты Dormly
+          - paragraph [ref=e572]: 0 участников
+          - generic [ref=e573]: Регистрация закрыта
+          - group [ref=e574]:
+            - generic "Описание" [ref=e575] [cursor=pointer]
+          - group [ref=e577]:
+            - button "Действия с мероприятием" [ref=e578] [cursor=pointer]:
+              - img [ref=e579]
+        - article "Прошлое QA 64" [ref=e580]:
+          - time [ref=e582]: 28 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 64" [level=2] [ref=e583]
+          - paragraph [ref=e584]: QA
+          - paragraph [ref=e585]: Вы организатор
+          - paragraph [ref=e586]: QA · Все аккаунты Dormly
+          - paragraph [ref=e587]: 0 участников
+          - generic [ref=e588]: Регистрация закрыта
+          - group [ref=e589]:
+            - generic "Описание" [ref=e590] [cursor=pointer]
+          - group [ref=e592]:
+            - button "Действия с мероприятием" [ref=e593] [cursor=pointer]:
+              - img [ref=e594]
+        - article "Прошлое QA 63" [ref=e595]:
+          - time [ref=e597]: 29 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 63" [level=2] [ref=e598]
+          - paragraph [ref=e599]: QA
+          - paragraph [ref=e600]: Вы организатор
+          - paragraph [ref=e601]: QA · Все аккаунты Dormly
+          - paragraph [ref=e602]: 0 участников
+          - generic [ref=e603]: Регистрация закрыта
+          - group [ref=e604]:
+            - generic "Описание" [ref=e605] [cursor=pointer]
+          - group [ref=e607]:
+            - button "Действия с мероприятием" [ref=e608] [cursor=pointer]:
+              - img [ref=e609]
+        - article "Прошлое QA 62" [ref=e610]:
+          - time [ref=e612]: 30 сентября в 15:55 UTC+0
+          - heading "Прошлое QA 62" [level=2] [ref=e613]
+          - paragraph [ref=e614]: QA
+          - paragraph [ref=e615]: Вы организатор
+          - paragraph [ref=e616]: QA · Все аккаунты Dormly
+          - paragraph [ref=e617]: 0 участников
+          - generic [ref=e618]: Регистрация закрыта
+          - group [ref=e619]:
+            - generic "Описание" [ref=e620] [cursor=pointer]
+          - group [ref=e622]:
+            - button "Действия с мероприятием" [ref=e623] [cursor=pointer]:
+              - img [ref=e624]
+        - article "Прошлое QA 61" [ref=e625]:
+          - time [ref=e627]: 1 октября в 15:55 UTC+0
+          - heading "Прошлое QA 61" [level=2] [ref=e628]
+          - paragraph [ref=e629]: QA
+          - paragraph [ref=e630]: Вы организатор
+          - paragraph [ref=e631]: QA · Все аккаунты Dormly
+          - paragraph [ref=e632]: 0 участников
+          - generic [ref=e633]: Регистрация закрыта
+          - group [ref=e634]:
+            - generic "Описание" [ref=e635] [cursor=pointer]
+          - group [ref=e637]:
+            - button "Действия с мероприятием" [ref=e638] [cursor=pointer]:
+              - img [ref=e639]
+        - article "Прошлое QA 60" [ref=e640]:
+          - time [ref=e642]: 2 октября в 15:55 UTC+0
+          - heading "Прошлое QA 60" [level=2] [ref=e643]
+          - paragraph [ref=e644]: QA
+          - paragraph [ref=e645]: Вы организатор
+          - paragraph [ref=e646]: QA · Все аккаунты Dormly
+          - paragraph [ref=e647]: 0 участников
+          - generic [ref=e648]: Регистрация закрыта
+          - group [ref=e649]:
+            - generic "Описание" [ref=e650] [cursor=pointer]
+          - group [ref=e652]:
+            - button "Действия с мероприятием" [ref=e653] [cursor=pointer]:
+              - img [ref=e654]
+        - article "Прошлое QA 59" [ref=e655]:
+          - time [ref=e657]: 3 октября в 15:55 UTC+0
+          - heading "Прошлое QA 59" [level=2] [ref=e658]
+          - paragraph [ref=e659]: QA
+          - paragraph [ref=e660]: Вы организатор
+          - paragraph [ref=e661]: QA · Все аккаунты Dormly
+          - paragraph [ref=e662]: 0 участников
+          - generic [ref=e663]: Регистрация закрыта
+          - group [ref=e664]:
+            - generic "Описание" [ref=e665] [cursor=pointer]
+          - group [ref=e667]:
+            - button "Действия с мероприятием" [ref=e668] [cursor=pointer]:
+              - img [ref=e669]
+        - article "Прошлое QA 58" [ref=e670]:
+          - time [ref=e672]: 4 октября в 15:55 UTC+0
+          - heading "Прошлое QA 58" [level=2] [ref=e673]
+          - paragraph [ref=e674]: QA
+          - paragraph [ref=e675]: Вы организатор
+          - paragraph [ref=e676]: QA · Все аккаунты Dormly
+          - paragraph [ref=e677]: 0 участников
+          - generic [ref=e678]: Регистрация закрыта
+          - group [ref=e679]:
+            - generic "Описание" [ref=e680] [cursor=pointer]
+          - group [ref=e682]:
+            - button "Действия с мероприятием" [ref=e683] [cursor=pointer]:
+              - img [ref=e684]
+        - article "Прошлое QA 57" [ref=e685]:
+          - time [ref=e687]: 5 октября в 15:55 UTC+0
+          - heading "Прошлое QA 57" [level=2] [ref=e688]
+          - paragraph [ref=e689]: QA
+          - paragraph [ref=e690]: Вы организатор
+          - paragraph [ref=e691]: QA · Все аккаунты Dormly
+          - paragraph [ref=e692]: 0 участников
+          - generic [ref=e693]: Регистрация закрыта
+          - group [ref=e694]:
+            - generic "Описание" [ref=e695] [cursor=pointer]
+          - group [ref=e697]:
+            - button "Действия с мероприятием" [ref=e698] [cursor=pointer]:
+              - img [ref=e699]
+        - article "Прошлое QA 56" [ref=e700]:
+          - time [ref=e702]: 6 октября в 15:55 UTC+0
+          - heading "Прошлое QA 56" [level=2] [ref=e703]
+          - paragraph [ref=e704]: QA
+          - paragraph [ref=e705]: Вы организатор
+          - paragraph [ref=e706]: QA · Все аккаунты Dormly
+          - paragraph [ref=e707]: 0 участников
+          - generic [ref=e708]: Регистрация закрыта
+          - group [ref=e709]:
+            - generic "Описание" [ref=e710] [cursor=pointer]
+          - group [ref=e712]:
+            - button "Действия с мероприятием" [ref=e713] [cursor=pointer]:
+              - img [ref=e714]
+        - article "Прошлое QA 55" [ref=e715]:
+          - time [ref=e717]: 7 октября в 15:55 UTC+0
+          - heading "Прошлое QA 55" [level=2] [ref=e718]
+          - paragraph [ref=e719]: QA
+          - paragraph [ref=e720]: Вы организатор
+          - paragraph [ref=e721]: QA · Все аккаунты Dormly
+          - paragraph [ref=e722]: 0 участников
+          - generic [ref=e723]: Регистрация закрыта
+          - group [ref=e724]:
+            - generic "Описание" [ref=e725] [cursor=pointer]
+          - group [ref=e727]:
+            - button "Действия с мероприятием" [ref=e728] [cursor=pointer]:
+              - img [ref=e729]
+        - article "Прошлое QA 54" [ref=e730]:
+          - time [ref=e732]: 8 октября в 15:55 UTC+0
+          - heading "Прошлое QA 54" [level=2] [ref=e733]
+          - paragraph [ref=e734]: QA
+          - paragraph [ref=e735]: Вы организатор
+          - paragraph [ref=e736]: QA · Все аккаунты Dormly
+          - paragraph [ref=e737]: 0 участников
+          - generic [ref=e738]: Регистрация закрыта
+          - group [ref=e739]:
+            - generic "Описание" [ref=e740] [cursor=pointer]
+          - group [ref=e742]:
+            - button "Действия с мероприятием" [ref=e743] [cursor=pointer]:
+              - img [ref=e744]
+        - article "Прошлое QA 53" [ref=e745]:
+          - time [ref=e747]: 9 октября в 15:55 UTC+0
+          - heading "Прошлое QA 53" [level=2] [ref=e748]
+          - paragraph [ref=e749]: QA
+          - paragraph [ref=e750]: Вы организатор
+          - paragraph [ref=e751]: QA · Все аккаунты Dormly
+          - paragraph [ref=e752]: 0 участников
+          - generic [ref=e753]: Регистрация закрыта
+          - group [ref=e754]:
+            - generic "Описание" [ref=e755] [cursor=pointer]
+          - group [ref=e757]:
+            - button "Действия с мероприятием" [ref=e758] [cursor=pointer]:
+              - img [ref=e759]
+        - article "Прошлое QA 52" [ref=e760]:
+          - time [ref=e762]: 10 октября в 15:55 UTC+0
+          - heading "Прошлое QA 52" [level=2] [ref=e763]
+          - paragraph [ref=e764]: QA
+          - paragraph [ref=e765]: Вы организатор
+          - paragraph [ref=e766]: QA · Все аккаунты Dormly
+          - paragraph [ref=e767]: 0 участников
+          - generic [ref=e768]: Регистрация закрыта
+          - group [ref=e769]:
+            - generic "Описание" [ref=e770] [cursor=pointer]
+          - group [ref=e772]:
+            - button "Действия с мероприятием" [ref=e773] [cursor=pointer]:
+              - img [ref=e774]
+        - article "Прошлое QA 51" [ref=e775]:
+          - time [ref=e777]: 11 октября в 15:55 UTC+0
+          - heading "Прошлое QA 51" [level=2] [ref=e778]
+          - paragraph [ref=e779]: QA
+          - paragraph [ref=e780]: Вы организатор
+          - paragraph [ref=e781]: QA · Все аккаунты Dormly
+          - paragraph [ref=e782]: 0 участников
+          - generic [ref=e783]: Регистрация закрыта
+          - group [ref=e784]:
+            - generic "Описание" [ref=e785] [cursor=pointer]
+          - group [ref=e787]:
+            - button "Действия с мероприятием" [ref=e788] [cursor=pointer]:
+              - img [ref=e789]
+        - article "Прошлое QA 50" [ref=e790]:
+          - time [ref=e792]: 12 октября в 15:55 UTC+0
+          - heading "Прошлое QA 50" [level=2] [ref=e793]
+          - paragraph [ref=e794]: QA
+          - paragraph [ref=e795]: Вы организатор
+          - paragraph [ref=e796]: QA · Все аккаунты Dormly
+          - paragraph [ref=e797]: 0 участников
+          - generic [ref=e798]: Регистрация закрыта
+          - group [ref=e799]:
+            - generic "Описание" [ref=e800] [cursor=pointer]
+          - group [ref=e802]:
+            - button "Действия с мероприятием" [ref=e803] [cursor=pointer]:
+              - img [ref=e804]
+        - article "Прошлое QA 49" [ref=e805]:
+          - time [ref=e807]: 13 октября в 15:55 UTC+0
+          - heading "Прошлое QA 49" [level=2] [ref=e808]
+          - paragraph [ref=e809]: QA
+          - paragraph [ref=e810]: Вы организатор
+          - paragraph [ref=e811]: QA · Все аккаунты Dormly
+          - paragraph [ref=e812]: 0 участников
+          - generic [ref=e813]: Регистрация закрыта
+          - group [ref=e814]:
+            - generic "Описание" [ref=e815] [cursor=pointer]
+          - group [ref=e817]:
+            - button "Действия с мероприятием" [ref=e818] [cursor=pointer]:
+              - img [ref=e819]
+        - article "Прошлое QA 48" [ref=e820]:
+          - time [ref=e822]: 14 октября в 15:55 UTC+0
+          - heading "Прошлое QA 48" [level=2] [ref=e823]
+          - paragraph [ref=e824]: QA
+          - paragraph [ref=e825]: Вы организатор
+          - paragraph [ref=e826]: QA · Все аккаунты Dormly
+          - paragraph [ref=e827]: 0 участников
+          - generic [ref=e828]: Регистрация закрыта
+          - group [ref=e829]:
+            - generic "Описание" [ref=e830] [cursor=pointer]
+          - group [ref=e832]:
+            - button "Действия с мероприятием" [ref=e833] [cursor=pointer]:
+              - img [ref=e834]
+        - article "Прошлое QA 47" [ref=e835]:
+          - time [ref=e837]: 15 октября в 15:55 UTC+0
+          - heading "Прошлое QA 47" [level=2] [ref=e838]
+          - paragraph [ref=e839]: QA
+          - paragraph [ref=e840]: Вы организатор
+          - paragraph [ref=e841]: QA · Все аккаунты Dormly
+          - paragraph [ref=e842]: 0 участников
+          - generic [ref=e843]: Регистрация закрыта
+          - group [ref=e844]:
+            - generic "Описание" [ref=e845] [cursor=pointer]
+          - group [ref=e847]:
+            - button "Действия с мероприятием" [ref=e848] [cursor=pointer]:
+              - img [ref=e849]
+        - article "Прошлое QA 46" [ref=e850]:
+          - time [ref=e852]: 16 октября в 15:55 UTC+0
+          - heading "Прошлое QA 46" [level=2] [ref=e853]
+          - paragraph [ref=e854]: QA
+          - paragraph [ref=e855]: Вы организатор
+          - paragraph [ref=e856]: QA · Все аккаунты Dormly
+          - paragraph [ref=e857]: 0 участников
+          - generic [ref=e858]: Регистрация закрыта
+          - group [ref=e859]:
+            - generic "Описание" [ref=e860] [cursor=pointer]
+          - group [ref=e862]:
+            - button "Действия с мероприятием" [ref=e863] [cursor=pointer]:
+              - img [ref=e864]
+        - article "Прошлое QA 45" [ref=e865]:
+          - time [ref=e867]: 17 октября в 15:55 UTC+0
+          - heading "Прошлое QA 45" [level=2] [ref=e868]
+          - paragraph [ref=e869]: QA
+          - paragraph [ref=e870]: Вы организатор
+          - paragraph [ref=e871]: QA · Все аккаунты Dormly
+          - paragraph [ref=e872]: 0 участников
+          - generic [ref=e873]: Регистрация закрыта
+          - group [ref=e874]:
+            - generic "Описание" [ref=e875] [cursor=pointer]
+          - group [ref=e877]:
+            - button "Действия с мероприятием" [ref=e878] [cursor=pointer]:
+              - img [ref=e879]
+        - article "Прошлое QA 44" [ref=e880]:
+          - time [ref=e882]: 18 октября в 15:55 UTC+0
+          - heading "Прошлое QA 44" [level=2] [ref=e883]
+          - paragraph [ref=e884]: QA
+          - paragraph [ref=e885]: Вы организатор
+          - paragraph [ref=e886]: QA · Все аккаунты Dormly
+          - paragraph [ref=e887]: 0 участников
+          - generic [ref=e888]: Регистрация закрыта
+          - group [ref=e889]:
+            - generic "Описание" [ref=e890] [cursor=pointer]
+          - group [ref=e892]:
+            - button "Действия с мероприятием" [ref=e893] [cursor=pointer]:
+              - img [ref=e894]
+        - article "Прошлое QA 43" [ref=e895]:
+          - time [ref=e897]: 19 октября в 15:55 UTC+0
+          - heading "Прошлое QA 43" [level=2] [ref=e898]
+          - paragraph [ref=e899]: QA
+          - paragraph [ref=e900]: Вы организатор
+          - paragraph [ref=e901]: QA · Все аккаунты Dormly
+          - paragraph [ref=e902]: 0 участников
+          - generic [ref=e903]: Регистрация закрыта
+          - group [ref=e904]:
+            - generic "Описание" [ref=e905] [cursor=pointer]
+          - group [ref=e907]:
+            - button "Действия с мероприятием" [ref=e908] [cursor=pointer]:
+              - img [ref=e909]
+        - article "Прошлое QA 42" [ref=e910]:
+          - time [ref=e912]: 20 октября в 15:55 UTC+0
+          - heading "Прошлое QA 42" [level=2] [ref=e913]
+          - paragraph [ref=e914]: QA
+          - paragraph [ref=e915]: Вы организатор
+          - paragraph [ref=e916]: QA · Все аккаунты Dormly
+          - paragraph [ref=e917]: 0 участников
+          - generic [ref=e918]: Регистрация закрыта
+          - group [ref=e919]:
+            - generic "Описание" [ref=e920] [cursor=pointer]
+          - group [ref=e922]:
+            - button "Действия с мероприятием" [ref=e923] [cursor=pointer]:
+              - img [ref=e924]
+        - article "Прошлое QA 41" [ref=e925]:
+          - time [ref=e927]: 21 октября в 15:55 UTC+0
+          - heading "Прошлое QA 41" [level=2] [ref=e928]
+          - paragraph [ref=e929]: QA
+          - paragraph [ref=e930]: Вы организатор
+          - paragraph [ref=e931]: QA · Все аккаунты Dormly
+          - paragraph [ref=e932]: 0 участников
+          - generic [ref=e933]: Регистрация закрыта
+          - group [ref=e934]:
+            - generic "Описание" [ref=e935] [cursor=pointer]
+          - group [ref=e937]:
+            - button "Действия с мероприятием" [ref=e938] [cursor=pointer]:
+              - img [ref=e939]
+        - article "Прошлое QA 40" [ref=e940]:
+          - time [ref=e942]: 22 октября в 15:55 UTC+0
+          - heading "Прошлое QA 40" [level=2] [ref=e943]
+          - paragraph [ref=e944]: QA
+          - paragraph [ref=e945]: Вы организатор
+          - paragraph [ref=e946]: QA · Все аккаунты Dormly
+          - paragraph [ref=e947]: 0 участников
+          - generic [ref=e948]: Регистрация закрыта
+          - group [ref=e949]:
+            - generic "Описание" [ref=e950] [cursor=pointer]
+          - group [ref=e952]:
+            - button "Действия с мероприятием" [ref=e953] [cursor=pointer]:
+              - img [ref=e954]
+        - article "Прошлое QA 39" [ref=e955]:
+          - time [ref=e957]: 23 октября в 15:55 UTC+0
+          - heading "Прошлое QA 39" [level=2] [ref=e958]
+          - paragraph [ref=e959]: QA
+          - paragraph [ref=e960]: Вы организатор
+          - paragraph [ref=e961]: QA · Все аккаунты Dormly
+          - paragraph [ref=e962]: 0 участников
+          - generic [ref=e963]: Регистрация закрыта
+          - group [ref=e964]:
+            - generic "Описание" [ref=e965] [cursor=pointer]
+          - group [ref=e967]:
+            - button "Действия с мероприятием" [ref=e968] [cursor=pointer]:
+              - img [ref=e969]
+        - article "Прошлое QA 38" [ref=e970]:
+          - time [ref=e972]: 24 октября в 15:55 UTC+0
+          - heading "Прошлое QA 38" [level=2] [ref=e973]
+          - paragraph [ref=e974]: QA
+          - paragraph [ref=e975]: Вы организатор
+          - paragraph [ref=e976]: QA · Все аккаунты Dormly
+          - paragraph [ref=e977]: 0 участников
+          - generic [ref=e978]: Регистрация закрыта
+          - group [ref=e979]:
+            - generic "Описание" [ref=e980] [cursor=pointer]
+          - group [ref=e982]:
+            - button "Действия с мероприятием" [ref=e983] [cursor=pointer]:
+              - img [ref=e984]
+        - article "Прошлое QA 37" [ref=e985]:
+          - time [ref=e987]: 25 октября в 15:55 UTC+0
+          - heading "Прошлое QA 37" [level=2] [ref=e988]
+          - paragraph [ref=e989]: QA
+          - paragraph [ref=e990]: Вы организатор
+          - paragraph [ref=e991]: QA · Все аккаунты Dormly
+          - paragraph [ref=e992]: 0 участников
+          - generic [ref=e993]: Регистрация закрыта
+          - group [ref=e994]:
+            - generic "Описание" [ref=e995] [cursor=pointer]
+          - group [ref=e997]:
+            - button "Действия с мероприятием" [ref=e998] [cursor=pointer]:
+              - img [ref=e999]
+        - article "Прошлое QA 36" [ref=e1000]:
+          - time [ref=e1002]: 26 октября в 15:55 UTC+0
+          - heading "Прошлое QA 36" [level=2] [ref=e1003]
+          - paragraph [ref=e1004]: QA
+          - paragraph [ref=e1005]: Вы организатор
+          - paragraph [ref=e1006]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1007]: 0 участников
+          - generic [ref=e1008]: Регистрация закрыта
+          - group [ref=e1009]:
+            - generic "Описание" [ref=e1010] [cursor=pointer]
+          - group [ref=e1012]:
+            - button "Действия с мероприятием" [ref=e1013] [cursor=pointer]:
+              - img [ref=e1014]
+        - article "Прошлое QA 35" [ref=e1015]:
+          - time [ref=e1017]: 27 октября в 15:55 UTC+0
+          - heading "Прошлое QA 35" [level=2] [ref=e1018]
+          - paragraph [ref=e1019]: QA
+          - paragraph [ref=e1020]: Вы организатор
+          - paragraph [ref=e1021]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1022]: 0 участников
+          - generic [ref=e1023]: Регистрация закрыта
+          - group [ref=e1024]:
+            - generic "Описание" [ref=e1025] [cursor=pointer]
+          - group [ref=e1027]:
+            - button "Действия с мероприятием" [ref=e1028] [cursor=pointer]:
+              - img [ref=e1029]
+        - article "Прошлое QA 34" [ref=e1030]:
+          - time [ref=e1032]: 28 октября в 15:55 UTC+0
+          - heading "Прошлое QA 34" [level=2] [ref=e1033]
+          - paragraph [ref=e1034]: QA
+          - paragraph [ref=e1035]: Вы организатор
+          - paragraph [ref=e1036]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1037]: 0 участников
+          - generic [ref=e1038]: Регистрация закрыта
+          - group [ref=e1039]:
+            - generic "Описание" [ref=e1040] [cursor=pointer]
+          - group [ref=e1042]:
+            - button "Действия с мероприятием" [ref=e1043] [cursor=pointer]:
+              - img [ref=e1044]
+        - article "Прошлое QA 33" [ref=e1045]:
+          - time [ref=e1047]: 29 октября в 15:55 UTC+0
+          - heading "Прошлое QA 33" [level=2] [ref=e1048]
+          - paragraph [ref=e1049]: QA
+          - paragraph [ref=e1050]: Вы организатор
+          - paragraph [ref=e1051]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1052]: 0 участников
+          - generic [ref=e1053]: Регистрация закрыта
+          - group [ref=e1054]:
+            - generic "Описание" [ref=e1055] [cursor=pointer]
+          - group [ref=e1057]:
+            - button "Действия с мероприятием" [ref=e1058] [cursor=pointer]:
+              - img [ref=e1059]
+        - article "Прошлое QA 32" [ref=e1060]:
+          - time [ref=e1062]: 30 октября в 15:55 UTC+0
+          - heading "Прошлое QA 32" [level=2] [ref=e1063]
+          - paragraph [ref=e1064]: QA
+          - paragraph [ref=e1065]: Вы организатор
+          - paragraph [ref=e1066]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1067]: 0 участников
+          - generic [ref=e1068]: Регистрация закрыта
+          - group [ref=e1069]:
+            - generic "Описание" [ref=e1070] [cursor=pointer]
+          - group [ref=e1072]:
+            - button "Действия с мероприятием" [ref=e1073] [cursor=pointer]:
+              - img [ref=e1074]
+        - article "Прошлое QA 31" [ref=e1075]:
+          - time [ref=e1077]: 31 октября в 15:55 UTC+0
+          - heading "Прошлое QA 31" [level=2] [ref=e1078]
+          - paragraph [ref=e1079]: QA
+          - paragraph [ref=e1080]: Вы организатор
+          - paragraph [ref=e1081]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1082]: 0 участников
+          - generic [ref=e1083]: Регистрация закрыта
+          - group [ref=e1084]:
+            - generic "Описание" [ref=e1085] [cursor=pointer]
+          - group [ref=e1087]:
+            - button "Действия с мероприятием" [ref=e1088] [cursor=pointer]:
+              - img [ref=e1089]
+        - article "Прошлое QA 30" [ref=e1090]:
+          - time [ref=e1092]: 1 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 30" [level=2] [ref=e1093]
+          - paragraph [ref=e1094]: QA
+          - paragraph [ref=e1095]: Вы организатор
+          - paragraph [ref=e1096]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1097]: 0 участников
+          - generic [ref=e1098]: Регистрация закрыта
+          - group [ref=e1099]:
+            - generic "Описание" [ref=e1100] [cursor=pointer]
+          - group [ref=e1102]:
+            - button "Действия с мероприятием" [ref=e1103] [cursor=pointer]:
+              - img [ref=e1104]
+        - article "Прошлое QA 29" [ref=e1105]:
+          - time [ref=e1107]: 2 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 29" [level=2] [ref=e1108]
+          - paragraph [ref=e1109]: QA
+          - paragraph [ref=e1110]: Вы организатор
+          - paragraph [ref=e1111]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1112]: 0 участников
+          - generic [ref=e1113]: Регистрация закрыта
+          - group [ref=e1114]:
+            - generic "Описание" [ref=e1115] [cursor=pointer]
+          - group [ref=e1117]:
+            - button "Действия с мероприятием" [ref=e1118] [cursor=pointer]:
+              - img [ref=e1119]
+        - article "Прошлое QA 28" [ref=e1120]:
+          - time [ref=e1122]: 3 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 28" [level=2] [ref=e1123]
+          - paragraph [ref=e1124]: QA
+          - paragraph [ref=e1125]: Вы организатор
+          - paragraph [ref=e1126]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1127]: 0 участников
+          - generic [ref=e1128]: Регистрация закрыта
+          - group [ref=e1129]:
+            - generic "Описание" [ref=e1130] [cursor=pointer]
+          - group [ref=e1132]:
+            - button "Действия с мероприятием" [ref=e1133] [cursor=pointer]:
+              - img [ref=e1134]
+        - article "Прошлое QA 27" [ref=e1135]:
+          - time [ref=e1137]: 4 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 27" [level=2] [ref=e1138]
+          - paragraph [ref=e1139]: QA
+          - paragraph [ref=e1140]: Вы организатор
+          - paragraph [ref=e1141]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1142]: 0 участников
+          - generic [ref=e1143]: Регистрация закрыта
+          - group [ref=e1144]:
+            - generic "Описание" [ref=e1145] [cursor=pointer]
+          - group [ref=e1147]:
+            - button "Действия с мероприятием" [ref=e1148] [cursor=pointer]:
+              - img [ref=e1149]
+        - article "Прошлое QA 26" [ref=e1150]:
+          - time [ref=e1152]: 5 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 26" [level=2] [ref=e1153]
+          - paragraph [ref=e1154]: QA
+          - paragraph [ref=e1155]: Вы организатор
+          - paragraph [ref=e1156]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1157]: 0 участников
+          - generic [ref=e1158]: Регистрация закрыта
+          - group [ref=e1159]:
+            - generic "Описание" [ref=e1160] [cursor=pointer]
+          - group [ref=e1162]:
+            - button "Действия с мероприятием" [ref=e1163] [cursor=pointer]:
+              - img [ref=e1164]
+        - article "Прошлое QA 25" [ref=e1165]:
+          - time [ref=e1167]: 6 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 25" [level=2] [ref=e1168]
+          - paragraph [ref=e1169]: QA
+          - paragraph [ref=e1170]: Вы организатор
+          - paragraph [ref=e1171]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1172]: 0 участников
+          - generic [ref=e1173]: Регистрация закрыта
+          - group [ref=e1174]:
+            - generic "Описание" [ref=e1175] [cursor=pointer]
+          - group [ref=e1177]:
+            - button "Действия с мероприятием" [ref=e1178] [cursor=pointer]:
+              - img [ref=e1179]
+        - article "Прошлое QA 24" [ref=e1180]:
+          - time [ref=e1182]: 7 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 24" [level=2] [ref=e1183]
+          - paragraph [ref=e1184]: QA
+          - paragraph [ref=e1185]: Вы организатор
+          - paragraph [ref=e1186]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1187]: 0 участников
+          - generic [ref=e1188]: Регистрация закрыта
+          - group [ref=e1189]:
+            - generic "Описание" [ref=e1190] [cursor=pointer]
+          - group [ref=e1192]:
+            - button "Действия с мероприятием" [ref=e1193] [cursor=pointer]:
+              - img [ref=e1194]
+        - article "Прошлое QA 23" [ref=e1195]:
+          - time [ref=e1197]: 8 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 23" [level=2] [ref=e1198]
+          - paragraph [ref=e1199]: QA
+          - paragraph [ref=e1200]: Вы организатор
+          - paragraph [ref=e1201]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1202]: 0 участников
+          - generic [ref=e1203]: Регистрация закрыта
+          - group [ref=e1204]:
+            - generic "Описание" [ref=e1205] [cursor=pointer]
+          - group [ref=e1207]:
+            - button "Действия с мероприятием" [ref=e1208] [cursor=pointer]:
+              - img [ref=e1209]
+        - article "Прошлое QA 22" [ref=e1210]:
+          - time [ref=e1212]: 9 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 22" [level=2] [ref=e1213]
+          - paragraph [ref=e1214]: QA
+          - paragraph [ref=e1215]: Вы организатор
+          - paragraph [ref=e1216]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1217]: 0 участников
+          - generic [ref=e1218]: Регистрация закрыта
+          - group [ref=e1219]:
+            - generic "Описание" [ref=e1220] [cursor=pointer]
+          - group [ref=e1222]:
+            - button "Действия с мероприятием" [ref=e1223] [cursor=pointer]:
+              - img [ref=e1224]
+        - article "Прошлое QA 21" [ref=e1225]:
+          - time [ref=e1227]: 10 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 21" [level=2] [ref=e1228]
+          - paragraph [ref=e1229]: QA
+          - paragraph [ref=e1230]: Вы организатор
+          - paragraph [ref=e1231]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1232]: 0 участников
+          - generic [ref=e1233]: Регистрация закрыта
+          - group [ref=e1234]:
+            - generic "Описание" [ref=e1235] [cursor=pointer]
+          - group [ref=e1237]:
+            - button "Действия с мероприятием" [ref=e1238] [cursor=pointer]:
+              - img [ref=e1239]
+        - article "Прошлое QA 20" [ref=e1240]:
+          - time [ref=e1242]: 11 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 20" [level=2] [ref=e1243]
+          - paragraph [ref=e1244]: QA
+          - paragraph [ref=e1245]: Вы организатор
+          - paragraph [ref=e1246]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1247]: 0 участников
+          - generic [ref=e1248]: Регистрация закрыта
+          - group [ref=e1249]:
+            - generic "Описание" [ref=e1250] [cursor=pointer]
+          - group [ref=e1252]:
+            - button "Действия с мероприятием" [ref=e1253] [cursor=pointer]:
+              - img [ref=e1254]
+        - article "Прошлое QA 19" [ref=e1255]:
+          - time [ref=e1257]: 12 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 19" [level=2] [ref=e1258]
+          - paragraph [ref=e1259]: QA
+          - paragraph [ref=e1260]: Вы организатор
+          - paragraph [ref=e1261]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1262]: 0 участников
+          - generic [ref=e1263]: Регистрация закрыта
+          - group [ref=e1264]:
+            - generic "Описание" [ref=e1265] [cursor=pointer]
+          - group [ref=e1267]:
+            - button "Действия с мероприятием" [ref=e1268] [cursor=pointer]:
+              - img [ref=e1269]
+        - article "Прошлое QA 18" [ref=e1270]:
+          - time [ref=e1272]: 13 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 18" [level=2] [ref=e1273]
+          - paragraph [ref=e1274]: QA
+          - paragraph [ref=e1275]: Вы организатор
+          - paragraph [ref=e1276]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1277]: 0 участников
+          - generic [ref=e1278]: Регистрация закрыта
+          - group [ref=e1279]:
+            - generic "Описание" [ref=e1280] [cursor=pointer]
+          - group [ref=e1282]:
+            - button "Действия с мероприятием" [ref=e1283] [cursor=pointer]:
+              - img [ref=e1284]
+        - article "Прошлое QA 17" [ref=e1285]:
+          - time [ref=e1287]: 14 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 17" [level=2] [ref=e1288]
+          - paragraph [ref=e1289]: QA
+          - paragraph [ref=e1290]: Вы организатор
+          - paragraph [ref=e1291]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1292]: 0 участников
+          - generic [ref=e1293]: Регистрация закрыта
+          - group [ref=e1294]:
+            - generic "Описание" [ref=e1295] [cursor=pointer]
+          - group [ref=e1297]:
+            - button "Действия с мероприятием" [ref=e1298] [cursor=pointer]:
+              - img [ref=e1299]
+        - article "Прошлое QA 16" [ref=e1300]:
+          - time [ref=e1302]: 15 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 16" [level=2] [ref=e1303]
+          - paragraph [ref=e1304]: QA
+          - paragraph [ref=e1305]: Вы организатор
+          - paragraph [ref=e1306]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1307]: 0 участников
+          - generic [ref=e1308]: Регистрация закрыта
+          - group [ref=e1309]:
+            - generic "Описание" [ref=e1310] [cursor=pointer]
+          - group [ref=e1312]:
+            - button "Действия с мероприятием" [ref=e1313] [cursor=pointer]:
+              - img [ref=e1314]
+        - article "Прошлое QA 15" [ref=e1315]:
+          - time [ref=e1317]: 16 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 15" [level=2] [ref=e1318]
+          - paragraph [ref=e1319]: QA
+          - paragraph [ref=e1320]: Вы организатор
+          - paragraph [ref=e1321]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1322]: 0 участников
+          - generic [ref=e1323]: Регистрация закрыта
+          - group [ref=e1324]:
+            - generic "Описание" [ref=e1325] [cursor=pointer]
+          - group [ref=e1327]:
+            - button "Действия с мероприятием" [ref=e1328] [cursor=pointer]:
+              - img [ref=e1329]
+        - article "Прошлое QA 14" [ref=e1330]:
+          - time [ref=e1332]: 17 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 14" [level=2] [ref=e1333]
+          - paragraph [ref=e1334]: QA
+          - paragraph [ref=e1335]: Вы организатор
+          - paragraph [ref=e1336]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1337]: 0 участников
+          - generic [ref=e1338]: Регистрация закрыта
+          - group [ref=e1339]:
+            - generic "Описание" [ref=e1340] [cursor=pointer]
+          - group [ref=e1342]:
+            - button "Действия с мероприятием" [ref=e1343] [cursor=pointer]:
+              - img [ref=e1344]
+        - article "Прошлое QA 13" [ref=e1345]:
+          - time [ref=e1347]: 18 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 13" [level=2] [ref=e1348]
+          - paragraph [ref=e1349]: QA
+          - paragraph [ref=e1350]: Вы организатор
+          - paragraph [ref=e1351]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1352]: 0 участников
+          - generic [ref=e1353]: Регистрация закрыта
+          - group [ref=e1354]:
+            - generic "Описание" [ref=e1355] [cursor=pointer]
+          - group [ref=e1357]:
+            - button "Действия с мероприятием" [ref=e1358] [cursor=pointer]:
+              - img [ref=e1359]
+        - article "Прошлое QA 12" [ref=e1360]:
+          - time [ref=e1362]: 19 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 12" [level=2] [ref=e1363]
+          - paragraph [ref=e1364]: QA
+          - paragraph [ref=e1365]: Вы организатор
+          - paragraph [ref=e1366]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1367]: 0 участников
+          - generic [ref=e1368]: Регистрация закрыта
+          - group [ref=e1369]:
+            - generic "Описание" [ref=e1370] [cursor=pointer]
+          - group [ref=e1372]:
+            - button "Действия с мероприятием" [ref=e1373] [cursor=pointer]:
+              - img [ref=e1374]
+        - article "Прошлое QA 11" [ref=e1375]:
+          - time [ref=e1377]: 20 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 11" [level=2] [ref=e1378]
+          - paragraph [ref=e1379]: QA
+          - paragraph [ref=e1380]: Вы организатор
+          - paragraph [ref=e1381]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1382]: 0 участников
+          - generic [ref=e1383]: Регистрация закрыта
+          - group [ref=e1384]:
+            - generic "Описание" [ref=e1385] [cursor=pointer]
+          - group [ref=e1387]:
+            - button "Действия с мероприятием" [ref=e1388] [cursor=pointer]:
+              - img [ref=e1389]
+        - article "Прошлое QA 10" [ref=e1390]:
+          - time [ref=e1392]: 21 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 10" [level=2] [ref=e1393]
+          - paragraph [ref=e1394]: QA
+          - paragraph [ref=e1395]: Вы организатор
+          - paragraph [ref=e1396]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1397]: 0 участников
+          - generic [ref=e1398]: Регистрация закрыта
+          - group [ref=e1399]:
+            - generic "Описание" [ref=e1400] [cursor=pointer]
+          - group [ref=e1402]:
+            - button "Действия с мероприятием" [ref=e1403] [cursor=pointer]:
+              - img [ref=e1404]
+        - article "Прошлое QA 9" [ref=e1405]:
+          - time [ref=e1407]: 22 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 9" [level=2] [ref=e1408]
+          - paragraph [ref=e1409]: QA
+          - paragraph [ref=e1410]: Вы организатор
+          - paragraph [ref=e1411]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1412]: 0 участников
+          - generic [ref=e1413]: Регистрация закрыта
+          - group [ref=e1414]:
+            - generic "Описание" [ref=e1415] [cursor=pointer]
+          - group [ref=e1417]:
+            - button "Действия с мероприятием" [ref=e1418] [cursor=pointer]:
+              - img [ref=e1419]
+        - article "Прошлое QA 8" [ref=e1420]:
+          - time [ref=e1422]: 23 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 8" [level=2] [ref=e1423]
+          - paragraph [ref=e1424]: QA
+          - paragraph [ref=e1425]: Вы организатор
+          - paragraph [ref=e1426]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1427]: 0 участников
+          - generic [ref=e1428]: Регистрация закрыта
+          - group [ref=e1429]:
+            - generic "Описание" [ref=e1430] [cursor=pointer]
+          - group [ref=e1432]:
+            - button "Действия с мероприятием" [ref=e1433] [cursor=pointer]:
+              - img [ref=e1434]
+        - article "Прошлое QA 7" [ref=e1435]:
+          - time [ref=e1437]: 24 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 7" [level=2] [ref=e1438]
+          - paragraph [ref=e1439]: QA
+          - paragraph [ref=e1440]: Вы организатор
+          - paragraph [ref=e1441]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1442]: 0 участников
+          - generic [ref=e1443]: Регистрация закрыта
+          - group [ref=e1444]:
+            - generic "Описание" [ref=e1445] [cursor=pointer]
+          - group [ref=e1447]:
+            - button "Действия с мероприятием" [ref=e1448] [cursor=pointer]:
+              - img [ref=e1449]
+        - article "Прошлое QA 6" [ref=e1450]:
+          - time [ref=e1452]: 25 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 6" [level=2] [ref=e1453]
+          - paragraph [ref=e1454]: QA
+          - paragraph [ref=e1455]: Вы организатор
+          - paragraph [ref=e1456]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1457]: 0 участников
+          - generic [ref=e1458]: Регистрация закрыта
+          - group [ref=e1459]:
+            - generic "Описание" [ref=e1460] [cursor=pointer]
+          - group [ref=e1462]:
+            - button "Действия с мероприятием" [ref=e1463] [cursor=pointer]:
+              - img [ref=e1464]
+        - article "Прошлое QA 5" [ref=e1465]:
+          - time [ref=e1467]: 26 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 5" [level=2] [ref=e1468]
+          - paragraph [ref=e1469]: QA
+          - paragraph [ref=e1470]: Вы организатор
+          - paragraph [ref=e1471]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1472]: 0 участников
+          - generic [ref=e1473]: Регистрация закрыта
+          - group [ref=e1474]:
+            - generic "Описание" [ref=e1475] [cursor=pointer]
+          - group [ref=e1477]:
+            - button "Действия с мероприятием" [ref=e1478] [cursor=pointer]:
+              - img [ref=e1479]
+        - article "Прошлое QA 4" [ref=e1480]:
+          - time [ref=e1482]: 27 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 4" [level=2] [ref=e1483]
+          - paragraph [ref=e1484]: QA
+          - paragraph [ref=e1485]: Вы организатор
+          - paragraph [ref=e1486]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1487]: 0 участников
+          - generic [ref=e1488]: Регистрация закрыта
+          - group [ref=e1489]:
+            - generic "Описание" [ref=e1490] [cursor=pointer]
+          - group [ref=e1492]:
+            - button "Действия с мероприятием" [ref=e1493] [cursor=pointer]:
+              - img [ref=e1494]
+        - article "Прошлое QA 3" [ref=e1495]:
+          - time [ref=e1497]: 28 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 3" [level=2] [ref=e1498]
+          - paragraph [ref=e1499]: QA
+          - paragraph [ref=e1500]: Вы организатор
+          - paragraph [ref=e1501]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1502]: 0 участников
+          - generic [ref=e1503]: Регистрация закрыта
+          - group [ref=e1504]:
+            - generic "Описание" [ref=e1505] [cursor=pointer]
+          - group [ref=e1507]:
+            - button "Действия с мероприятием" [ref=e1508] [cursor=pointer]:
+              - img [ref=e1509]
+        - article "Прошлое QA 2" [ref=e1510]:
+          - time [ref=e1512]: 29 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 2" [level=2] [ref=e1513]
+          - paragraph [ref=e1514]: QA
+          - paragraph [ref=e1515]: Вы организатор
+          - paragraph [ref=e1516]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1517]: 0 участников
+          - generic [ref=e1518]: Регистрация закрыта
+          - group [ref=e1519]:
+            - generic "Описание" [ref=e1520] [cursor=pointer]
+          - group [ref=e1522]:
+            - button "Действия с мероприятием" [ref=e1523] [cursor=pointer]:
+              - img [ref=e1524]
+        - article "Прошлое QA 1" [ref=e1525]:
+          - time [ref=e1527]: 30 ноября в 15:55 UTC+0
+          - heading "Прошлое QA 1" [level=2] [ref=e1528]
+          - paragraph [ref=e1529]: QA
+          - paragraph [ref=e1530]: Вы организатор
+          - paragraph [ref=e1531]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1532]: 0 участников
+          - generic [ref=e1533]: Регистрация закрыта
+          - group [ref=e1534]:
+            - generic "Описание" [ref=e1535] [cursor=pointer]
+          - group [ref=e1537]:
+            - button "Действия с мероприятием" [ref=e1538] [cursor=pointer]:
+              - img [ref=e1539]
+  - contentinfo [ref=e1540]:
+    - link "Dormly" [ref=e1541] [cursor=pointer]:
+      - /url: /app
+    - paragraph [ref=e1542]: Уют — это когда вместе
+    - generic [ref=e1543]: Аккаунты, блоки и общие дела
+  - status
+```
+
+# Test source
+
+```ts
+  33  | test('additional module audit: mobile layout, dialog keyboard and input recovery after a failed save',async({page},testInfo)=>{
+  34  |   const f=await fixture(page);
+  35  |   const errors:string[]=[];
+  36  |   page.on('pageerror',error=>errors.push(error.message));
+  37  |   try {
+  38  |     const block=await f.api('/blocks','POST',{floorId:'10000000-0000-4000-8000-000000000003',label:'QA '+randomBytes(3).toString('hex')});
+  39  |     expect(block.status).toBe(201);
+  40  |     const blockId=block.body.data.id;
+  41  |     const list=await f.api('/blocks/'+blockId+'/shopping-lists','POST',{title:'Список QA'});
+  42  |     expect(list.status).toBe(201);
+  43  |     const layouts:unknown[]=[];
+  44  |     for(const width of [360,390,768,1440]) {
+  45  |       await page.setViewportSize({width,height:900});
+  46  |       for(const path of ['/app/tasks','/app/tasks/calendar','/app/shopping','/app/events','/app/notifications']) {
+  47  |         await page.goto(origin+path);
+  48  |         await expect(page.locator('#prototype-main h1')).toBeVisible();
+  49  |         const geometry=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
+  50  |         layouts.push({width,path,...geometry});
+  51  |         expect(geometry.document,path+' at '+width).toBeLessThanOrEqual(geometry.viewport+1);
+  52  |       }
+  53  |     }
+  54  |     await page.setViewportSize({width:390,height:900});
+  55  |     await page.goto(origin+'/app/tasks');
+  56  |     const open=page.getByRole('button',{name:'Новая задача',exact:true});
+  57  |     await open.focus();
+  58  |     await page.keyboard.press('Enter');
+  59  |     const dialog=page.getByRole('dialog');
+  60  |     await expect(dialog).toBeVisible();
+  61  |     await dialog.getByLabel('Название',{exact:true}).fill('Проверка после сбоя');
+  62  |     await page.keyboard.press('Escape');
+  63  |     await expect(dialog).not.toBeVisible();
+  64  |     await expect(open).toBeFocused();
+  65  |     await open.click();
+  66  |     await dialog.getByLabel('Название',{exact:true}).fill('Проверка после сбоя');
+  67  |     const route='**/api/v1/blocks/'+blockId+'/tasks';
+  68  |     await page.route(route,handler=>handler.request().method()==='POST'
+  69  |       ?handler.fulfill({status:503,json:{error:{code:'QA_UNAVAILABLE',message:'Тестовый сбой сохранения'}}})
+  70  |       :handler.continue());
+  71  |     await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();
+  72  |     await expect(dialog.locator('.form-error')).toContainText('Тестовый сбой сохранения');
+  73  |     await expect(dialog.getByLabel('Название',{exact:true})).toHaveValue('Проверка после сбоя');
+  74  |     expect((await f.api('/blocks/'+blockId+'/tasks')).body.data).toHaveLength(0);
+  75  |     await page.unroute(route);
+  76  |     await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();
+  77  |     await expect(dialog).not.toBeVisible();
+  78  |     expect((await f.api('/blocks/'+blockId+'/tasks')).body.data).toHaveLength(1);
+  79  |     await page.goto(origin+'/app/shopping');
+  80  |     await page.getByRole('button',{name:'Добавить товар',exact:true}).click();
+  81  |     await dialog.getByLabel('Название товара').fill('Молоко QA');
+  82  |     await dialog.getByLabel('Оценочная стоимость, ₽').fill('1 200,50');
+  83  |     const itemRoute='**/api/v1/shopping-lists/'+list.body.data.id+'/items';
+  84  |     await page.route(itemRoute,handler=>handler.request().method()==='POST'
+  85  |       ?handler.fulfill({status:503,json:{error:{code:'QA_UNAVAILABLE',message:'Тестовый сбой покупки'}}})
+  86  |       :handler.continue());
+  87  |     await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();
+  88  |     await expect(dialog.locator('.form-error')).toContainText('Тестовый сбой покупки');
+  89  |     await expect(dialog.getByLabel('Название товара')).toHaveValue('Молоко QA');
+  90  |     await expect(dialog.getByLabel('Оценочная стоимость, ₽')).toHaveValue('1 200,50');
+  91  |     await page.unroute(itemRoute);
+  92  |     await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();
+  93  |     await expect(dialog).not.toBeVisible();
+  94  |     const saved=(await f.api('/shopping-lists/'+list.body.data.id+'/items')).body.data;
+  95  |     expect(saved).toHaveLength(1);
+  96  |     expect(saved[0].estimatedMinor).toBe('120050');
+  97  |     await writeFile(testInfo.outputPath('module-observation.json'),JSON.stringify({sourceCommit:process.env.QA_SOURCE_COMMIT,layouts,
+  98  |       keyboardEscapeFocus:true,taskSaveRecovery:true,shoppingSaveRecovery:true,pageErrors:errors},null,2));
+  99  |     expect(errors).toEqual([]);
+  100 |   } finally {await f.close();}
+  101 | });
+  102 | 
+  103 | test('upcoming event remains discoverable when the history exceeds the first 100 records',async({page},testInfo)=>{
+  104 |   const f=await fixture(page);
+  105 |   try {
+  106 |     await f.db.query(`INSERT INTO events(organizer_id,title,description,starts_at,timezone,venue,type,visibility)
+  107 |       SELECT $1,'Прошлое QA '||n,'История тестового аккаунта',now()-n*interval '1 day','UTC','QA','QA','platform'
+  108 |       FROM generate_series(1,99) AS n`,[f.userId]);
+  109 |     const {rows:[future]}=await f.db.query(`INSERT INTO events(organizer_id,title,description,starts_at,timezone,venue,type,visibility)
+  110 |       VALUES($1,'Будущая встреча QA','Будущее событие',now()+interval '1 day','UTC','QA','QA','platform') RETURNING id`,[f.userId]);
+  111 |     await page.goto(origin+'/app');
+  112 |     const card=page.locator('[data-home-card=events]');
+  113 |     await expect(card.getByText('Будущая встреча QA',{exact:true})).toBeVisible();
+  114 |     const control=(await f.api('/events')).body.data;
+  115 |     expect(control.some((event:{id:string})=>event.id===future.id)).toBe(true);
+  116 |     // Historical data is seeded directly to model events that have already happened.
+  117 |     await f.db.query(`INSERT INTO events(organizer_id,title,description,starts_at,timezone,venue,type,visibility)
+  118 |       VALUES($1,'Ещё одно прошлое QA','История тестового аккаунта',now()-interval '200 days','UTC','QA','QA','platform')`,[f.userId]);
+  119 |     const all=await f.api('/events'),mine=await f.api('/me/events'),direct=await f.api('/events/'+future.id);
+  120 |     await page.reload();
+  121 |     await expect(card.getByRole('link',{name:'Открыть мероприятия'})).toBeVisible();
+  122 |     const homeText=await card.innerText();
+  123 |     await page.screenshot({path:testInfo.outputPath('events-history-home.png')});
+  124 |     await page.goto(origin+'/app/events');
+  125 |     await expect(page.getByRole('heading',{name:'Мероприятия',exact:true})).toBeVisible();
+  126 |     const futureInList=await page.getByRole('heading',{name:'Будущая встреча QA',exact:true}).count()>0;
+  127 |     await page.screenshot({path:testInfo.outputPath('events-history-list.png')});
+  128 |     const observed={sourceCommit:process.env.QA_SOURCE_COMMIT,scenario:'LIVE-EVENT-HISTORY-100',controlPast:99,controlFutureVisible:true,
+  129 |       actualPast:100,actualFuture:1,allReturned:all.body.data.length,mineReturned:mine.body.data.length,
+  130 |       futureInApi:all.body.data.some((event:{id:string})=>event.id===future.id),directStatus:direct.status,
+  131 |       homeText,futureInHome:homeText.includes('Будущая встреча QA'),futureInList};
+  132 |     await writeFile(testInfo.outputPath('events-history-observation.json'),JSON.stringify(observed,null,2));
+> 133 |     expect(observed.futureInHome,'The home page must show the accessible upcoming event').toBe(true);
+      |                                                                                           ^ Error: The home page must show the accessible upcoming event
+  134 |     expect(futureInList,'The full events page must allow finding that event').toBe(true);
+  135 |   } finally {await f.close();}
+  136 | });
+  137 | 
+```

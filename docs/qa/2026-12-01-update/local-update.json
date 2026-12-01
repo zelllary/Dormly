@@ -1,0 +1,27 @@
+{
+  "baseCommit": "76bf3aac62b65a81dee06ace84b56ae43cbc854e",
+  "sourceCommit": "0efde3c9e6f89c28c72c44274ef1e6d40a31d911",
+  "sourceBackup": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\backups\\source-before-update-20261201-184354",
+  "before": {
+    "users": 1,
+    "blocks": 1,
+    "memberships": 1,
+    "activeMemberships": 0,
+    "tasks": 0,
+    "expenses": 0,
+    "membershipFingerprint": "51c5e88719fe327784dead0917b8137c"
+  },
+  "after": {
+    "users": 1,
+    "blocks": 1,
+    "memberships": 1,
+    "activeMemberships": 0,
+    "tasks": 0,
+    "expenses": 0,
+    "membershipFingerprint": "51c5e88719fe327784dead0917b8137c"
+  },
+  "userDataUnchanged": true,
+  "configUnchanged": true,
+  "localPatchStatus": "integrated-upstream",
+  "completedAt": "2026-12-01T18:44:17.731771+03:00"
+}

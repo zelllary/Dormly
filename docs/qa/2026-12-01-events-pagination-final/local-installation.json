@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "0efde3c9e6f89c28c72c44274ef1e6d40a31d911",
+  "patch": "changes/events-pagination.patch",
+  "patchSha256": "7c108c0c13c5995c5b84c09e3fcf12fe2fdff6b0132c66d7b581c29096ea580e",
+  "installedAt": "2026-12-01T19:48:51.497380+03:00",
+  "backup": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\backups\\before-events-pagination-20261201-194833",
+  "before": {
+    "users": 1,
+    "blocks": 2,
+    "memberships": 2,
+    "events": 0,
+    "membershipFingerprint": "4f9472496d0fe0ba626bf51a0fbef70a"
+  },
+  "after": {
+    "users": 1,
+    "blocks": 2,
+    "memberships": 2,
+    "events": 0,
+    "membershipFingerprint": "4f9472496d0fe0ba626bf51a0fbef70a"
+  },
+  "configPreserved": true,
+  "files": {
+    "server/modules/events.ts": "209fcfe7445e43cb072af58b21e4943649b285c182c920e654688e90444be82c",
+    "client/social.js": "659c508e9ca56a458bf6f428ada216a913069c25b61de8a76a64fa57a2c7714e",
+    "client/home.js": "4a8191c974a356cc92cf0b109191b330358944abd8411a821b09edb3f1ea29e7"
+  },
+  "ready": true
+}

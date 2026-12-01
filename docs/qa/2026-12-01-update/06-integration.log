@@ -1,0 +1,23 @@
+
+> test:integration
+> node --env-file-if-exists=config/.env --import tsx --test tests/*.integration.ts
+
+config/.env not found. Continuing without it.
+config/.env not found. Continuing without it.
+✔ relocation transfers administration atomically, preserves history and revokes old access (5221.5899ms)
+config/.env not found. Continuing without it.
+✔ PostgreSQL, SMTP, block isolation, conflict handling, realtime, restart and recovery (9848.9778ms)
+config/.env not found. Continuing without it.
+✔ optional location, self-service addresses, moderation and changing location retain access boundaries (5430.1593ms)
+config/.env not found. Continuing without it.
+✔ shopping, exact expenses, conversations, event capacity and durable notifications (8323.493ms)
+config/.env not found. Continuing without it.
+✔ official university catalog keeps IDs and links, paginates Unicode search and persists profile selections (4980.208ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17315.8981

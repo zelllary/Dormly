@@ -1,0 +1,16 @@
+{
+  "tool": "mcp__node_repl__js",
+  "arguments": {
+    "title": "Проверка результата MCP-демонстрации",
+    "code": "var dormlyUpdatedScenarios=await dormlyFs.readFile(dormlyPath.join(nodeRepl.cwd,'docs/platform-test-scenarios.md'),'utf8');\nvar dormlyScenarioIds=[...dormlyUpdatedScenarios.matchAll(/^\\| (LIVE-[A-Z]+-\\d+) \\|/gm)].map(match=>match[1]);\nvar dormlyFinal={observedAt:new Date().toISOString(),file:'docs/platform-test-scenarios.md',scenarioCount:dormlyScenarioIds.length,eventScenarioIds:dormlyScenarioIds.filter(id=>id.startsWith('LIVE-EVENT-')),newScenariosPresent:['LIVE-EVENT-04','LIVE-EVENT-05'].every(id=>dormlyScenarioIds.includes(id)),uniqueIds:new Set(dormlyScenarioIds).size===dormlyScenarioIds.length,sha256:dormlyCrypto.createHash('sha256').update(dormlyUpdatedScenarios).digest('hex')};\nnodeRepl.write(JSON.stringify(dormlyFinal,null,2));"
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"observedAt\": \"2026-12-01T17:49:53.698Z\",\n  \"file\": \"docs/platform-test-scenarios.md\",\n  \"scenarioCount\": 25,\n  \"eventScenarioIds\": [\n    \"LIVE-EVENT-01\",\n    \"LIVE-EVENT-02\",\n    \"LIVE-EVENT-03\",\n    \"LIVE-EVENT-04\",\n    \"LIVE-EVENT-05\"\n  ],\n  \"newScenariosPresent\": true,\n  \"uniqueIds\": true,\n  \"sha256\": \"2097cc94d09f41991660697037eadaa143a74b795fa1cbcb8f0ba96c6aace20c\"\n}"
+      }
+    ],
+    "isError": false
+  }
+}

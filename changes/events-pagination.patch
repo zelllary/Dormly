@@ -1,0 +1,170 @@
+diff --git a/server/modules/events.ts b/server/modules/events.ts
+--- a/server/modules/events.ts
++++ b/server/modules/events.ts
+@@ -47,11 +47,31 @@
+ export async function eventRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity) {
+   for(const route of ['/events','/me/events']) app.get(route,async req=>{
+     const actor=(await auth.requireActor(req)).id;
+-    const filter=parse(z.strictObject({type:z.string().trim().max(40).optional(),visibility:visibility.optional()}),req.query);
+-    return data((await db.query(`SELECT ${fields} FROM events e JOIN event_access a ON a.event_id=e.id AND a.user_id=$1
++    const filter=parse(z.strictObject({type:z.string().trim().max(40).optional(),visibility:visibility.optional(),
++      limit:z.coerce.number().int().min(1).max(100).default(10),cursor:z.string().max(600).optional(),
++      upcoming:z.enum(['true','false']).optional()}),req.query);
++    let after:[string,string]|undefined;
++    if(filter.cursor) {
++      let decoded:unknown;
++      try {decoded=JSON.parse(Buffer.from(filter.cursor,'base64url').toString('utf8'));}
++      catch {throw new HttpError(422,'VALIDATION_ERROR','Некорректная страница мероприятий');}
++      after=parse(z.tuple([z.iso.datetime({offset:true}),uuid]),decoded);
++    }
++    const mine=route==='/me/events';
++    const {rows}=await db.query(`SELECT ${fields},
++      to_char(e.starts_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "pageStart"
++      FROM events e JOIN event_access a ON a.event_id=e.id AND a.user_id=$1
+       WHERE ($2::text IS NULL OR e.type=$2) AND ($3::text IS NULL OR e.visibility=$3)
+       AND (NOT $4::boolean OR e.organizer_id=$1 OR EXISTS(SELECT 1 FROM event_participants p WHERE p.event_id=e.id AND p.user_id=$1 AND p.status='joined'))
+-      ORDER BY e.starts_at,e.id LIMIT 100`,[actor,filter.type??null,filter.visibility??null,route==='/me/events'])).rows);
++      AND (NOT $5::boolean OR (e.cancelled_at IS NULL AND e.starts_at>=now()))
++      AND ($6::timestamptz IS NULL OR (e.starts_at,e.id)>($6::timestamptz,$7::uuid))
++      ORDER BY e.starts_at,e.id LIMIT $8`,[actor,filter.type??null,filter.visibility??null,mine,
++        filter.upcoming==='true',after?.[0]??null,after?.[1]??null,filter.limit+1]);
++    const page=rows.slice(0,filter.limit);
++    const last=page.at(-1);
++    const types=(await db.query(`SELECT DISTINCT e.type FROM events e JOIN event_access a ON a.event_id=e.id AND a.user_id=$1 ORDER BY e.type`,[actor])).rows.map(row=>row.type);
++    return {...data(page.map(({pageStart,...row})=>row)),meta:{types,
++      nextCursor:rows.length>filter.limit?Buffer.from(JSON.stringify([last.pageStart,last.id])).toString('base64url'):null}};
+   });
+   app.get('/events/:id',async req=>data(await event(db,idParam(req),(await auth.requireActor(req)).id)));
+   app.post('/events',async(req,reply)=>{
+diff --git a/client/social.js b/client/social.js
+--- a/client/social.js
++++ b/client/social.js
+@@ -10,6 +10,7 @@
+ let queryText='',draft='',draftId,unreadOnly=false,throughCursor='0',eventType='',myEvents=false;
+ let eventFiltersOpen=false,eventRequest;
+ let expenseRequest,eventTypes=[];
++let eventPages=1,eventNextCursor,eventLoads=0;
+ const get=(form,name)=>new FormData(form).get(name)?.toString()??'';
+ const positiveExpense={max:expenseLimit,positive:true};
+ const expenseShare={max:expenseLimit,required:true};
+@@ -471,16 +472,35 @@
+   $('#event-filter-panel').hidden=!open;
+   $('[data-social-action=event-filter-toggle]').setAttribute('aria-expanded',String(open));
+ }
+-async function showEvents({background=false}={}) {
++async function showEvents(options={}) {
++  if(options.background&&eventLoads) return;
++  if(!options.background) eventLoads++;
++  try {return await loadEvents(options);}
++  finally {if(!options.background) eventLoads--;}
++}
++async function loadEvents({background=false,more=false}={}) {
+   const requestId=Symbol();
+   eventRequest=requestId;
+   const selected=currentSelection;
+   const list=myEvents;
+   const type=eventType;
+-  let nextRows,catalog;
++  const pages=more?1:eventPages;
++  let nextRows=more?[...rows]:[],catalog=[],nextCursor=more?eventNextCursor:null,loadedPages=0;
++  if(more&&!nextCursor) return;
+   try {
+-    const results=api((list?'/me/events':'/events')+(type?'?type='+encodeURIComponent(type):''));
+-    [nextRows,catalog]=await Promise.all([results,list||type?api('/events'):results]);
++    for(let i=0;i<pages;i++) {
++      const params=new URLSearchParams();
++      if(type) params.set('type',type);
++      params.set('limit','10');
++      if(nextCursor) params.set('cursor',nextCursor);
++      const result=await request((list?'/me/events':'/events')+'?'+params);
++      if(eventRequest!==requestId) return;
++      nextRows.push(...result.data);
++      catalog=result.meta?.types??nextRows.map(row=>row.type);
++      nextCursor=result.meta?.nextCursor??null;
++      loadedPages++;
++      if(!nextCursor) break;
++    }
+   } catch(error) {
+     if(eventRequest!==requestId) return;
+     throw error;
+@@ -497,8 +517,11 @@
+   }
+   if(eventRequest!==requestId||background&&refreshBlocked()) return;
+   if(selected) nextRows.sort((a,b)=>Number(b.id===selected)-Number(a.id===selected));
+-  rows=nextRows;
+-  eventTypes=[...new Set([...catalog,...rows].map(row=>row.type))].sort((a,b)=>a.localeCompare(b,'ru'));
++  const previousIds=new Set(rows.map(row=>row.id));
++  rows=[...new Map(nextRows.map(row=>[row.id,row])).values()];
++  eventPages=more?eventPages+loadedPages:loadedPages;
++  eventNextCursor=nextCursor;
++  eventTypes=[...new Set([...catalog,...rows.map(row=>row.type)])].sort((a,b)=>a.localeCompare(b,'ru'));
+   const filterValue=$('#event-filter-panel [name=type]')?.value??eventType;
+   const options=[...new Set([...eventTypes,eventType,filterValue])].filter(Boolean);
+   const descriptions=new Set([...document.querySelectorAll('.live-event .live-disclosure[open]')]
+@@ -528,7 +551,14 @@
+       <div class="live-actions">${!row.cancelledAt&&(row.joined||!started&&!full)?action('event-join',row.joined?'Отменить участие':'Записаться',row.id,{primary:!row.joined}):''}
+       ${menu(action('event-people','Участники',row.id)+(own&&!row.cancelledAt?
+         action('event-edit','Изменить событие',row.id,{icon:'edit'})+action('event-cancel','Отменить событие',row.id,{danger:true}):''),'Действия с мероприятием')}</div></article>`;
+-    }).join('')||(type?'<p role="status">Мероприятий выбранного типа нет</p>':'<p>Доступных мероприятий пока нет</p>'))+'</div>');
++    }).join('')||(type?'<p role="status">Мероприятий выбранного типа нет</p>':'<p>Доступных мероприятий пока нет</p>'))+'</div>'+
++    `<p role="status" aria-live="polite">Показано мероприятий: ${rows.length}</p>`+
++    (eventNextCursor?action('event-more','Показать ещё 10'):''));
++  if(more) {
++    const firstNew=rows.find(row=>!previousIds.has(row.id));
++    const title=firstNew&&document.querySelector(`[data-event-id="${firstNew.id}"] h2`);
++    if(title) {title.tabIndex=-1;title.focus({preventScroll:true});}
++  }
+ }
+ function eventDialog(row) {
+   const timezone=row?.timezone??block?.timezone??Intl.DateTimeFormat().resolvedOptions().timeZone;
+@@ -674,7 +704,9 @@
+         view.toast('Личные сообщения заблокированы'); return;
+       case 'event-new': return eventDialog();
+       case 'event-edit': return eventDialog(row);
++      case 'event-more': return await showEvents({more:true});
+       case 'event-filter-reset':
++        eventPages=1;
+         eventType='';
+         $('#event-filter-panel [name=type]').value='';
+         await reload();
+@@ -682,6 +714,7 @@
+         return;
+       case 'event-all':
+       case 'event-mine':
++        eventPages=1;
+         myEvents=code==='event-mine';
+         await reload();
+         if(myEvents===(code==='event-mine')) $(`[data-social-action="${code}"]`)?.focus({preventScroll:true});
+@@ -817,6 +850,7 @@
+       }
+       case 'event-cancel': await save('/events/'+id+'/cancel',{version:currentRow(id).version,reason:get(form,'reason')});break;
+       case 'event-filter':
++        eventPages=1;
+         eventType=get(form,'type').trim();
+         await reload();
+         $('#event-filter-panel [name=type]')?.focus({preventScroll:true});
+diff --git a/client/home.js b/client/home.js
+--- a/client/home.js
++++ b/client/home.js
+@@ -119,17 +119,10 @@
+         (!owed && !due ? empty('Открытых расчётов нет') : '') + link('/app/expenses', 'Открыть расходы');
+     },
+     async events(_scope, now) {
+-      const upcoming = events => events.filter(item => !item.cancelledAt && Date.parse(item.startsAt) >= +now);
+-      const personal = await api('/me/events');
+-      let rows = upcoming(personal);
+-      let limited = personal.length >= 100;
+-      if (!rows.length) {
+-        const all = await api('/events');
+-        rows = upcoming(all);
+-        limited ||= all.length >= 100;
+-      }
+-      return (rows.slice(0, 2).map(item => row(item.title, relativeDate(item.startsAt, item.timezone, now) + ' · ' + item.venue)).join('')
+-        || empty(limited ? 'Откройте полный список мероприятий' : 'Ближайших встреч пока нет')) + link('/app/events', 'Открыть мероприятия');
++      let rows = await api('/me/events?upcoming=true&limit=2');
++      if (!rows.length) rows = await api('/events?upcoming=true&limit=2');
++      return (rows.map(item => row(item.title, relativeDate(item.startsAt, item.timezone, now) + ' · ' + item.venue)).join('')
++        || empty('Ближайших встреч пока нет')) + link('/app/events', 'Открыть мероприятия');
+     },
+     async notices(_scope, now) {
+       const { items, unread } = await api('/me/notifications?unread=true');

@@ -1,0 +1,191 @@
+{
+  "config": {
+    "configFile": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-3is2ieya\\checkout\\qa.playwright.config.ts",
+    "rootDir": "C:/Users/LECOO/AppData/Local/Temp/dormly-platform-qa-20261128-3is2ieya/checkout/tests",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/docs/qa/2026-12-01-role-audit/playwright-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/LECOO/AppData/Local/Temp/dormly-platform-qa-20261128-3is2ieya/checkout/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.ts"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-01-role-audit\\playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node --env-file-if-exists=config/.env --import tsx tests/e2e-server.ts",
+      "url": "http://127.0.0.1:3211/api/v1/health/ready",
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "qa-focused.spec.ts",
+      "file": "qa-focused.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "additional module audit: mobile layout, dialog keyboard and input recovery after a failed save",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11231,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T15:55:24.796Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "88863241024d2e65219c-f15427c782718a2cecdd",
+          "file": "qa-focused.spec.ts",
+          "line": 33,
+          "column": 1
+        },
+        {
+          "title": "upcoming event remains discoverable when the history exceeds the first 100 records",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3595,
+                  "error": {
+                    "message": "Error: The home page must show the accessible upcoming event\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                    "stack": "Error: The home page must show the accessible upcoming event\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-3is2ieya\\checkout\\tests\\qa-focused.spec.ts:133:91",
+                    "location": {
+                      "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-3is2ieya\\checkout\\tests\\qa-focused.spec.ts",
+                      "column": 91,
+                      "line": 133
+                    },
+                    "snippet": "  131 |       homeText,futureInHome:homeText.includes('Будущая встреча QA'),futureInList};\n  132 |     await writeFile(testInfo.outputPath('events-history-observation.json'),JSON.stringify(observed,null,2));\n> 133 |     expect(observed.futureInHome,'The home page must show the accessible upcoming event').toBe(true);\n      |                                                                                           ^\n  134 |     expect(futureInList,'The full events page must allow finding that event').toBe(true);\n  135 |   } finally {await f.close();}\n  136 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-3is2ieya\\checkout\\tests\\qa-focused.spec.ts",
+                        "column": 91,
+                        "line": 133
+                      },
+                      "message": "Error: The home page must show the accessible upcoming event\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  131 |       homeText,futureInHome:homeText.includes('Будущая встреча QA'),futureInList};\n  132 |     await writeFile(testInfo.outputPath('events-history-observation.json'),JSON.stringify(observed,null,2));\n> 133 |     expect(observed.futureInHome,'The home page must show the accessible upcoming event').toBe(true);\n      |                                                                                           ^\n  134 |     expect(futureInList,'The full events page must allow finding that event').toBe(true);\n  135 |   } finally {await f.close();}\n  136 | });\n    at C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-3is2ieya\\checkout\\tests\\qa-focused.spec.ts:133:91"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T15:55:36.394Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-01-role-audit\\playwright-artifacts\\qa-focused-upcoming-event--25e86-ceeds-the-first-100-records\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-01-role-audit\\playwright-artifacts\\qa-focused-upcoming-event--25e86-ceeds-the-first-100-records\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-01-role-audit\\playwright-artifacts\\qa-focused-upcoming-event--25e86-ceeds-the-first-100-records\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-platform-qa-20261128-3is2ieya\\checkout\\tests\\qa-focused.spec.ts",
+                    "column": 91,
+                    "line": 133
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "88863241024d2e65219c-61ce940212746028848d",
+          "file": "qa-focused.spec.ts",
+          "line": 103,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T15:55:19.080Z",
+    "duration": 22144.528,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

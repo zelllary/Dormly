@@ -158,6 +158,8 @@ else:
     scripts=json.loads((site/'package.json').read_text(encoding='utf-8'))['scripts']
     if 'db:import-universities' in scripts:
         run('import-universities',[str(node),str(npm),'run','db:import-universities'],env)
+    if 'db:import-dormitories' in scripts:
+        run('import-dormitories',[str(node),str(npm),'run','db:import-dormitories'],env)
     run('seed',[str(node),str(npm),'run','db:seed'],env)
     try:
         background('mail',[str(mail_exe),'--listen','127.0.0.1:18025','--smtp','127.0.0.1:11025','--database',str(runtime/'mailpit.sqlite'),'--disable-version-check'],env)

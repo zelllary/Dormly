@@ -1,0 +1,37 @@
+{
+  "verifiedAt": "2026-12-01T17:48:35.471924+00:00",
+  "method": "Independent Python filesystem SHA-256 comparison before documentation updates",
+  "files": [
+    {
+      "file": "docs/test-scenarios.md",
+      "expectedSha256": "e3f101820f12eded2e729cc6877b8622befe9340d3d7bcaefef16c2dacfdea95",
+      "actualSha256": "e3f101820f12eded2e729cc6877b8622befe9340d3d7bcaefef16c2dacfdea95",
+      "matches": true
+    },
+    {
+      "file": "docs/platform-test-scenarios.md",
+      "expectedSha256": "82ebb584015917998b6800e28525e5693a0e34cba4486eb50fc932d58ae30ae9",
+      "actualSha256": "82ebb584015917998b6800e28525e5693a0e34cba4486eb50fc932d58ae30ae9",
+      "matches": true
+    },
+    {
+      "file": "docs/review.md",
+      "expectedSha256": "dba6aa39d4b1770adb87dcccdfa07cf9a64e4c63970d3f7a6596344264eda520",
+      "actualSha256": "dba6aa39d4b1770adb87dcccdfa07cf9a64e4c63970d3f7a6596344264eda520",
+      "matches": true
+    },
+    {
+      "file": "docs/user-testing-plan.md",
+      "expectedSha256": "3b2ec4d3dde8f8a744869f84f61a84441e05386f66b44078e875fbcc1aefa65a",
+      "actualSha256": "3b2ec4d3dde8f8a744869f84f61a84441e05386f66b44078e875fbcc1aefa65a",
+      "matches": true
+    },
+    {
+      "file": "docs/qa/tools/events-pagination.spec.ts",
+      "expectedSha256": "84fb04e6a9b509132994479c29905a5e924f22e26ccdb5a94d294faf1a92cab0",
+      "actualSha256": "84fb04e6a9b509132994479c29905a5e924f22e26ccdb5a94d294faf1a92cab0",
+      "matches": true
+    }
+  ],
+  "allMatch": true
+}

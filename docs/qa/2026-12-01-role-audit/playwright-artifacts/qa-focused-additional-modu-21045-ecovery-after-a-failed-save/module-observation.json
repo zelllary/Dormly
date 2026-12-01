@@ -1,0 +1,129 @@
+{
+  "sourceCommit": "0efde3c9e6f89c28c72c44274ef1e6d40a31d911",
+  "layouts": [
+    {
+      "width": 360,
+      "path": "/app/tasks",
+      "viewport": 360,
+      "document": 360
+    },
+    {
+      "width": 360,
+      "path": "/app/tasks/calendar",
+      "viewport": 360,
+      "document": 360
+    },
+    {
+      "width": 360,
+      "path": "/app/shopping",
+      "viewport": 360,
+      "document": 360
+    },
+    {
+      "width": 360,
+      "path": "/app/events",
+      "viewport": 360,
+      "document": 360
+    },
+    {
+      "width": 360,
+      "path": "/app/notifications",
+      "viewport": 360,
+      "document": 360
+    },
+    {
+      "width": 390,
+      "path": "/app/tasks",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/tasks/calendar",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/shopping",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/events",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/notifications",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 768,
+      "path": "/app/tasks",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "width": 768,
+      "path": "/app/tasks/calendar",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "width": 768,
+      "path": "/app/shopping",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "width": 768,
+      "path": "/app/events",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "width": 768,
+      "path": "/app/notifications",
+      "viewport": 768,
+      "document": 768
+    },
+    {
+      "width": 1440,
+      "path": "/app/tasks",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/tasks/calendar",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/shopping",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/events",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/notifications",
+      "viewport": 1440,
+      "document": 1440
+    }
+  ],
+  "keyboardEscapeFocus": true,
+  "taskSaveRecovery": true,
+  "shoppingSaveRecovery": true,
+  "pageErrors": []
+}

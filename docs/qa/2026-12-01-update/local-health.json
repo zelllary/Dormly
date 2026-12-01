@@ -1,0 +1,14 @@
+﻿{
+    "checkedAt":  "2026-12-01T18:45:16.3937876+03:00",
+    "sourceCommit":  "0efde3c9e6f89c28c72c44274ef1e6d40a31d911",
+    "readyStatus":  200,
+    "loginStatus":  200,
+    "mailStatus":  200,
+    "mai":  {
+                "universityId":  "09fb073c-7726-4692-97fc-aaa7f625b525",
+                "dormitories":  9,
+                "floors":  83
+            },
+    "databaseBackup":  "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\backups\\before-update-20261201-184359.dump",
+    "backupBytes":  136034
+}

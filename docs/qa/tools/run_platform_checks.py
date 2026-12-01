@@ -28,6 +28,7 @@ parser.add_argument('--output',required=True,type=Path)
 parser.add_argument('--source',default=SOURCE,help='Commit or ref; resolved to an immutable commit before archiving')
 parser.add_argument('--patch',type=Path,help='Apply a reviewed local feature patch to the isolated archive before testing')
 parser.add_argument('--focused-spec',type=Path,help='Copy and run only this additional Playwright spec')
+parser.add_argument('--additional-spec',type=Path,help='Include this spec in the full Playwright run')
 parser.add_argument('--dependency-cache',type=Path,help='Reuse dependencies only if package-lock.json matches exactly')
 parser.add_argument('--native-mailpit-exe',type=Path,help='Reuse an existing native Mailpit executable')
 parser.add_argument('--smtp-port',type=int,default=11025)
@@ -162,7 +163,7 @@ try:
     if not run_stage('04-docker-version',[str(args.docker),'version','--format','{{json .Server}}'],timeout=30):
         report['limits'].append('Docker Engine is unavailable; integration and browser tests blocked')
         raise SystemExit(2)
-    for port in (args.database_port,args.smtp_port,args.mailpit_port,3210,3211,3212,3213,3214):
+    for port in (args.database_port,args.smtp_port,args.mailpit_port,3210,3211,3212,3213,3214,3215,3216):
         with socket.socket() as probe:
             try:probe.bind(('127.0.0.1',port))
             except OSError:
@@ -262,6 +263,11 @@ try:
     report['existingBrowserOnly']=args.existing_browser_only
     config.write_text("import base from './playwright.config.ts';\nexport default {...base,timeout:"+str(args.browser_timeout)+",reporter:[['line'],['json',{outputFile:"+json.dumps(str(output/'playwright-results.json'))+"}]],outputDir:"+json.dumps(str(output/'playwright-artifacts'))+",use:{...base.use,launchOptions:{executablePath:"+json.dumps(str(args.edge))+"},screenshot:'only-on-failure',trace:'retain-on-failure'}};\n",encoding='utf-8')
     selected=['platform.spec.ts','social.spec.ts'] if args.existing_browser_only else []
+    if args.additional_spec:
+        additional=args.additional_spec.resolve()
+        shutil.copyfile(additional,checkout/'tests'/'qa-additional.spec.ts')
+        report['additionalSpec']=dict(path=str(additional),sha256=hashlib.sha256(additional.read_bytes()).hexdigest())
+        save()
     if args.focused_spec:
         focused=args.focused_spec.resolve()
         shutil.copyfile(focused,checkout/'tests'/'qa-focused.spec.ts')

@@ -1,0 +1,78 @@
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:23204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:23204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 8 tests using 1 worker
+
+[1A[2K(node:28156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:28156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/8] tests\block-switch.spec.ts:5:1 › visible relocation flow supports cancellation, successor, approved joining and an empty block
+[1A[2K[2/8] tests\calendar.spec.ts:5:1 › demo calendar highlights the local current date across the year boundary
+[1A[2K[3/8] tests\platform.spec.ts:5:1 › A and B share server tasks, C has no access, standalone demo still loads
+[1A[2K[4/8] tests\qa-additional.spec.ts:32:1 › events load in tens, preserve filters and can retry a failed next page
+[1A[2K[5/8] tests\qa-additional.spec.ts:92:1 › a future event remains accessible after 100 past events and cancelled events stay off the home card
+[1A[2K  1) tests\qa-additional.spec.ts:92:1 › a future event remains accessible after 100 past events and cancelled events stay off the home card 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('.live-event')
+    Expected: [32m30[39m
+    Received: [31m20[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveCount" with timeout 5000ms[22m
+    [2m  - waiting for locator('.live-event')[22m
+    [2m    9 × locator resolved to 20 elements[22m
+    [2m      - unexpected value "20"[22m
+
+
+      116 |       await page.getByRole('button',{name:'Показать ещё 10',exact:true}).click();
+      117 |       const count=Math.min((i+1)*10,102);
+    > 118 |       await expect(cards).toHaveCount(count);
+          |                           ^
+      119 |       counts.push(count);
+      120 |     }
+      121 |     await expect(page.getByRole('heading',{name:'Будущая встреча QA',exact:true})).toBeVisible();
+        at C:\Users\LECOO\AppData\Local\Temp\dormly-platform-qa-20261128-9r4n5pj4\checkout\tests\qa-additional.spec.ts:118:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\..\..\Desktop\MAI\kyrsach\Dormly\docs\qa\2026-12-01-events-pagination\playwright-artifacts\qa-additional-a-future-eve-bc9c2-ents-stay-off-the-home-card\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\..\..\..\Desktop\MAI\kyrsach\Dormly\docs\qa\2026-12-01-events-pagination\playwright-artifacts\qa-additional-a-future-eve-bc9c2-ents-stay-off-the-home-card\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\Desktop\MAI\kyrsach\Dormly\docs\qa\2026-12-01-events-pagination\playwright-artifacts\qa-additional-a-future-eve-bc9c2-ents-stay-off-the-home-card\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\Desktop\MAI\kyrsach\Dormly\docs\qa\2026-12-01-events-pagination\playwright-artifacts\qa-additional-a-future-eve-bc9c2-ents-stay-off-the-home-card\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K(node:31760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:31760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[6/8] tests\qa-extra.spec.ts:19:1 › LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07
+[1A[2K[7/8] tests\residences.spec.ts:5:1 › add a residence, reuse a duplicate, create a block and edit or omit its location
+[1A[2K[8/8] tests\social.spec.ts:17:1 › three browsers collaborate across shopping, expenses, chats, events and notifications
+[1A[2K  1 failed
+    tests\qa-additional.spec.ts:92:1 › a future event remains accessible after 100 past events and cancelled events stay off the home card 
+  7 passed (1.8m)

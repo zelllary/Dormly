@@ -1,0 +1,5 @@
+
+> db:import-dormitories
+> node --env-file-if-exists=config/.env --import tsx server/db/import-dormitories.ts
+
+{"dormitories":9,"inserted":9,"updated":0,"floors":83,"floorsInserted":83}

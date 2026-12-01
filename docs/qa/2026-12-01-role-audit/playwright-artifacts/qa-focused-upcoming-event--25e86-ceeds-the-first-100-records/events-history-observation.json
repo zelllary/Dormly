@@ -1,0 +1,15 @@
+{
+  "sourceCommit": "0efde3c9e6f89c28c72c44274ef1e6d40a31d911",
+  "scenario": "LIVE-EVENT-HISTORY-100",
+  "controlPast": 99,
+  "controlFutureVisible": true,
+  "actualPast": 100,
+  "actualFuture": 1,
+  "allReturned": 100,
+  "mineReturned": 100,
+  "futureInApi": false,
+  "directStatus": 200,
+  "homeText": "Ближайшие мероприятия\n\nОткройте полный список мероприятий\n\nОткрыть мероприятия",
+  "futureInHome": false,
+  "futureInList": false
+}
