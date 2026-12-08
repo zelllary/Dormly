@@ -59,6 +59,11 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
         const before = await ownProfile(tx,actor.id);
         if (before.version !== patch.version) throw conflict();
         const next = { ...before,...patch };
+        if (next.universityId!==before.universityId && patch.dormitoryId===undefined) next.dormitoryId=null;
+        if (next.universityId!==before.universityId || next.dormitoryId!==before.dormitoryId) {
+          if(patch.floor===undefined) next.floor=null;
+          if(patch.room===undefined) next.room=null;
+        }
         if (next.universityId && !(await tx.query('SELECT 1 FROM universities WHERE id=$1',[next.universityId])).rowCount) throw missing();
         if (next.dormitoryId && !(await tx.query('SELECT 1 FROM dormitories WHERE id=$1 AND university_id=$2',[next.dormitoryId,next.universityId])).rowCount) throw missing();
         if (next.avatarFileId && !(await tx.query("SELECT 1 FROM files WHERE id=$1 AND owner_id=$2 AND purpose='avatar'",[next.avatarFileId,actor.id])).rowCount) throw missing();
@@ -92,9 +97,9 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
     if (cursor && cursor.filter!==fingerprint) throw new HttpError(400,'INVALID_CURSOR','Некорректная страница');
     const result = await db.query(
       `SELECT ${publicProfile} FROM users u ${profileFrom} WHERE u.email_verified_at IS NOT NULL
-       AND ($1::text IS NULL OR strpos(lower(u.name),$1)>0 OR strpos(u.username_key,$1)>0)
+       AND ($1::text IS NULL OR strpos(lower(u.name COLLATE pg_catalog.pg_unicode_fast),$1)>0 OR strpos(u.username_key,$1)>0)
        AND ($2::uuid IS NULL OR (p.visibility->>'university'='true' AND p.university_id=$2))
-       AND ($3::text IS NULL OR (p.visibility->>'interests'='true' AND EXISTS(SELECT 1 FROM unnest(p.interests) i WHERE lower(i)=lower($3))))
+       AND ($3::text IS NULL OR (p.visibility->>'interests'='true' AND EXISTS(SELECT 1 FROM unnest(p.interests) i WHERE lower(i COLLATE pg_catalog.pg_unicode_fast)=lower($3 COLLATE pg_catalog.pg_unicode_fast))))
        AND ($4::text IS NULL OR (u.username_key,u.id)>($4,$5::uuid)) ORDER BY u.username_key,u.id LIMIT 21`,
       [query??null,filter.universityId??null,filter.interest??null,cursor?.key??null,cursor?.id??null]);
     const last = result.rows[19];
@@ -133,18 +138,15 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
     return reply.type('image/webp').header('Cache-Control','private, no-store').send(result.rows[0].content);
   });
 
-  app.get('/universities',async req => {
-    await auth.requireActor(req);
-    const {query}=parse(z.object({query:z.string().trim().max(80).optional()}),req.query);
-    return data((await db.query('SELECT id,name,city FROM universities WHERE strpos(lower(name),lower($1))>0 OR $1=\'\' ORDER BY name,id LIMIT 50',[query??''])).rows);
-  });
   app.get('/universities/:id/dormitories',async req => {
     await auth.requireActor(req);
-    return data((await db.query('SELECT id,name,timezone FROM dormitories WHERE university_id=$1 ORDER BY name,id LIMIT 50',[idParam(req)])).rows);
+    return data((await db.query('SELECT id,name,timezone FROM dormitories WHERE university_id=$1 ORDER BY name,id',[idParam(req)])).rows);
   });
   app.get('/dormitories/:id/floors',async req => {
     await auth.requireActor(req);
-    return data((await db.query('SELECT id,label FROM floors WHERE dormitory_id=$1 ORDER BY label,id LIMIT 50',[idParam(req)])).rows);
+    return data((await db.query(`SELECT f.id,f.label FROM selectable_floors f
+      WHERE f.dormitory_id=$1
+      ORDER BY CASE WHEN f.label ~ '^[0-9]+$' THEN length(f.label) END NULLS LAST,f.label,f.id`,[idParam(req)])).rows);
   });
   app.get('/floors/:id/blocks',async req => {
     await auth.requireActor(req);
@@ -166,7 +168,7 @@ export async function groupRoutes(app: FastifyInstance, db: pg.Pool, auth: Ident
     const body=parse(z.strictObject({floorId:uuid,label}),req.body);
     try {
       const block=await transaction(db,async tx=>{
-        if (!(await tx.query('SELECT 1 FROM floors WHERE id=$1',[body.floorId])).rowCount) throw missing();
+        if (!(await tx.query('SELECT 1 FROM selectable_floors f WHERE f.id=$1',[body.floorId])).rowCount) throw missing();
         const {rows:[row]}=await tx.query('INSERT INTO blocks(floor_id,label,label_key,created_by) VALUES($1,$2,$3,$4) RETURNING id,label',[body.floorId,body.label,body.label.normalize('NFKC').toLowerCase(),actor.id]);
         await addMember(tx,row.id,actor.id,'admin');
         return { ...row,role:'admin',affiliationStatus:'pending' };

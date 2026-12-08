@@ -1,0 +1,29 @@
+{
+  "universityKey": "inn:7712038455",
+  "timezone": "Europe/Moscow",
+  "sources": [
+    "https://mai.ru/campus/locations/dormitory/",
+    "https://mai.ru/campus/locations/dormitory.php",
+    "https://priem.mai.ru/base/hostel/"
+  ],
+  "dormitories": [
+    {"key":"mai:1", "name":"Корпус № 1", "address":"Москва, ул. Дубосековская, д. 9", "floors":{"from":2,"to":5}},
+    {"key":"mai:2", "name":"Корпус № 2", "address":"Москва, ул. Дубосековская, д. 13", "floors":{"from":2,"to":5}},
+    {
+      "key":"mai:3", "name":"Корпус № 3 • Общежитие «Башня»", "address":"Москва, ул. Константина Царёва, д. 12, стр. 1",
+      "aliases":["Корпус № 3"], "floors":{"from":2,"to":16}
+    },
+    {
+      "key":"mai:4", "name":"Корпус № 4 • Общежитие «Морг»", "address":"Москва, Факультетский пер., д. 10",
+      "aliases":["Корпус № 4"], "floors":{"from":2,"to":5}
+    },
+    {"key":"mai:5", "name":"Корпус № 5", "address":"Москва, ул. Панфилова, д. 20, стр. 1", "floors":{"from":2,"to":4}},
+    {
+      "key":"mai:6", "name":"Корпус № 6 • Общежитие «Альфа»", "address":"Москва, ул. Дубосековская, д. 5",
+      "aliases":["Корпус № 6"], "floors":{"from":2,"to":5}
+    },
+    {"key":"mai:7a", "name":"Корпус № 7А", "address":"Москва, ул. Вилиса Лациса, д. 18", "aliases":["Корпус № 7"], "floors":{"from":2,"to":16}},
+    {"key":"mai:7v", "name":"Корпус № 7В", "address":"Москва, ул. Вилиса Лациса, д. 14", "floors":{"from":2,"to":16}},
+    {"key":"mai:druzhba", "name":"Общежитие «Дружба»", "address":"Москва, ул. Фестивальная, д. 4, к. 3", "floors":{"from":2,"to":20}}
+  ]
+}

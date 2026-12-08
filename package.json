@@ -9,6 +9,8 @@
     "dev:api": "node --env-file-if-exists=config/.env --import tsx server/main.ts",
     "dev:worker": "node --env-file-if-exists=config/.env --import tsx server/worker.ts",
     "db:migrate": "node --env-file-if-exists=config/.env --import tsx server/db/migrate.ts",
+    "db:import-universities": "node --env-file-if-exists=config/.env --import tsx server/db/import-universities.ts",
+    "db:import-dormitories": "node --env-file-if-exists=config/.env --import tsx server/db/import-dormitories.ts",
     "db:seed": "node --env-file-if-exists=config/.env --import tsx server/db/seed.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",

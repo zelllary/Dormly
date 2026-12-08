@@ -11,7 +11,7 @@ const categories={cleaning:'Уборка',kitchen:'Кухня',shopping:'Пок�
 let view;
 let actor,block,members=[],tasks=[],series=[],socket,refreshTimer,shell;
 let taskFilter={status:'',category:'',assigneeId:'',from:'',to:'',sort:'due'};
-let month, selectedDay, taskFiltersOpen=false;
+let month, selectedDay, taskFiltersOpen=false, taskRefreshDeferred=false;
 const saveTaskHistory=()=>history.replaceState({...history.state,taskFilter,month,selectedDay},'');
 const input=(form,name)=>new FormData(form).get(name)?.toString()??'';
 const optional=(form,name)=>input(form,name)||null;
@@ -214,7 +214,8 @@ function taskCard(item) {
       action('task-history','История',item.id),'Действия задачи')}</article>`;
 }
 
-async function showTasks(cursor='') {
+async function showTasks(cursor='',{background=false}={}) {
+  const membershipId=block?.membershipId;
   const {h,select}=view;
   if (!block) return setPage(heading(path.endsWith('/calendar')?'Дежурства':'Задачи')+
     panel('Ваш блок','<p>Создайте блок или вступите в него, чтобы увидеть общие дела</p><a href="/app/block">Открыть «Мой блок»</a>'));
@@ -239,20 +240,26 @@ async function showTasks(cursor='') {
       api('/blocks/'+block.id+'/calendar?'+new URLSearchParams({from:month+'-01',to:end,...taskFilter.category&&{category:taskFilter.category}})),
       api('/blocks/'+block.id+'/task-series')
     ]);
-    series=plans;
-    result={data:events.tasks};
+    result={data:events.tasks,plans};
   } else {
     result=await request('/blocks/'+block.id+'/tasks?'+filters);
   }
-  tasks=cursor?[...tasks,...result.data]:result.data;
+  const nextTasks=cursor?[...tasks,...result.data]:result.data;
   const target=calendar?null:new URLSearchParams(location.search).get('select');
   let linkedTask,missingTarget=false;
   if(target) {
     try {
-      linkedTask=tasks.find(item=>item.id===target)??await api('/tasks/'+encodeURIComponent(target));
-      if(!tasks.some(item=>item.id===target)) tasks.push(linkedTask);
+      linkedTask=nextTasks.find(item=>item.id===target)??await api('/tasks/'+encodeURIComponent(target));
+      if(!nextTasks.some(item=>item.id===target)) nextTasks.push(linkedTask);
     } catch (error) { if (![400,403,404].includes(error.status)) throw error;missingTarget=true; }
   }
+  if(membershipId!==block?.membershipId) return false;
+  if(background&&taskRefreshBlocked()) {
+    taskRefreshDeferred=true;
+    return false;
+  }
+  tasks=nextTasks;
+  if(result.plans) series=result.plans;
   const settings=select('Категория','category',[['','Все категории'],...categoryOptions()],taskFilter.category)+
     (calendar?'':select('Статус','status',[['','Все'],['active','Активные'],['done','Выполненные']],taskFilter.status)+
     select('Исполнитель','assigneeId',[['','Все'],...userOptions()],taskFilter.assigneeId)+
@@ -727,17 +734,32 @@ async function refreshBlock() {
   block=await api('/me/block');
   members=block?await api('/blocks/'+block.id+'/members'):[];
 }
+function taskRefreshBlocked() {
+  return $('#preview-dialog').open||$('.live-menu[open],[data-busy]')||
+    document.activeElement?.closest('.live-filters');
+}
 function refreshTasks() {
   clearTimeout(refreshTimer);
   refreshTimer=setTimeout(async()=>{
     try {
       const latest=await api('/me/block');
-      if (latest?.membershipId===block?.membershipId&&($('#preview-dialog').open||$('.live-menu[open]')||
-        document.activeElement?.closest('.live-filters'))) return;
+      const changedMembership=latest?.membershipId!==block?.membershipId;
+      if (!changedMembership&&taskRefreshBlocked()) {
+        taskRefreshDeferred=true;
+        return;
+      }
+      taskRefreshDeferred=false;
+      if (changedMembership&&$('#preview-dialog').open) view.closeDialog();
+      const focused=document.activeElement?.closest('[data-live-action]');
       block=latest;
       members=block?await api('/blocks/'+block.id+'/members'):[];
-      if (!block&&$('#preview-dialog').open) view.closeDialog();
-      await showTasks();
+      if (await showTasks('',{background:!changedMembership})===false) return;
+      if (focused&&!focused.isConnected&&document.activeElement===document.body) {
+        const {liveAction,id=''}=focused.dataset;
+        const replacement=[...main().querySelectorAll('[data-live-action]')].find(control=>
+          control.dataset.liveAction===liveAction&&(control.dataset.id??'')===id);
+        (replacement??main()).focus({preventScroll:true});
+      }
     }
     catch(error) {if (error.status===401) return navigate('/login');setError(main(),error);}
   },150);
@@ -752,8 +774,9 @@ async function startSocket() {
     socket.on('scope:revoked',refreshTasks);
     socket.on('disconnect',refreshTasks);
   }).catch(()=>{});
-  // Refetch also covers a failed connection or a missed event.
-  const poll=setInterval(()=>{if (!socket?.connected&&!$('#preview-dialog').open) refreshTasks();},4000);
+  const poll=setInterval(()=>{
+    if ((!socket?.connected||taskRefreshDeferred)&&!taskRefreshBlocked()) refreshTasks();
+  },4000);
   window.addEventListener('pageshow',event=>{if(event.persisted) refreshTasks();});
   window.addEventListener('pagehide',event=>{if(!event.persisted){clearInterval(poll);socket?.disconnect();}});
 }

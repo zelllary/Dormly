@@ -9,7 +9,8 @@ let view,actor,block,members,main,currentSelection=param.get('select');
 let rows=[],items=[],detail,balances=[],cursor,sessionError,refreshTimer;
 let queryText='',draft='',draftId,unreadOnly=false,throughCursor='0',eventType='',myEvents=false;
 let eventFiltersOpen=false,eventRequest;
-let expenseRequest,eventTypes=[];
+let shoppingRequest,expenseRequest,eventTypes=[];
+let eventPages=1,eventNextCursor,eventLoads=0;
 const get=(form,name)=>new FormData(form).get(name)?.toString()??'';
 const positiveExpense={max:expenseLimit,positive:true};
 const expenseShare={max:expenseLimit,required:true};
@@ -81,14 +82,23 @@ async function refreshBlock() {
   members=block?await api(blockPath()+'/members'):[];
 }
 
-async function showShopping() {
-  if(!block) return blankBlock();
-  rows=await api(blockPath()+'/shopping-lists');
-  const missing=currentSelection&&!currentRow(currentSelection);
-  if(!currentRow(currentSelection)) currentSelection=rows[0]?.id;
-  const current=currentRow(currentSelection);
-  items=current?await api('/shopping-lists/'+current.id+'/items'):[];
-  const linked=new Map((await api(blockPath()+'/expenses')).filter(row=>row.sourceShoppingItemId).map(row=>[row.sourceShoppingItemId,row.id]));
+async function showShopping({background=false}={}) {
+  const requestId=shoppingRequest=Symbol();
+  const scope=block;
+  if(!scope) return blankBlock();
+  const next=await api('/blocks/'+scope.id+'/shopping-lists');
+  const current=next.find(row=>row.id===currentSelection)??next[0];
+  const missing=currentSelection&&!next.some(row=>row.id===currentSelection);
+  const [nextItems,expenses]=await Promise.all([
+    current?api('/shopping-lists/'+current.id+'/items'):[],
+    api('/blocks/'+scope.id+'/expenses')
+  ]);
+  if(shoppingRequest!==requestId||scope.membershipId!==block?.membershipId||
+    (background&&refreshBlocked())) return;
+  rows=next;
+  currentSelection=current?.id;
+  items=nextItems;
+  const linked=new Map(expenses.filter(row=>row.sourceShoppingItemId).map(row=>[row.sourceShoppingItemId,row.id]));
   const tabs=rows.map(row=>action('shop-select',h(row.title)+(row.archivedAt?' · архив':''),row.id,{attrs:`aria-pressed="${row.id===currentSelection}"`})).join('');
   const controls=action('list-new','Новый список')+
     (current? action('list-history','История',current.id)+(canEdit(current)?action('list-edit','Переименовать',current.id)+
@@ -187,10 +197,14 @@ function expenseMenu(row) {
 }
 function expenseDialog(row,shoppingId) {
   const known=row?.shares??[];
-  const parties=memberOptions().map(([id,name])=>`<div><label><input name="participant" type="checkbox" value="${h(id)}"
-      ${row?known.some(share=>share.userId===id)?'checked':'':id===actor.id?'checked':''}> ${h(name)}</label>
-      <div data-manual${row?'':' hidden'}>${moneyField(field,'Ручная доля, ₽ · '+name,'share-'+id,decimalMoney(known.find(share=>share.userId===id)?.amountMinor),
-        {disabled:!row})}</div></div>`).join('');
+  const parties=memberOptions().map(([id,name])=>{
+    const share=known.find(item=>item.userId===id);
+    const selected=row?Boolean(share):id===actor.id;
+    const enabled=Boolean(row&&selected);
+    return `<div><label><input name="participant" type="checkbox" value="${h(id)}"${selected?' checked':''}> ${h(name)}</label>
+      <div data-manual${enabled?'':' hidden'}>${moneyField(field,'Ручная доля, ₽ · '+name,'share-'+id,decimalMoney(share?.amountMinor),
+        {disabled:!enabled})}</div></div>`;
+  }).join('');
   popup(shoppingId?'Перенести покупку в расходы':row?'Редактировать расход':'Добавить расход',
     (shoppingId?'':field('Название расхода','title',row?.title??'','text','required maxlength="80"'))+
     moneyField(field,'Фактическая сумма, ₽','amountMinor',decimalMoney(row?.amountMinor),{required:true})+
@@ -467,16 +481,35 @@ function showEventFilter(open) {
   $('#event-filter-panel').hidden=!open;
   $('[data-social-action=event-filter-toggle]').setAttribute('aria-expanded',String(open));
 }
-async function showEvents({background=false}={}) {
+async function showEvents(options={}) {
+  if(options.background&&eventLoads) return;
+  if(!options.background) eventLoads++;
+  try {return await loadEvents(options);}
+  finally {if(!options.background) eventLoads--;}
+}
+async function loadEvents({background=false,more=false}={}) {
   const requestId=Symbol();
   eventRequest=requestId;
   const selected=currentSelection;
   const list=myEvents;
   const type=eventType;
-  let nextRows,catalog;
+  const pages=more?1:eventPages;
+  let nextRows=more?[...rows]:[],catalog=[],nextCursor=more?eventNextCursor:null,loadedPages=0;
+  if(more&&!nextCursor) return;
   try {
-    const results=api((list?'/me/events':'/events')+(type?'?type='+encodeURIComponent(type):''));
-    [nextRows,catalog]=await Promise.all([results,list||type?api('/events'):results]);
+    for(let i=0;i<pages;i++) {
+      const params=new URLSearchParams();
+      if(type) params.set('type',type);
+      params.set('limit','10');
+      if(nextCursor) params.set('cursor',nextCursor);
+      const result=await request((list?'/me/events':'/events')+'?'+params);
+      if(eventRequest!==requestId) return;
+      nextRows.push(...result.data);
+      catalog=result.meta?.types??nextRows.map(row=>row.type);
+      nextCursor=result.meta?.nextCursor??null;
+      loadedPages++;
+      if(!nextCursor) break;
+    }
   } catch(error) {
     if(eventRequest!==requestId) return;
     throw error;
@@ -493,8 +526,11 @@ async function showEvents({background=false}={}) {
   }
   if(eventRequest!==requestId||background&&refreshBlocked()) return;
   if(selected) nextRows.sort((a,b)=>Number(b.id===selected)-Number(a.id===selected));
-  rows=nextRows;
-  eventTypes=[...new Set([...catalog,...rows].map(row=>row.type))].sort((a,b)=>a.localeCompare(b,'ru'));
+  const previousIds=new Set(rows.map(row=>row.id));
+  rows=[...new Map(nextRows.map(row=>[row.id,row])).values()];
+  eventPages=more?eventPages+loadedPages:loadedPages;
+  eventNextCursor=nextCursor;
+  eventTypes=[...new Set([...catalog,...rows.map(row=>row.type)])].sort((a,b)=>a.localeCompare(b,'ru'));
   const filterValue=$('#event-filter-panel [name=type]')?.value??eventType;
   const options=[...new Set([...eventTypes,eventType,filterValue])].filter(Boolean);
   const descriptions=new Set([...document.querySelectorAll('.live-event .live-disclosure[open]')]
@@ -524,7 +560,14 @@ async function showEvents({background=false}={}) {
       <div class="live-actions">${!row.cancelledAt&&(row.joined||!started&&!full)?action('event-join',row.joined?'Отменить участие':'Записаться',row.id,{primary:!row.joined}):''}
       ${menu(action('event-people','Участники',row.id)+(own&&!row.cancelledAt?
         action('event-edit','Изменить событие',row.id,{icon:'edit'})+action('event-cancel','Отменить событие',row.id,{danger:true}):''),'Действия с мероприятием')}</div></article>`;
-    }).join('')||(type?'<p role="status">Мероприятий выбранного типа нет</p>':'<p>Доступных мероприятий пока нет</p>'))+'</div>');
+    }).join('')||(type?'<p role="status">Мероприятий выбранного типа нет</p>':'<p>Доступных мероприятий пока нет</p>'))+'</div>'+
+    `<p role="status" aria-live="polite">Показано мероприятий: ${rows.length}</p>`+
+    (eventNextCursor?action('event-more','Показать ещё 10'):''));
+  if(more) {
+    const firstNew=rows.find(row=>!previousIds.has(row.id));
+    const title=firstNew&&document.querySelector(`[data-event-id="${firstNew.id}"] h2`);
+    if(title) {title.tabIndex=-1;title.focus({preventScroll:true});}
+  }
 }
 function eventDialog(row) {
   const timezone=row?.timezone??block?.timezone??Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -670,7 +713,9 @@ async function clicked(event) {
         view.toast('Личные сообщения заблокированы'); return;
       case 'event-new': return eventDialog();
       case 'event-edit': return eventDialog(row);
+      case 'event-more': return await showEvents({more:true});
       case 'event-filter-reset':
+        eventPages=1;
         eventType='';
         $('#event-filter-panel [name=type]').value='';
         await reload();
@@ -678,6 +723,7 @@ async function clicked(event) {
         return;
       case 'event-all':
       case 'event-mine':
+        eventPages=1;
         myEvents=code==='event-mine';
         await reload();
         if(myEvents===(code==='event-mine')) $(`[data-social-action="${code}"]`)?.focus({preventScroll:true});
@@ -813,6 +859,7 @@ async function submitted(event) {
       }
       case 'event-cancel': await save('/events/'+id+'/cancel',{version:currentRow(id).version,reason:get(form,'reason')});break;
       case 'event-filter':
+        eventPages=1;
         eventType=get(form,'type').trim();
         await reload();
         $('#event-filter-panel [name=type]')?.focus({preventScroll:true});
@@ -857,12 +904,13 @@ export async function mountSocial(context) {
   document.addEventListener('submit',submitted);
   document.addEventListener('invalid',showMoneyFormatError,true);
   document.addEventListener('change',event=>{
-    if(event.target.name==='split'&&event.target.form) {
-      const manual=event.target.value==='manual';
-      for(const row of event.target.form.querySelectorAll('[data-manual]')) {
-        row.hidden=!manual;
-        row.querySelector('input').disabled=!manual;
-      }
+    const {name,form}=event.target;
+    if(!form||!['split','participant'].includes(name)) return;
+    const manual=form.elements.split?.value==='manual';
+    for(const row of form.querySelectorAll('[data-manual]')) {
+      const enabled=manual&&row.parentElement.querySelector('input[name=participant]').checked;
+      row.hidden=!enabled;
+      row.querySelector('input').disabled=!enabled;
     }
   });
   document.addEventListener('input',event=>{
@@ -887,6 +935,7 @@ export async function mountSocial(context) {
     if(revoked) {
       if(page==='chats') clearChatAccess();
       if(page==='events') eventRequest=null;
+      if(page==='shopping') shoppingRequest=null;
       if(page==='expenses') expenseRequest=null;
       if($('#preview-dialog').open) view.closeDialog();
       main().textContent='Обновление доступа…';

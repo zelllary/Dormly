@@ -1,4 +1,4 @@
-import {api} from './api.js';
+import {api,request} from './api.js';
 
 export function universityPicker(value,h,empty='Не выбран') {
   return `<div class="university-picker" data-university-picker data-empty="${h(empty)}">
@@ -10,6 +10,7 @@ export function universityPicker(value,h,empty='Не выбран') {
         <input id="university-query" type="search" maxlength="80" autocomplete="off">
         <p role="status"></p><button type="button" class="button secondary" data-university-retry hidden>Повторить поиск</button>
         <ul aria-label="Доступные вузы"></ul>
+        <button type="button" class="button secondary" data-university-next hidden>Показать ещё</button>
         <button type="button" class="button secondary" data-university-clear>Очистить выбор</button>
       </div>
     </details>
@@ -27,8 +28,9 @@ export function mountUniversityPickers(root) {
     const list=picker.querySelector('ul');
     const retry=picker.querySelector('[data-university-retry]');
     const clear=picker.querySelector('[data-university-clear]');
+    const more=picker.querySelector('[data-university-next]');
     const known=new Map();
-    let catalog, timer, revision=0;
+    let timer, revision=0, nextCursor=null;
     const remember=rows=>{
       for(const row of rows) known.set(row.id,row);
       const current=known.get(value.value);
@@ -37,10 +39,6 @@ export function mountUniversityPickers(root) {
       clear.hidden=!value.value;
       return rows;
     };
-    function initial() {
-      catalog??=api('/universities').then(remember).catch(error=>{catalog=null;throw error;});
-      return catalog;
-    }
     function closePicker() {
       details.open=false;
       summary.setAttribute('aria-expanded','false');
@@ -53,33 +51,34 @@ export function mountUniversityPickers(root) {
       closePicker();
       if(changed) value.dispatchEvent(new Event('change',{bubbles:true}));
     }
-    async function search() {
+    async function search(append=false) {
       const stamp=++revision;
-      const text=query.value.trim();
+      const params=new URLSearchParams({query:query.value.trim()});
+      if(append&&nextCursor) params.set('cursor',nextCursor);
+      if(!append) {list.replaceChildren();nextCursor=null;}
       status.textContent='Загрузка вузов…';
       retry.hidden=true;
-      list.replaceChildren();
+      more.hidden=true;
       try {
-        const [rows]=await (text
-          ? Promise.all([api('/universities?'+new URLSearchParams({query:text})).then(remember),initial().catch(()=>{})])
-          : Promise.all([initial()]));
+        const {data:rows,meta}=await request('/universities?'+params);
         if(stamp!==revision||!details.open) return;
-        // Keep exact substring matches already received from the server, even on databases with an ASCII-only lower().
-        const matches=new Map(rows.map(row=>[row.id,row]));
-        if(text) for(const row of known.values()) {
-          if(row.name.toLocaleLowerCase('ru').includes(text.toLocaleLowerCase('ru'))) matches.set(row.id,row);
-        }
-        status.textContent=matches.size?'':'По этому названию ничего не найдено';
-        for(const row of matches.values()) {
+        remember(rows);
+        nextCursor=meta.nextCursor;
+        more.hidden=!nextCursor;
+        status.textContent=list.children.length||rows.length?'':'По этому запросу ничего не найдено';
+        const firstNew=list.children.length;
+        for(const row of rows) {
           const item=document.createElement('li');
           const button=document.createElement('button');
           button.type='button';
-          button.textContent=row.city?`${row.name} · ${row.city}`:row.name;
+          const name=row.shortName&&row.shortName!==row.name?row.shortName+' · '+row.name:row.name;
+          button.textContent=row.city?name+' · '+row.city:name;
           button.setAttribute('aria-pressed',String(row.id===value.value));
           button.addEventListener('click',()=>choose(row.id));
           item.append(button);
           list.append(item);
         }
+        if (append) list.children[firstNew]?.firstElementChild.focus();
       } catch {
         if(stamp!==revision||!details.open) return;
         status.textContent='Не удалось загрузить список вузов';
@@ -98,6 +97,7 @@ export function mountUniversityPickers(root) {
       revision++;
       list.replaceChildren();
       status.textContent='Поиск вузов…';
+      more.hidden=true;
       retry.hidden=true;
       timer=setTimeout(search,180);
     });
@@ -124,8 +124,9 @@ export function mountUniversityPickers(root) {
       else buttons[Math.min(index+(event.key==='ArrowDown'?1:-1),buttons.length-1)].focus();
     });
     retry.addEventListener('click',()=>{query.focus();void search();});
+    more.addEventListener('click',()=>{void search(true);});
     clear.addEventListener('click',()=>choose(''));
     remember([]);
-    if(value.value) void initial().catch(()=>{});
+    if(value.value) void api('/universities/'+encodeURIComponent(value.value)).then(row=>remember([row])).catch(()=>{});
   }
 }

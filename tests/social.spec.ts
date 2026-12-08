@@ -88,7 +88,31 @@ test('three browsers collaborate across shopping, expenses, chats, events and no
     await expect(b.getByRole('article').filter({hasText:'Молоко'})).toContainText(/9\s999\s999\s999,99 ₽/);
     await b.getByRole('checkbox',{name:'Отметить купленным'}).click();
     await expect(a.getByRole('article').filter({hasText:'Молоко'})).toHaveClass(/live-completed/);
-    await a.getByRole('button',{name:'Действия с покупкой'}).click();
+    const fetched=Promise.withResolvers<void>();
+    const gate=Promise.withResolvers<void>();
+    const listsUrl='**/api/v1/blocks/'+x+'/shopping-lists';
+    try {
+      await a.route(listsUrl,async route=>{
+        const response=await route.fetch();
+        fetched.resolve();
+        await gate.promise;
+        await route.fulfill({response});
+      },{times:1});
+      await a.evaluate(()=>window.dispatchEvent(new Event('focus')));
+      await fetched.promise;
+      const menu=a.getByRole('button',{name:'Действия с покупкой'});
+      await menu.click();
+      const transfer=a.getByRole('button',{name:'Перенести в расходы'});
+      await expect(transfer).toBeVisible();
+      const responses=Promise.all([
+        '/api/v1/blocks/'+x+'/shopping-lists','/api/v1/shopping-lists/'+listId+'/items',
+        '/api/v1/blocks/'+x+'/expenses'
+      ].map(path=>a.waitForResponse(response=>new URL(response.url()).pathname===path)));
+      gate.resolve();
+      await Promise.all((await responses).map(response=>response.finished()));
+      await a.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      await expect(transfer).toBeVisible();
+    } finally { gate.resolve(); }
     await a.getByRole('button',{name:'Перенести в расходы'}).click();
     await dialog(a).getByLabel('Фактическая сумма, ₽').fill('3\u00a0000 , 00');
     await dialog(a).getByRole('checkbox',{name:'boris · @boris'+tag,exact:true}).check();
@@ -152,6 +176,14 @@ test('three browsers collaborate across shopping, expenses, chats, events and no
     await dialog(a).getByLabel('Название расхода').fill('Чай и сахар');
     await total.fill('1\u202f300 ,50');
     await dialog(a).getByLabel('Ручная доля, ₽ · anna · @anna'+tag).fill('100');
+    const borisShare=dialog(a).getByLabel('Ручная доля, ₽ · boris · @boris'+tag);
+    const borisParticipant=dialog(a).getByRole('checkbox',{name:'boris · @boris'+tag,exact:true});
+    await borisShare.fill('1 2 00');
+    await borisParticipant.uncheck();
+    await expect(borisShare).toBeDisabled();
+    expect(await borisShare.evaluate((input:HTMLInputElement)=>input.willValidate)).toBe(false);
+    await borisParticipant.check();
+    await expect(borisShare).toHaveValue('1 2 00');
     await dialog(a).getByLabel('Ручная доля, ₽ · boris · @boris'+tag).fill('1\u00a0200, 50');
     await dialog(a).getByLabel('Причина').fill('Уточнение покупки');
     await capture(a,'money-manual-shares-mobile');
@@ -374,6 +406,16 @@ test('three browsers collaborate across shopping, expenses, chats, events and no
     await expect(dialog(b)).toHaveCount(0);
     expect((await api(b,'/me/notification-preferences')).value.data['shopping.changed']).toBe(false);
     expect((await api(c,'/me/notifications')).value.data.items.some((row:{resourceId:string})=>row.resourceId===personal.id||row.resourceId===visible.id)).toBe(false);
+    const privateItem=(await api(b,'/shopping-lists/'+listId+'/items','POST',{title:'Покупка до выхода',quantity:'1',unit:'шт'})).value.data;
+    const bought=await api(b,'/shopping-items/'+privateItem.id,'PATCH',{version:privateItem.version,bought:true});
+    expect(bought.response.ok()).toBe(true);
+    await b.goto('/app/shopping');
+    const privateItemCard=b.getByRole('article').filter({hasText:'Покупка до выхода'});
+    await privateItemCard.getByRole('button',{name:'Действия с покупкой'}).click();
+    await expect(privateItemCard.getByRole('button',{name:'Перенести в расходы'})).toBeVisible();
+    expect((await api(a,'/blocks/'+x+'/members/'+bb.id,'DELETE')).response.status()).toBe(204);
+    await expect(privateItemCard).toHaveCount(0,{timeout:12_000});
+    expect((await api(b,'/shopping-lists/'+listId+'/items')).response.status()).toBe(404);
     expect(aa.id).not.toBe(bb.id);
   } finally {await Promise.all(contexts.map(ctx=>ctx.close()));}
 });

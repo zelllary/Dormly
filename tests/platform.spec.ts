@@ -32,7 +32,7 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
     await page.getByRole('link',{name:'Открыть «Мой блок»'}).click();
     await expect(page).toHaveURL('/app/block');
   }
-  async function block(page:Page,label:string,verifyStates=false) {
+  async function block(page:Page,label:string,verifyStates=false,mai=false) {
     const university=page.getByRole('button',{name:/^Выбрать вуз/});
     const dorm=page.getByLabel('Общежитие',{exact:true});
     const floor=page.getByLabel('Этаж',{exact:true});
@@ -42,8 +42,8 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
     const floorUrl='**/api/v1/dormitories/*/floors';
     const chooseUniversity=async()=>{
       await university.click();
-      await page.getByRole('searchbox',{name:'Поиск вуза по названию'}).fill('учебный');
-      await page.getByRole('button',{name:'Учебный университет · Москва'}).click();
+      await page.getByRole('searchbox',{name:'Поиск вуза по названию'}).fill(mai?'маи':'учебный');
+      await page.getByRole('button',{name:mai?/^МАИ · .*Московский авиационный институт/:'Учебный университет · Москва'}).click();
     };
     await expect(dorm).toBeDisabled();
     await expect(floor).toBeDisabled();
@@ -69,7 +69,7 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
       await expect(floor).toBeDisabled();
       await dorm.selectOption('');
     }
-    await dorm.selectOption({label:'Учебное общежитие'});
+    await dorm.selectOption({label:mai?'Корпус № 5':'Учебное общежитие'});
     await floor.selectOption({label:'3'});
     if (verifyStates) {
       await number.fill('   ');
@@ -144,7 +144,7 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
   await expect(dormitory).toHaveValue('');
   await university.click();
   await universityQuery.fill('неттакоговуза');
-  await expect(userA.getByText('По этому названию ничего не найдено',{exact:true})).toBeVisible();
+  await expect(userA.getByText('По этому запросу ничего не найдено',{exact:true})).toBeVisible();
   await universityQuery.press('Escape');
   await expect(university).toHaveAttribute('aria-expanded','false');
   await expect(university).toBeFocused();
@@ -220,7 +220,16 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
   await expect(userB.locator('[data-home-card=tasks]').getByText(title,{exact:true})).toBeVisible();
   await userB.getByRole('link',{name:'Мои задачи',exact:true}).click();
   await expect(userB).toHaveURL('/app/tasks?mine=1');
-  await card.getByRole('checkbox',{name:'Выполнить'}).click();
+  await userA.getByRole('button',{name:'Новая задача'}).click();
+  const draft=dialog.getByLabel('Название',{exact:true});
+  await draft.fill('Черновик задачи');
+  await Promise.all([
+    userA.waitForResponse(response=>response.url().endsWith('/api/v1/me/block')&&response.ok()),
+    card.getByRole('checkbox',{name:'Выполнить'}).click()
+  ]);
+  await expect(draft).toHaveValue('Черновик задачи');
+  await expect(draft).toBeFocused();
+  await userA.keyboard.press('Escape');
   await expect(userA.getByRole('article').filter({hasText:title})).toContainText('Выполнена',{timeout:10_000});
 
   await userA.setViewportSize({width:360,height:800});
@@ -250,7 +259,8 @@ test('A and B share server tasks, C has no access, standalone demo still loads',
 
   await account(userC,'clara');
   await userC.setViewportSize({width:390,height:844});
-  await block(userC,'C-'+tag);
+  const maiBlock=await block(userC,'C-'+tag,false,true);
+  expect((await (await userC.request.get('/api/v1/me/block')).json()).data).toMatchObject({id:maiBlock,role:'admin'});
   const own=await userA.evaluate(async ({id,title})=>{
     const result=await (await fetch('/api/v1/blocks/'+id+'/tasks')).json();
     return result.data.find((item:{title:string})=>item.title===title);
