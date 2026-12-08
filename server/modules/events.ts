@@ -47,11 +47,31 @@ async function audit(tx:Database,actor:string,id:string,kind:string,before:unkno
 export async function eventRoutes(app:FastifyInstance,db:pg.Pool,auth:Identity) {
   for(const route of ['/events','/me/events']) app.get(route,async req=>{
     const actor=(await auth.requireActor(req)).id;
-    const filter=parse(z.strictObject({type:z.string().trim().max(40).optional(),visibility:visibility.optional()}),req.query);
-    return data((await db.query(`SELECT ${fields} FROM events e JOIN event_access a ON a.event_id=e.id AND a.user_id=$1
+    const filter=parse(z.strictObject({type:z.string().trim().max(40).optional(),visibility:visibility.optional(),
+      limit:z.coerce.number().int().min(1).max(100).default(10),cursor:z.string().max(600).optional(),
+      upcoming:z.enum(['true','false']).optional()}),req.query);
+    let after:[string,string]|undefined;
+    if(filter.cursor) {
+      let decoded:unknown;
+      try {decoded=JSON.parse(Buffer.from(filter.cursor,'base64url').toString('utf8'));}
+      catch {throw new HttpError(422,'VALIDATION_ERROR','Некорректная страница мероприятий');}
+      after=parse(z.tuple([z.iso.datetime({offset:true}),uuid]),decoded);
+    }
+    const mine=route==='/me/events';
+    const {rows}=await db.query(`SELECT ${fields},
+      to_char(e.starts_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "pageStart"
+      FROM events e JOIN event_access a ON a.event_id=e.id AND a.user_id=$1
       WHERE ($2::text IS NULL OR e.type=$2) AND ($3::text IS NULL OR e.visibility=$3)
       AND (NOT $4::boolean OR e.organizer_id=$1 OR EXISTS(SELECT 1 FROM event_participants p WHERE p.event_id=e.id AND p.user_id=$1 AND p.status='joined'))
-      ORDER BY e.starts_at,e.id LIMIT 100`,[actor,filter.type??null,filter.visibility??null,route==='/me/events'])).rows);
+      AND (NOT $5::boolean OR (e.cancelled_at IS NULL AND e.starts_at>=now()))
+      AND ($6::timestamptz IS NULL OR (e.starts_at,e.id)>($6::timestamptz,$7::uuid))
+      ORDER BY e.starts_at,e.id LIMIT $8`,[actor,filter.type??null,filter.visibility??null,mine,
+        filter.upcoming==='true',after?.[0]??null,after?.[1]??null,filter.limit+1]);
+    const page=rows.slice(0,filter.limit);
+    const last=page.at(-1);
+    const types=(await db.query(`SELECT DISTINCT e.type FROM events e JOIN event_access a ON a.event_id=e.id AND a.user_id=$1 ORDER BY e.type`,[actor])).rows.map(row=>row.type);
+    return {...data(page.map(({pageStart,...row})=>row)),meta:{types,
+      nextCursor:rows.length>filter.limit?Buffer.from(JSON.stringify([last.pageStart,last.id])).toString('base64url'):null}};
   });
   app.get('/events/:id',async req=>data(await event(db,idParam(req),(await auth.requireActor(req)).id)));
   app.post('/events',async(req,reply)=>{

@@ -11,6 +11,7 @@ let rows=[],items=[],detail,balances=[],cursor,sessionError,refreshTimer;
 let queryText='',draft='',draftId,unreadOnly=false,throughCursor='0',eventType='',myEvents=false;
 let eventFiltersOpen=false,eventRequest,noticeRequest;
 let expenseRequest,shoppingRequest,accessRevision=0,eventTypes=[];
+let eventPages=1,eventNextCursor,eventLoads=0;
 const get=(form,name)=>new FormData(form).get(name)?.toString()??'';
 const positiveExpense={max:expenseLimit,positive:true};
 const expenseShare={max:expenseLimit,required:true};
@@ -85,7 +86,7 @@ async function refreshBlock() {
   members=block?await api(blockPath()+'/members'):[];
 }
 
-async function showShopping() {
+async function showShopping({background=false}={}) {
   const requestId=shoppingRequest=Symbol();
   if(!block) return blankBlock();
   const all=await api(blockPath()+'/shopping-lists');
@@ -100,7 +101,9 @@ async function showShopping() {
     current?api('/shopping-lists/'+current.id+'/items'):[],
     api(blockPath()+'/expenses?scope='+activeScope(block))
   ]);
-  if(shoppingRequest!==requestId) return;
+  // An interaction may start while the background request is in flight.
+  // Forced access refreshes call this with background=false and still render.
+  if(shoppingRequest!==requestId||background&&refreshBlocked()) return;
   rows=next;
   currentSelection=current?.id;
   items=nextItems;
@@ -528,16 +531,33 @@ function showEventFilter(open) {
   $('#event-filter-panel').hidden=!open;
   $('[data-social-action=event-filter-toggle]').setAttribute('aria-expanded',String(open));
 }
-async function showEvents({background=false}={}) {
+async function showEvents(options={}) {
+  if(options.background&&eventLoads) return;
+  if(!options.background) eventLoads++;
+  try {return await loadEvents(options);}
+  finally {if(!options.background) eventLoads--;}
+}
+async function loadEvents({background=false,more=false,reset=false,list=myEvents,type=eventType}={}) {
   const requestId=Symbol();
   eventRequest=requestId;
   const selected=currentSelection;
-  const list=myEvents;
-  const type=eventType;
-  let nextRows,catalog;
+  const pages=more||reset?1:eventPages;
+  let nextRows=more?[...rows]:[],catalog=[],nextCursor=more?eventNextCursor:null,loadedPages=0;
+  if(more&&!nextCursor) return;
   try {
-    const results=api((list?'/me/events':'/events')+(type?'?type='+encodeURIComponent(type):''));
-    [nextRows,catalog]=await Promise.all([results,list||type?api('/events'):results]);
+    for(let i=0;i<pages;i++) {
+      const params=new URLSearchParams();
+      if(type) params.set('type',type);
+      params.set('limit','10');
+      if(nextCursor) params.set('cursor',nextCursor);
+      const result=await request((list?'/me/events':'/events')+'?'+params);
+      if(eventRequest!==requestId) return;
+      nextRows.push(...result.data);
+      catalog=result.meta?.types??nextRows.map(row=>row.type);
+      nextCursor=result.meta?.nextCursor??null;
+      loadedPages++;
+      if(!nextCursor) break;
+    }
   } catch(error) {
     if(eventRequest!==requestId) return;
     throw error;
@@ -554,8 +574,13 @@ async function showEvents({background=false}={}) {
   }
   if(eventRequest!==requestId||background&&refreshBlocked()) return;
   if(selected) nextRows.sort((a,b)=>Number(b.id===selected)-Number(a.id===selected));
-  rows=nextRows;
-  eventTypes=[...new Set([...catalog,...rows].map(row=>row.type))].sort((a,b)=>a.localeCompare(b,'ru'));
+  const previousIds=new Set(rows.map(row=>row.id));
+  rows=[...new Map(nextRows.map(row=>[row.id,row])).values()];
+  myEvents=list;
+  eventType=type;
+  eventPages=more?eventPages+loadedPages:loadedPages;
+  eventNextCursor=nextCursor;
+  eventTypes=[...new Set([...catalog,...rows.map(row=>row.type)])].sort((a,b)=>a.localeCompare(b,'ru'));
   const filterValue=$('#event-filter-panel [name=type]')?.value??eventType;
   const options=[...new Set([...eventTypes,eventType,filterValue])].filter(Boolean);
   const descriptions=new Set([...document.querySelectorAll('.live-event .live-disclosure[open]')]
@@ -585,7 +610,15 @@ async function showEvents({background=false}={}) {
       <div class="live-actions">${!row.cancelledAt&&(row.joined||!started&&!full)?action('event-join',row.joined?'Отменить участие':'Записаться',row.id,{primary:!row.joined}):''}
       ${menu(action('event-people','Участники',row.id)+(own&&!row.cancelledAt?
         action('event-edit','Изменить событие',row.id,{icon:'edit'})+action('event-cancel','Отменить событие',row.id,{danger:true}):''),'Действия с мероприятием')}</div></article>`;
-    }).join('')||(type?'<p role="status">Мероприятий выбранного типа нет</p>':'<p>Доступных мероприятий пока нет</p>'))+'</div>');
+    }).join('')||(type?'<p role="status">Мероприятий выбранного типа нет</p>':'<p>Доступных мероприятий пока нет</p>'))+'</div>'+
+    `<p role="status" aria-live="polite">Показано мероприятий: ${rows.length}</p>`+
+    (eventNextCursor?action('event-more','Показать ещё 10'):''));
+  if(more) {
+    const firstNew=rows.find(row=>!previousIds.has(row.id));
+    const title=firstNew&&document.querySelector(`[data-event-id="${firstNew.id}"] h2`);
+    if(title) {title.tabIndex=-1;title.focus({preventScroll:true});}
+  }
+  return true;
 }
 function eventDialog(row) {
   const timezone=row?.timezone??block?.timezone??Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -743,22 +776,24 @@ async function clicked(event) {
         view.toast('Личные сообщения заблокированы'); return;
       case 'event-new': return eventDialog();
       case 'event-edit': return eventDialog(row);
+      case 'event-more': return await showEvents({more:true});
       case 'event-filter-reset':
-        eventType='';
-        $('#event-filter-panel [name=type]').value='';
-        await reload();
-        $('#event-filter-panel [name=type]')?.focus({preventScroll:true});
+        if(await showEvents({type:'',reset:true})) {
+          const field=$('#event-filter-panel [name=type]');
+          field.value='';
+          field.focus({preventScroll:true});
+        }
         return;
       case 'event-all':
       case 'event-mine':
-        myEvents=code==='event-mine';
-        await reload();
-        if(myEvents===(code==='event-mine')) $(`[data-social-action="${code}"]`)?.focus({preventScroll:true});
+        if(await showEvents({list:code==='event-mine',reset:true})) $(`[data-social-action="${code}"]`)?.focus({preventScroll:true});
         return;
       case 'event-cancel': return reasonPopup('Отменить мероприятие','event-cancel',id);
       case 'event-join': await save('/events/'+id+'/participation',undefined,row.joined?'DELETE':'POST');break;
       case 'event-people': {
+        const revision=accessRevision;
         const people=await api('/events/'+id+'/participants');
+        if(revision!==accessRevision) return;
         return popup('Участники',people.map(user=>`<p>${h(user.name)} · @${h(user.username)}</p>`).join('')||'<p>Пока никто не записался</p>');
       }
       case 'notice-all': unreadOnly=false;break;
@@ -888,9 +923,7 @@ async function submitted(event) {
       }
       case 'event-cancel': await save('/events/'+id+'/cancel',{version:currentRow(id).version,reason:get(form,'reason')});break;
       case 'event-filter':
-        eventType=get(form,'type').trim();
-        await reload();
-        $('#event-filter-panel [name=type]')?.focus({preventScroll:true});
+        if(await showEvents({type:get(form,'type').trim(),reset:true})) $('#event-filter-panel [name=type]')?.focus({preventScroll:true});
         return;
       case 'preferences':
         await save('/me/notification-preferences',Object.fromEntries(Object.keys(noticeLabels).map(key=>[key,values.has(key)])),'PATCH');break;
@@ -994,8 +1027,9 @@ export async function mountSocial(context) {
       } catch(cause) {
         if(cause.status===401) {sessionError=true;return location.assign('/login');}
         if(cause.status===404&&(page==='shopping'||page==='expenses')) {
+          const former=block;
           await refreshBlock();
-          if(!block) return blankBlock();
+          if(changedScope(former,block)) return scheduleRefresh(false,true);
         }
         if(cause.status===404&&page==='chats') {rememberSelection(null);items=[];draft='';draftId=null;return showChats();}
         error(cause);

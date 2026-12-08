@@ -121,17 +121,10 @@ export function mountHome({ main, actor, h, shell, onExpired }) {
         (!owed && !due ? empty('Открытых расчётов нет') : '') + link('/app/expenses', 'Открыть расходы');
     },
     async events(_scope, now) {
-      const upcoming = events => events.filter(item => !item.cancelledAt && Date.parse(item.startsAt) >= +now);
-      const personal = await api('/me/events');
-      let rows = upcoming(personal);
-      let limited = personal.length >= 100;
-      if (!rows.length) {
-        const all = await api('/events');
-        rows = upcoming(all);
-        limited ||= all.length >= 100;
-      }
-      return (rows.slice(0, 2).map(item => row(item.title, relativeDate(item.startsAt, item.timezone, now) + ' · ' + item.venue)).join('')
-        || empty(limited ? 'Откройте полный список мероприятий' : 'Ближайших встреч пока нет')) + link('/app/events', 'Открыть мероприятия');
+      let rows = await api('/me/events?upcoming=true&limit=2');
+      if (!rows.length) rows = await api('/events?upcoming=true&limit=2');
+      return (rows.map(item => row(item.title, relativeDate(item.startsAt, item.timezone, now) + ' · ' + item.venue)).join('')
+        || empty('Ближайших встреч пока нет')) + link('/app/events', 'Открыть мероприятия');
     },
     async notices(_scope, now) {
       const { items, unread } = await api('/me/notifications?unread=true');
@@ -268,7 +261,7 @@ export function mountHome({ main, actor, h, shell, onExpired }) {
     socket.on('disconnect', () => { subscribed = null; queueRefresh(); });
     socket.on('task:event', queueRefresh);
     socket.on('platform:event', event => {
-      if (event.type==='room.access') clearScope();
+      if (event.type==='room.access' || event.type==='residence.revoked') clearScope();
       queueRefresh();
       if (event.type.startsWith('message.')) void shell.refreshCounts();
     });
