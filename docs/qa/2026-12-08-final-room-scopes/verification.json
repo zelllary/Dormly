@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-08",
+  "qaBranch": "modules",
+  "qaHead": "35b85fef81960bbd0ee220fab7345c63f452ae5c",
+  "markdownLinksChecked": 236,
+  "missingLinks": [],
+  "harnessPythonSyntax": "passed",
+  "gitDiffCheckExitCode": 0,
+  "sourceVerification": {
+    "originalFilesCompared": 183,
+    "changedFiles": [],
+    "byteIdenticalToFreshArchive": true
+  },
+  "testTotals": {
+    "passed": 28,
+    "failed": 2,
+    "total": 30
+  },
+  "allRunCleanupSuccessful": true,
+  "summarySha256": "c71d90bbf1b9630042364ca86c756a34a44086e0ffb780a5ee61d36c7fb058b4"
+}

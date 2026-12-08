@@ -1,0 +1,32 @@
+
+> test:e2e
+> playwright test qa-focused.spec.ts --config C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\qa.playwright.config.ts --grep FINAL-01
+
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:27136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:27136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 1 test using 1 worker
+
+[1A[2K(node:29692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:29692) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/1] tests\qa-focused.spec.ts:94:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+[1A[2Ktests\qa-focused.spec.ts:94:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+FINAL-01: two users registered and verified through UI
+
+[1A[2KFINAL-01: housing created and invitation accepted
+
+[1A[2KFINAL-01: task and purchase saved, purchase transferred to expense
+
+[1A[2K  1 passed (39.6s)

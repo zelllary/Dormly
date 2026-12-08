@@ -1,0 +1,74 @@
+
+> test:e2e
+> playwright test --config C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\qa.playwright.config.ts
+
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:23984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:23984) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 7 tests using 1 worker
+
+[1A[2K(node:32436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:32436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/7] tests\block-switch.spec.ts:5:1 › visible relocation flow supports cancellation, successor, approved joining and an empty block
+[1A[2K[2/7] tests\calendar.spec.ts:5:1 › demo calendar highlights the local current date across the year boundary
+[1A[2K[3/7] tests\group-rooms.spec.ts:5:1 › apartment roommates see their own tasks and a standalone room works without nested rooms
+[1A[2K[4/7] tests\platform.spec.ts:5:1 › A and B share server tasks, C has no access, standalone demo still loads
+[1A[2K[5/7] tests\qa-extra.spec.ts:19:1 › LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07
+[1A[2K[6/7] tests\residences.spec.ts:5:1 › add a residence, reuse a duplicate, create a block and edit or omit its location
+[1A[2K[7/7] tests\social.spec.ts:17:1 › three browsers collaborate across shopping, expenses, chats, events and notifications
+[1A[2K  1) tests\social.spec.ts:17:1 › three browsers collaborate across shopping, expenses, chats, events and notifications 
+
+    [31mTest timeout of 180000ms exceeded.[39m
+
+    Error: locator.click: Test ended.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Настройки уведомлений' })[22m
+
+
+      343 |     await expect(b.getByText('Непрочитанных · 0')).toBeVisible();
+      344 |     await b.getByRole('button',{name:'Действия с уведомлениями',exact:true}).click();
+    > 345 |     await b.getByRole('button',{name:'Настройки уведомлений'}).click();
+          |                                                                ^
+      346 |     await dialog(b).getByLabel('Покупки',{exact:true}).uncheck();
+      347 |     await dialog(b).getByRole('button',{name:'Сохранить'}).click();
+      348 |     await expect(dialog(b)).toHaveCount(0);
+        at C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\tests\social.spec.ts:345:64
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\baseline\playwright-artifacts\social-three-browsers-coll-cf517-ts-events-and-notifications\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\baseline\playwright-artifacts\social-three-browsers-coll-cf517-ts-events-and-notifications\test-failed-3.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\baseline\playwright-artifacts\social-three-browsers-coll-cf517-ts-events-and-notifications\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\..\docs\qa\2026-12-08-final-room-scopes\baseline\playwright-artifacts\social-three-browsers-coll-cf517-ts-events-and-notifications\error-context.md
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\baseline\playwright-artifacts\social-three-browsers-coll-cf517-ts-events-and-notifications\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\docs\qa\2026-12-08-final-room-scopes\baseline\playwright-artifacts\social-three-browsers-coll-cf517-ts-events-and-notifications\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K  1 failed
+    tests\social.spec.ts:17:1 › three browsers collaborate across shopping, expenses, chats, events and notifications 
+  6 passed (5.3m)

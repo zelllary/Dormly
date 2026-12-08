@@ -1,0 +1,201 @@
+{
+  "config": {
+    "configFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\qa.playwright.config.ts",
+    "rootDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/.local-development/room-scopes-qa/checkout/tests",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/docs/qa/2026-12-08-final-room-scopes/confirmation/playwright-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/.local-development/room-scopes-qa/checkout/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.ts"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\confirmation\\playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node --env-file-if-exists=config/.env --import tsx tests/e2e-server.ts",
+      "url": "http://127.0.0.1:3211/api/v1/health/ready",
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "qa-focused.spec.ts",
+      "file": "qa-focused.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "FINAL-01 full UI journey, validation, responsive pages and repeat login",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 26303,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "FINAL-01: two users registered and verified through UI\n"
+                    },
+                    {
+                      "text": "FINAL-01: housing created and invitation accepted\n"
+                    },
+                    {
+                      "text": "FINAL-01: task and purchase saved, purchase transferred to expense\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:41:13.997Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "88863241024d2e65219c-6ab080fa9f124184f227",
+          "file": "qa-focused.spec.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "FINAL-05 an open purchase menu survives an in-flight background refresh",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 2967,
+                  "error": {
+                    "message": "Error: Background refresh must preserve an already open action menu\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                    "stack": "Error: Background refresh must preserve an already open action menu\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-focused.spec.ts:382:89",
+                    "location": {
+                      "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-focused.spec.ts",
+                      "column": 89,
+                      "line": 382
+                    },
+                    "snippet": "  380 |     }\n  381 |     await f.evidence(info,'purchase-menu-refresh',{openedBefore:true,repainted:true,remainedOpen,recoveredByReopening:recovered});\n> 382 |     expect(remainedOpen,'Background refresh must preserve an already open action menu').toBe(true);\n      |                                                                                         ^\n  383 |   } finally {release?.();await f.close();}\n  384 | });\n  385 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-focused.spec.ts",
+                        "column": 89,
+                        "line": 382
+                      },
+                      "message": "Error: Background refresh must preserve an already open action menu\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  380 |     }\n  381 |     await f.evidence(info,'purchase-menu-refresh',{openedBefore:true,repainted:true,remainedOpen,recoveredByReopening:recovered});\n> 382 |     expect(remainedOpen,'Background refresh must preserve an already open action menu').toBe(true);\n      |                                                                                         ^\n  383 |   } finally {release?.();await f.close();}\n  384 | });\n  385 |\n    at C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-focused.spec.ts:382:89"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:41:40.721Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\confirmation\\playwright-artifacts\\qa-focused-FINAL-05-an-ope-a5b63-n-flight-background-refresh\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\confirmation\\playwright-artifacts\\qa-focused-FINAL-05-an-ope-a5b63-n-flight-background-refresh\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\confirmation\\playwright-artifacts\\qa-focused-FINAL-05-an-ope-a5b63-n-flight-background-refresh\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-focused.spec.ts",
+                    "column": 89,
+                    "line": 382
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "88863241024d2e65219c-a3d147d9aa17bdea8321",
+          "file": "qa-focused.spec.ts",
+          "line": 345,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-08T16:41:08.520Z",
+    "duration": 36155.221000000005,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

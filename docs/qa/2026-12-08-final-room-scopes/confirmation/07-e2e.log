@@ -1,0 +1,68 @@
+
+> test:e2e
+> playwright test qa-focused.spec.ts --config C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\qa.playwright.config.ts --grep FINAL-01|FINAL-05
+
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:28972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:28972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 2 tests using 1 worker
+
+[1A[2K(node:16760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:16760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/2] tests\qa-focused.spec.ts:86:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+[1A[2Ktests\qa-focused.spec.ts:86:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+FINAL-01: two users registered and verified through UI
+
+[1A[2KFINAL-01: housing created and invitation accepted
+
+[1A[2KFINAL-01: task and purchase saved, purchase transferred to expense
+
+[1A[2K[2/2] tests\qa-focused.spec.ts:345:1 › FINAL-05 an open purchase menu survives an in-flight background refresh
+[1A[2K  1) tests\qa-focused.spec.ts:345:1 › FINAL-05 an open purchase menu survives an in-flight background refresh 
+
+    Error: Background refresh must preserve an already open action menu
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      380 |     }
+      381 |     await f.evidence(info,'purchase-menu-refresh',{openedBefore:true,repainted:true,remainedOpen,recoveredByReopening:recovered});
+    > 382 |     expect(remainedOpen,'Background refresh must preserve an already open action menu').toBe(true);
+          |                                                                                         ^
+      383 |   } finally {release?.();await f.close();}
+      384 | });
+      385 |
+        at C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\tests\qa-focused.spec.ts:382:89
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\confirmation\playwright-artifacts\qa-focused-FINAL-05-an-ope-a5b63-n-flight-background-refresh\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\..\docs\qa\2026-12-08-final-room-scopes\confirmation\playwright-artifacts\qa-focused-FINAL-05-an-ope-a5b63-n-flight-background-refresh\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\confirmation\playwright-artifacts\qa-focused-FINAL-05-an-ope-a5b63-n-flight-background-refresh\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\docs\qa\2026-12-08-final-room-scopes\confirmation\playwright-artifacts\qa-focused-FINAL-05-an-ope-a5b63-n-flight-background-refresh\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K  1 failed
+    tests\qa-focused.spec.ts:345:1 › FINAL-05 an open purchase menu survives an in-flight background refresh 
+  1 passed (36.2s)

@@ -1,0 +1,40 @@
+{
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "openedBefore": true,
+  "repainted": true,
+  "remainedOpen": false,
+  "recoveredByReopening": true,
+  "requests": [
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/auth/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/4406734e-ac44-46f4-8e19-529c34eddc15/shopping-lists",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/shopping-lists/405b087b-45d4-4bf6-b98a-1da5eb50e5ee/items",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/shopping-items/ca1ebbee-8a77-40a3-b602-fc3ce8216c61",
+      "method": "PATCH",
+      "status": 200
+    }
+  ],
+  "mailErrors": []
+}

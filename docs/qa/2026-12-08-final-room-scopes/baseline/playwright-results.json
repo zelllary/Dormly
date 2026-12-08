@@ -1,0 +1,417 @@
+{
+  "config": {
+    "configFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\qa.playwright.config.ts",
+    "rootDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/.local-development/room-scopes-qa/checkout/tests",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/docs/qa/2026-12-08-final-room-scopes/baseline/playwright-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/.local-development/room-scopes-qa/checkout/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.ts"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\baseline\\playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node --env-file-if-exists=config/.env --import tsx tests/e2e-server.ts",
+      "url": "http://127.0.0.1:3211/api/v1/health/ready",
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "block-switch.spec.ts",
+      "file": "block-switch.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "visible relocation flow supports cancellation, successor, approved joining and an empty block",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14476,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:12:56.787Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d3ac492d4b1ad0c8dbab-4f567b047ca3a7444538",
+          "file": "block-switch.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "calendar.spec.ts",
+      "file": "calendar.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "demo calendar highlights the local current date across the year boundary",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8091,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:13:11.707Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-ef5dad2e86a62f46dc01",
+          "file": "calendar.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "group-rooms.spec.ts",
+      "file": "group-rooms.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "apartment roommates see their own tasks and a standalone room works without nested rooms",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 110000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 33859,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:13:19.843Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d315d8689301a95a70c3-dfd57ab0021af1945aa3",
+          "file": "group-rooms.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "platform.spec.ts",
+      "file": "platform.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "A and B share server tasks, C has no access, standalone demo still loads",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 33805,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:13:53.747Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "310f5d38cd89ad55ea3f-21bb13193b4fed50d9ba",
+          "file": "platform.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "qa-extra.spec.ts",
+      "file": "qa-extra.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12787,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:14:27.595Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "grouped-rubles-observation",
+                      "contentType": "application/json",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\baseline\\playwright-artifacts\\qa-extra-LIVE-RUB-01-shopp-99e4a-ccording-to-UX-criterion-07\\attachments\\grouped-rubles-observation-8b32d1f35cf7df9680df5a1c78e9f258e14b3afb.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "60da6962633eb594a594-726882a82aef588e2138",
+          "file": "qa-extra.spec.ts",
+          "line": 19,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "residences.spec.ts",
+      "file": "residences.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "add a residence, reuse a duplicate, create a block and edit or omit its location",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 23562,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:14:40.419Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e684e3eeffdb612495dd-8635df75aa05a69dd2c0",
+          "file": "residences.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "social.spec.ts",
+      "file": "social.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "three browsers collaborate across shopping, expenses, chats, events and notifications",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 180528,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 180000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 180000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 180000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\social.spec.ts",
+                        "column": 64,
+                        "line": 345
+                      },
+                      "message": "Error: locator.click: Test ended.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Настройки уведомлений' })\u001b[22m\n\n\n  343 |     await expect(b.getByText('Непрочитанных · 0')).toBeVisible();\n  344 |     await b.getByRole('button',{name:'Действия с уведомлениями',exact:true}).click();\n> 345 |     await b.getByRole('button',{name:'Настройки уведомлений'}).click();\n      |                                                                ^\n  346 |     await dialog(b).getByLabel('Покупки',{exact:true}).uncheck();\n  347 |     await dialog(b).getByRole('button',{name:'Сохранить'}).click();\n  348 |     await expect(dialog(b)).toHaveCount(0);\n    at C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\social.spec.ts:345:64"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:15:04.027Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\baseline\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\baseline\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\test-failed-3.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\baseline\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\baseline\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\baseline\\playwright-artifacts\\social-three-browsers-coll-cf517-ts-events-and-notifications\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "3bd26b923e159664f17e-d70ede59a4bd871a7ee4",
+          "file": "social.spec.ts",
+          "line": 17,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-08T16:12:50.007Z",
+    "duration": 319396.769,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

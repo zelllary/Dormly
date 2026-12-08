@@ -1,0 +1,548 @@
+{
+  "date": "2026-12-08",
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "qaBranch": "modules",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "node": "v24.22.3",
+    "edge": "158.0.4370.61",
+    "database": "postgres:18",
+    "mailpit": "1.27.10 native Windows",
+    "databasePort": 15435,
+    "smtpPort": 21025,
+    "mailpitPort": 28025,
+    "testApiPorts": [
+      3210,
+      3211,
+      3212,
+      3213,
+      3214,
+      3215,
+      3216,
+      3217,
+      3218
+    ]
+  },
+  "typecheck": "passed",
+  "unit": {
+    "passed": 11,
+    "failed": 0
+  },
+  "integration": {
+    "passed": 7,
+    "failed": 0
+  },
+  "browserUniqueLatest": {
+    "passed": 10,
+    "failed": 2,
+    "total": 12,
+    "results": [
+      {
+        "title": "visible relocation flow supports cancellation, successor, approved joining and an empty block",
+        "run": "baseline",
+        "status": "passed",
+        "file": "block-switch.spec.ts"
+      },
+      {
+        "title": "demo calendar highlights the local current date across the year boundary",
+        "run": "baseline",
+        "status": "passed",
+        "file": "calendar.spec.ts"
+      },
+      {
+        "title": "apartment roommates see their own tasks and a standalone room works without nested rooms",
+        "run": "baseline",
+        "status": "passed",
+        "file": "group-rooms.spec.ts"
+      },
+      {
+        "title": "A and B share server tasks, C has no access, standalone demo still loads",
+        "run": "baseline",
+        "status": "passed",
+        "file": "platform.spec.ts"
+      },
+      {
+        "title": "LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07",
+        "run": "baseline",
+        "status": "passed",
+        "file": "qa-extra.spec.ts"
+      },
+      {
+        "title": "add a residence, reuse a duplicate, create a block and edit or omit its location",
+        "run": "baseline",
+        "status": "passed",
+        "file": "residences.spec.ts"
+      },
+      {
+        "title": "three browsers collaborate across shopping, expenses, chats, events and notifications",
+        "run": "follow-up",
+        "status": "passed",
+        "file": "social.spec.ts"
+      },
+      {
+        "title": "FINAL-01 full UI journey, validation, responsive pages and repeat login",
+        "run": "journey-loaded",
+        "status": "passed",
+        "file": "qa-focused.spec.ts"
+      },
+      {
+        "title": "FINAL-02 two rooms, API isolation, relocation, debt and financial history",
+        "run": "follow-up",
+        "status": "passed",
+        "file": "qa-additional.spec.ts"
+      },
+      {
+        "title": "FINAL-03 regression BUG-003: future event after 100 historical records",
+        "run": "follow-up",
+        "status": "failed",
+        "file": "qa-additional.spec.ts"
+      },
+      {
+        "title": "FINAL-04 independent desktop and mobile layout, empty forms and keyboard",
+        "run": "layout-confirmation",
+        "status": "passed",
+        "file": "qa-focused.spec.ts"
+      },
+      {
+        "title": "FINAL-05 an open purchase menu survives an in-flight background refresh",
+        "run": "confirmation",
+        "status": "failed",
+        "file": "qa-focused.spec.ts"
+      }
+    ]
+  },
+  "uniqueTopLevelTests": {
+    "passed": 28,
+    "failed": 2,
+    "total": 30
+  },
+  "browserAttempts": {
+    "passed": 12,
+    "failed": 7,
+    "total": 19,
+    "results": [
+      {
+        "title": "visible relocation flow supports cancellation, successor, approved joining and an empty block",
+        "run": "baseline",
+        "status": "passed",
+        "file": "block-switch.spec.ts"
+      },
+      {
+        "title": "demo calendar highlights the local current date across the year boundary",
+        "run": "baseline",
+        "status": "passed",
+        "file": "calendar.spec.ts"
+      },
+      {
+        "title": "apartment roommates see their own tasks and a standalone room works without nested rooms",
+        "run": "baseline",
+        "status": "passed",
+        "file": "group-rooms.spec.ts"
+      },
+      {
+        "title": "A and B share server tasks, C has no access, standalone demo still loads",
+        "run": "baseline",
+        "status": "passed",
+        "file": "platform.spec.ts"
+      },
+      {
+        "title": "LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07",
+        "run": "baseline",
+        "status": "passed",
+        "file": "qa-extra.spec.ts"
+      },
+      {
+        "title": "add a residence, reuse a duplicate, create a block and edit or omit its location",
+        "run": "baseline",
+        "status": "passed",
+        "file": "residences.spec.ts"
+      },
+      {
+        "title": "three browsers collaborate across shopping, expenses, chats, events and notifications",
+        "run": "baseline",
+        "status": "timedOut",
+        "file": "social.spec.ts"
+      },
+      {
+        "title": "FINAL-01 full UI journey, validation, responsive pages and repeat login",
+        "run": "follow-up",
+        "status": "timedOut",
+        "file": "qa-additional.spec.ts"
+      },
+      {
+        "title": "FINAL-02 two rooms, API isolation, relocation, debt and financial history",
+        "run": "follow-up",
+        "status": "passed",
+        "file": "qa-additional.spec.ts"
+      },
+      {
+        "title": "FINAL-03 regression BUG-003: future event after 100 historical records",
+        "run": "follow-up",
+        "status": "failed",
+        "file": "qa-additional.spec.ts"
+      },
+      {
+        "title": "three browsers collaborate across shopping, expenses, chats, events and notifications",
+        "run": "follow-up",
+        "status": "passed",
+        "file": "social.spec.ts"
+      },
+      {
+        "title": "FINAL-01 full UI journey, validation, responsive pages and repeat login",
+        "run": "journey-layout",
+        "status": "failed",
+        "file": "qa-focused.spec.ts"
+      },
+      {
+        "title": "FINAL-04 independent desktop and mobile layout, empty forms and keyboard",
+        "run": "journey-layout",
+        "status": "passed",
+        "file": "qa-focused.spec.ts"
+      },
+      {
+        "title": "FINAL-01 full UI journey, validation, responsive pages and repeat login",
+        "run": "journey-confirmation",
+        "status": "failed",
+        "file": "qa-focused.spec.ts"
+      },
+      {
+        "title": "FINAL-01 full UI journey, validation, responsive pages and repeat login",
+        "run": "confirmation",
+        "status": "passed",
+        "file": "qa-focused.spec.ts"
+      },
+      {
+        "title": "FINAL-05 an open purchase menu survives an in-flight background refresh",
+        "run": "confirmation",
+        "status": "failed",
+        "file": "qa-focused.spec.ts"
+      },
+      {
+        "title": "FINAL-01 full UI journey, validation, responsive pages and repeat login",
+        "run": "layout-confirmation",
+        "status": "timedOut",
+        "file": "qa-focused.spec.ts"
+      },
+      {
+        "title": "FINAL-04 independent desktop and mobile layout, empty forms and keyboard",
+        "run": "layout-confirmation",
+        "status": "passed",
+        "file": "qa-focused.spec.ts"
+      },
+      {
+        "title": "FINAL-01 full UI journey, validation, responsive pages and repeat login",
+        "run": "journey-loaded",
+        "status": "passed",
+        "file": "qa-focused.spec.ts"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "folder": "baseline",
+      "stages": [
+        {
+          "name": "02-typecheck",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "03-unit",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "04-docker-version",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "05-test-services",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "06-integration",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "07-e2e",
+          "exitCode": 1,
+          "status": "failed"
+        },
+        {
+          "name": "99-cleanup",
+          "exitCode": 0,
+          "status": "passed"
+        }
+      ],
+      "browserPassed": 6,
+      "browserFailed": 1,
+      "composeProject": "dormly-qa-15a6759c61",
+      "cleanedUp": true
+    },
+    {
+      "folder": "follow-up",
+      "stages": [
+        {
+          "name": "04-docker-version",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "05-test-services",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "07-e2e",
+          "exitCode": 1,
+          "status": "failed"
+        },
+        {
+          "name": "99-cleanup",
+          "exitCode": 0,
+          "status": "passed"
+        }
+      ],
+      "browserPassed": 2,
+      "browserFailed": 2,
+      "composeProject": "dormly-qa-5b5d0ae925",
+      "cleanedUp": true
+    },
+    {
+      "folder": "journey-layout",
+      "stages": [
+        {
+          "name": "04-docker-version",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "05-test-services",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "07-e2e",
+          "exitCode": 1,
+          "status": "failed"
+        },
+        {
+          "name": "99-cleanup",
+          "exitCode": 0,
+          "status": "passed"
+        }
+      ],
+      "browserPassed": 1,
+      "browserFailed": 1,
+      "composeProject": "dormly-qa-a383f65f93",
+      "cleanedUp": true
+    },
+    {
+      "folder": "journey-confirmation",
+      "stages": [
+        {
+          "name": "04-docker-version",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "05-test-services",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "07-e2e",
+          "exitCode": 1,
+          "status": "failed"
+        },
+        {
+          "name": "99-cleanup",
+          "exitCode": 0,
+          "status": "passed"
+        }
+      ],
+      "browserPassed": 0,
+      "browserFailed": 1,
+      "composeProject": "dormly-qa-1b986e67bf",
+      "cleanedUp": true
+    },
+    {
+      "folder": "confirmation",
+      "stages": [
+        {
+          "name": "04-docker-version",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "05-test-services",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "07-e2e",
+          "exitCode": 1,
+          "status": "failed"
+        },
+        {
+          "name": "99-cleanup",
+          "exitCode": 0,
+          "status": "passed"
+        }
+      ],
+      "browserPassed": 1,
+      "browserFailed": 1,
+      "composeProject": "dormly-qa-04f6e2e6db",
+      "cleanedUp": true
+    },
+    {
+      "folder": "layout-confirmation",
+      "stages": [
+        {
+          "name": "04-docker-version",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "05-test-services",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "07-e2e",
+          "exitCode": 1,
+          "status": "failed"
+        },
+        {
+          "name": "99-cleanup",
+          "exitCode": 0,
+          "status": "passed"
+        }
+      ],
+      "browserPassed": 1,
+      "browserFailed": 1,
+      "composeProject": "dormly-qa-837d205c6d",
+      "cleanedUp": true
+    },
+    {
+      "folder": "journey-loaded",
+      "stages": [
+        {
+          "name": "04-docker-version",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "05-test-services",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "07-e2e",
+          "exitCode": 0,
+          "status": "passed"
+        },
+        {
+          "name": "99-cleanup",
+          "exitCode": 0,
+          "status": "passed"
+        }
+      ],
+      "browserPassed": 1,
+      "browserFailed": 0,
+      "composeProject": "dormly-qa-d4da4efccd",
+      "cleanedUp": true
+    }
+  ],
+  "sourceVerification": {
+    "originalFilesCompared": 183,
+    "changedFiles": [],
+    "byteIdenticalToFreshArchive": true
+  },
+  "cleanup": {
+    "allTestProjectsRemoved": true,
+    "testPortObservations": [
+      {
+        "port": 15435,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 21025,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 28025,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 3210,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 3211,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 3212,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 3213,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 3214,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 3215,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 3216,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 3217,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      },
+      {
+        "port": 3218,
+        "result": 10035,
+        "listening": null,
+        "interpretation": "inconclusive connection probe"
+      }
+    ]
+  },
+  "limitations": [
+    "Latest unique results combine explicitly identified runs, not a single all-green command",
+    "BUG-003 and BUG-004 remain open on the target commit",
+    "Working site and working database were not updated",
+    "Not a production security, load or full accessibility audit"
+  ]
+}

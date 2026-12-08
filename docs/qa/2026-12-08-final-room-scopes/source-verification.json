@@ -1,0 +1,14 @@
+{
+  "observedAt": "2026-12-08T16:30:33.447671+00:00",
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "remoteBranchCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "qaBranch": "modules",
+  "qaHead": "35b85fef81960bbd0ee220fab7345c63f452ae5c",
+  "gitFetchSucceeded": true,
+  "originalTrackedFilesChecked": 183,
+  "originalFilesChanged": [],
+  "applicationSourceUnmodified": true,
+  "testCopy": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout",
+  "comparison": "Fresh git archive of exact commit; CRLF/LF differences reported separately",
+  "lineEndingOnlyDifferences": []
+}

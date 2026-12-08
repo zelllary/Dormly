@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-08",
+  "qaBranch": "modules",
+  "qaHead": "35b85fef81960bbd0ee220fab7345c63f452ae5c",
+  "patchSha256": "2949e1d45b439213dc358a5095d443f27f26203a551176ed1ed2641cbaba4c35",
+  "markdownLinksChecked": 236,
+  "missingLinks": [],
+  "harnessPythonSyntax": "passed",
+  "gitDiffCheckExitCode": 0,
+  "sourceVerification": {
+    "originalFiles": 183,
+    "applicationFilesChanged": [
+      "client/home.js",
+      "client/social.js",
+      "server/modules/events.ts"
+    ],
+    "unchangedOriginalFiles": 180,
+    "patchedFilesCompared": 185,
+    "mismatches": [],
+    "exactMatchToFreshArchivePlusPatch": true,
+    "focusedApplicationSameAfterLineEndingNormalization": true
+  },
+  "testTotals": {
+    "passed": 33,
+    "failed": 0,
+    "total": 33
+  },
+  "allRunStagesPassed": true,
+  "summarySha256": "28c7bdf1c343a33a4c2710b3807fed7e782a0685851509d3cd837a17b8c84b4e"
+}

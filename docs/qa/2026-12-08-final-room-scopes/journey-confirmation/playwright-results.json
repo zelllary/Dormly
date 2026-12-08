@@ -1,0 +1,169 @@
+{
+  "config": {
+    "configFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\qa.playwright.config.ts",
+    "rootDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/.local-development/room-scopes-qa/checkout/tests",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/docs/qa/2026-12-08-final-room-scopes/journey-confirmation/playwright-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/.local-development/room-scopes-qa/checkout/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.ts"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\journey-confirmation\\playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node --env-file-if-exists=config/.env --import tsx tests/e2e-server.ts",
+      "url": "http://127.0.0.1:3211/api/v1/health/ready",
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "qa-focused.spec.ts",
+      "file": "qa-focused.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "FINAL-01 full UI journey, validation, responsive pages and repeat login",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 31818,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Перенести в расходы', exact: true })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Перенести в расходы', exact: true })\u001b[22m\n\n    at C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-focused.spec.ts:139:73",
+                    "location": {
+                      "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-focused.spec.ts",
+                      "column": 73,
+                      "line": 139
+                    },
+                    "snippet": "  137 |     await expect(a.getByRole('article').filter({hasText:'Чай финального QA'})).toHaveClass(/live-completed/);\n  138 |     await a.getByRole('button',{name:'Действия с покупкой',exact:true}).click();\n> 139 |     await a.getByRole('button',{name:'Перенести в расходы',exact:true}).click();\n      |                                                                         ^\n  140 |     await dialog.getByLabel('Фактическая сумма, ₽').fill('1 200,50');\n  141 |     await dialog.getByRole('checkbox',{name:new RegExp(neighbor.username)}).check();\n  142 |     await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-focused.spec.ts",
+                        "column": 73,
+                        "line": 139
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Перенести в расходы', exact: true })\u001b[22m\n\n\n  137 |     await expect(a.getByRole('article').filter({hasText:'Чай финального QA'})).toHaveClass(/live-completed/);\n  138 |     await a.getByRole('button',{name:'Действия с покупкой',exact:true}).click();\n> 139 |     await a.getByRole('button',{name:'Перенести в расходы',exact:true}).click();\n      |                                                                         ^\n  140 |     await dialog.getByLabel('Фактическая сумма, ₽').fill('1 200,50');\n  141 |     await dialog.getByRole('checkbox',{name:new RegExp(neighbor.username)}).check();\n  142 |     await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();\n    at C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-focused.spec.ts:139:73"
+                    }
+                  ],
+                  "stdout": [
+                    {
+                      "text": "FINAL-01: two users registered and verified through UI\n"
+                    },
+                    {
+                      "text": "FINAL-01: housing created and invitation accepted\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:38:31.528Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\journey-confirmation\\playwright-artifacts\\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\\test-failed-1.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\journey-confirmation\\playwright-artifacts\\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\\test-failed-2.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\journey-confirmation\\playwright-artifacts\\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\journey-confirmation\\playwright-artifacts\\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-focused.spec.ts",
+                    "column": 73,
+                    "line": 139
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "88863241024d2e65219c-6ab080fa9f124184f227",
+          "file": "qa-focused.spec.ts",
+          "line": 86,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-08T16:38:26.561Z",
+    "duration": 38948.538,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

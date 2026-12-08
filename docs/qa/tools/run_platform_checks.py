@@ -29,6 +29,8 @@ parser.add_argument('--source',default=SOURCE,help='Commit or ref; resolved to a
 parser.add_argument('--patch',type=Path,help='Apply a reviewed local feature patch to the isolated archive before testing')
 parser.add_argument('--focused-spec',type=Path,help='Copy and run only this additional Playwright spec')
 parser.add_argument('--additional-spec',type=Path,help='Include this spec in the full Playwright run')
+parser.add_argument('--browser-spec',nargs='+',help='Run only named existing spec files; record as a selective follow-up')
+parser.add_argument('--browser-grep',help='Select browser test titles for a focused retry without changing source tests')
 parser.add_argument('--dependency-cache',type=Path,help='Reuse dependencies only if package-lock.json matches exactly')
 parser.add_argument('--native-mailpit-exe',type=Path,help='Reuse an existing native Mailpit executable')
 parser.add_argument('--smtp-port',type=int,default=11025)
@@ -75,7 +77,7 @@ def run_stage(name,command,timeout=240,working=None):
     try:
         with logfile.open('w',encoding='utf-8') as log:
             done=subprocess.run(command,cwd=working or checkout,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=timeout,creationflags=hidden)
-        stage=dict(name=name,exitCode=done.returncode,status='passed' if done.returncode==0 else 'failed',seconds=round(time.monotonic()-began,2),log=logfile.name)
+        stage=dict(name=name,command=command,exitCode=done.returncode,status='passed' if done.returncode==0 else 'failed',seconds=round(time.monotonic()-began,2),log=logfile.name)
     except subprocess.TimeoutExpired:
         stage=dict(name=name,status='blocked',reason='Process timeout',seconds=round(time.monotonic()-began,2),log=logfile.name)
     report['stages'].append(stage)
@@ -101,8 +103,11 @@ try:
         if patch_stamp.exists():
             if patch_stamp.read_text(encoding='ascii')!=patch_hash:raise RuntimeError('Runtime already contains a different feature patch; use a fresh runtime')
         else:
-            subprocess.run(['git','apply','--check',str(patch)],cwd=checkout,check=True,creationflags=hidden)
-            subprocess.run(['git','apply',str(patch)],cwd=checkout,check=True,creationflags=hidden)
+            # An archive inside the QA workspace must not discover the parent
+            # repository and silently skip patch paths outside its subdirectory.
+            patch_env={**os.environ,'GIT_CEILING_DIRECTORIES':str(runtime)}
+            subprocess.run(['git','apply','--check',str(patch)],cwd=checkout,env=patch_env,check=True,creationflags=hidden)
+            subprocess.run(['git','apply',str(patch)],cwd=checkout,env=patch_env,check=True,creationflags=hidden)
             patch_stamp.write_text(patch_hash,encoding='ascii')
         report['sourcePatch']=dict(path=str(patch),sha256=patch_hash)
     elif patch_stamp.exists():raise RuntimeError('Runtime contains a feature patch; pass the same --patch explicitly')
@@ -163,7 +168,7 @@ try:
     if not run_stage('04-docker-version',[str(args.docker),'version','--format','{{json .Server}}'],timeout=30):
         report['limits'].append('Docker Engine is unavailable; integration and browser tests blocked')
         raise SystemExit(2)
-    for port in (args.database_port,args.smtp_port,args.mailpit_port,3210,3211,3212,3213,3214,3215,3216):
+    for port in (args.database_port,args.smtp_port,args.mailpit_port,3210,3211,3212,3213,3214,3215,3216,3217,3218):
         with socket.socket() as probe:
             try:probe.bind(('127.0.0.1',port))
             except OSError:
@@ -263,6 +268,14 @@ try:
     report['existingBrowserOnly']=args.existing_browser_only
     config.write_text("import base from './playwright.config.ts';\nexport default {...base,timeout:"+str(args.browser_timeout)+",reporter:[['line'],['json',{outputFile:"+json.dumps(str(output/'playwright-results.json'))+"}]],outputDir:"+json.dumps(str(output/'playwright-artifacts'))+",use:{...base.use,launchOptions:{executablePath:"+json.dumps(str(args.edge))+"},screenshot:'only-on-failure',trace:'retain-on-failure'}};\n",encoding='utf-8')
     selected=['platform.spec.ts','social.spec.ts'] if args.existing_browser_only else []
+    if args.browser_spec:
+        for name in args.browser_spec:
+            if Path(name).name!=name or not name.endswith('.spec.ts'):
+                raise RuntimeError('Browser selection requires a spec basename')
+        selected=args.browser_spec
+        report['selectedBrowserSpecs']=selected
+        report['limits'].append('Selective browser follow-up; previous full-run evidence is preserved separately')
+        save()
     if args.additional_spec:
         additional=args.additional_spec.resolve()
         shutil.copyfile(additional,checkout/'tests'/'qa-additional.spec.ts')
@@ -275,7 +288,13 @@ try:
         report['limits'].append('Only the focused browser scenario was requested; this is not a full regression run')
         save()
         selected=['qa-focused.spec.ts']
-    run_stage('07-e2e',[str(node),str(checkout/'node_modules'/'@playwright'/'test'/'cli.js'),'test']+selected+['--config',str(config)],timeout=max(240,args.browser_timeout/1000*3+60))
+    browser_command=[str(node),str(npm),'run','test:e2e','--']+selected+['--config',str(config)]
+    if args.browser_grep:
+        browser_command+=['--grep',args.browser_grep]
+        report['selectedBrowserGrep']=args.browser_grep
+        report['limits'].append('Browser titles filtered for an explicitly focused follow-up')
+        save()
+    run_stage('07-e2e',browser_command,timeout=max(240,args.browser_timeout/1000*3+60))
 except Exception as error:
     report['limits'].append(type(error).__name__+': '+str(error))
     print('BLOCKED',report['limits'][-1],flush=True)

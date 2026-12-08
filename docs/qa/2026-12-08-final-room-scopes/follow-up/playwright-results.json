@@ -1,0 +1,312 @@
+{
+  "config": {
+    "configFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\qa.playwright.config.ts",
+    "rootDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/.local-development/room-scopes-qa/checkout/tests",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/docs/qa/2026-12-08-final-room-scopes/follow-up/playwright-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "C:/Users/LECOO/Desktop/MAI/kyrsach/Dormly/.local-development/room-scopes-qa/checkout/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.spec.ts"
+        ],
+        "timeout": 300000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\follow-up\\playwright-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node --env-file-if-exists=config/.env --import tsx tests/e2e-server.ts",
+      "url": "http://127.0.0.1:3211/api/v1/health/ready",
+      "reuseExistingServer": false
+    }
+  },
+  "suites": [
+    {
+      "title": "qa-additional.spec.ts",
+      "file": "qa-additional.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "FINAL-01 full UI journey, validation, responsive pages and repeat login",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 240482,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 240000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-additional.spec.ts",
+                        "column": 73,
+                        "line": 135
+                      },
+                      "message": "Error: locator.click: Test ended.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Перенести в расходы', exact: true })\u001b[22m\n\n\n  133 |     await a.getByRole('checkbox',{name:'Отметить купленным'}).click();\n  134 |     await a.getByRole('button',{name:'Действия с покупкой',exact:true}).click();\n> 135 |     await a.getByRole('button',{name:'Перенести в расходы',exact:true}).click();\n      |                                                                         ^\n  136 |     await dialog.getByLabel('Фактическая сумма, ₽').fill('1 200,50');\n  137 |     await dialog.getByRole('checkbox',{name:new RegExp(neighbor.username)}).check();\n  138 |     await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();\n    at C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-additional.spec.ts:135:73"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:29:56.561Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\follow-up\\playwright-artifacts\\qa-additional-FINAL-01-ful-4e382-sive-pages-and-repeat-login\\test-failed-2.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\follow-up\\playwright-artifacts\\qa-additional-FINAL-01-ful-4e382-sive-pages-and-repeat-login\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\follow-up\\playwright-artifacts\\qa-additional-FINAL-01-ful-4e382-sive-pages-and-repeat-login\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\follow-up\\playwright-artifacts\\qa-additional-FINAL-01-ful-4e382-sive-pages-and-repeat-login\\trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "548a29cc599132c2eee8-b6362c87b7bd151c510a",
+          "file": "qa-additional.spec.ts",
+          "line": 85,
+          "column": 1
+        },
+        {
+          "title": "FINAL-02 two rooms, API isolation, relocation, debt and financial history",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 25288,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:34:01.898Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "548a29cc599132c2eee8-a05ee3aaa0b1dc8c477b",
+          "file": "qa-additional.spec.ts",
+          "line": 174,
+          "column": 1
+        },
+        {
+          "title": "FINAL-03 regression BUG-003: future event after 100 historical records",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3781,
+                  "error": {
+                    "message": "Error: Upcoming event must remain discoverable on home\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                    "stack": "Error: Upcoming event must remain discoverable on home\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-additional.spec.ts:294:109",
+                    "location": {
+                      "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-additional.spec.ts",
+                      "column": 109,
+                      "line": 294
+                    },
+                    "snippet": "  292 |     await f.evidence(info,'history-regression',{past:100,future:1,returned:events.length,futureInApi:events.some((row:{id:string})=>row.id===future.id),\n  293 |       directStatus:direct.status,futureInHome:home.includes('Future after history QA'),futureInList:visible,loadMorePresent:more});\n> 294 |     expect.soft(home.includes('Future after history QA'),'Upcoming event must remain discoverable on home').toBe(true);\n      |                                                                                                             ^\n  295 |     expect.soft(visible||more,'Event list must allow reaching accessible future events').toBe(true);\n  296 |   } finally {await f.close();}\n  297 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-additional.spec.ts",
+                        "column": 109,
+                        "line": 294
+                      },
+                      "message": "Error: Upcoming event must remain discoverable on home\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  292 |     await f.evidence(info,'history-regression',{past:100,future:1,returned:events.length,futureInApi:events.some((row:{id:string})=>row.id===future.id),\n  293 |       directStatus:direct.status,futureInHome:home.includes('Future after history QA'),futureInList:visible,loadMorePresent:more});\n> 294 |     expect.soft(home.includes('Future after history QA'),'Upcoming event must remain discoverable on home').toBe(true);\n      |                                                                                                             ^\n  295 |     expect.soft(visible||more,'Event list must allow reaching accessible future events').toBe(true);\n  296 |   } finally {await f.close();}\n  297 | });\n    at C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-additional.spec.ts:294:109"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-additional.spec.ts",
+                        "column": 90,
+                        "line": 295
+                      },
+                      "message": "Error: Event list must allow reaching accessible future events\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n  293 |       directStatus:direct.status,futureInHome:home.includes('Future after history QA'),futureInList:visible,loadMorePresent:more});\n  294 |     expect.soft(home.includes('Future after history QA'),'Upcoming event must remain discoverable on home').toBe(true);\n> 295 |     expect.soft(visible||more,'Event list must allow reaching accessible future events').toBe(true);\n      |                                                                                          ^\n  296 |   } finally {await f.close();}\n  297 | });\n  298 |\n    at C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-additional.spec.ts:295:90"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:34:27.527Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\follow-up\\playwright-artifacts\\qa-additional-FINAL-03-reg-d4d48-fter-100-historical-records\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\follow-up\\playwright-artifacts\\qa-additional-FINAL-03-reg-d4d48-fter-100-historical-records\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\2026-12-08-final-room-scopes\\follow-up\\playwright-artifacts\\qa-additional-FINAL-03-reg-d4d48-fter-100-historical-records\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\tests\\qa-additional.spec.ts",
+                    "column": 109,
+                    "line": 294
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "548a29cc599132c2eee8-835402489036659027df",
+          "file": "qa-additional.spec.ts",
+          "line": 276,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "social.spec.ts",
+      "file": "social.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "three browsers collaborate across shopping, expenses, chats, events and notifications",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 30140,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T16:34:32.658Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3bd26b923e159664f17e-d70ede59a4bd871a7ee4",
+          "file": "social.spec.ts",
+          "line": 17,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-08T16:29:50.541Z",
+    "duration": 313452.112,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

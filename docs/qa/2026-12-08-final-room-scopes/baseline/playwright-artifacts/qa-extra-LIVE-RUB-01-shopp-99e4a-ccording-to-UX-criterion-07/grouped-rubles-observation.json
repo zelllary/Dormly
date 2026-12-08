@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "scenario": "LIVE-RUB-01",
+  "input": "1 200,50",
+  "expectedMinor": "120050",
+  "controlMinor": "120050",
+  "validity": {
+    "valid": true,
+    "patternMismatch": false,
+    "pattern": "[ \\u00a0\\u202f]*(?:(?:[0-9]{1,10}|[0-9]{1,3}([ \\u00a0\\u202f])[0-9]{3}(?:\\1[0-9]{3})?|[0-9]([ \\u00a0\\u202f])[0-9]{3}(?:\\2[0-9]{3}){2})(?:[ \\u00a0\\u202f]*[.,][ \\u00a0\\u202f]*[0-9]{1,2})?[ \\u00a0\\u202f]*)?"
+  },
+  "dialogStillOpen": false,
+  "retainedInput": null,
+  "itemCount": 2,
+  "savedItem": {
+    "id": "4743b492-3a0d-406a-a52d-c428f4951619",
+    "blockId": "980e3716-e60d-46cc-8cda-24d3c8409f7f",
+    "listId": "8a541d7c-5042-445d-b5a8-db6dba3bfa99",
+    "title": "Сумма с пробелом",
+    "quantity": "1.000",
+    "unit": "шт",
+    "estimatedMinor": "120050",
+    "assigneeId": null,
+    "createdBy": "5862ebf4-54e9-40dd-89cc-03b812d4c21b",
+    "boughtAt": null,
+    "boughtBy": null,
+    "version": 1
+  }
+}

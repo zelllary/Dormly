@@ -1,0 +1,66 @@
+
+> test:e2e
+> playwright test qa-focused.spec.ts --config C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\qa.playwright.config.ts --grep FINAL-01
+
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:33080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:33080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 1 test using 1 worker
+
+[1A[2K(node:23684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:23684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/1] tests\qa-focused.spec.ts:86:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+[1A[2Ktests\qa-focused.spec.ts:86:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+FINAL-01: two users registered and verified through UI
+
+[1A[2KFINAL-01: housing created and invitation accepted
+
+[1A[2K  1) tests\qa-focused.spec.ts:86:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login 
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Перенести в расходы', exact: true })[22m
+
+
+      137 |     await expect(a.getByRole('article').filter({hasText:'Чай финального QA'})).toHaveClass(/live-completed/);
+      138 |     await a.getByRole('button',{name:'Действия с покупкой',exact:true}).click();
+    > 139 |     await a.getByRole('button',{name:'Перенести в расходы',exact:true}).click();
+          |                                                                         ^
+      140 |     await dialog.getByLabel('Фактическая сумма, ₽').fill('1 200,50');
+      141 |     await dialog.getByRole('checkbox',{name:new RegExp(neighbor.username)}).check();
+      142 |     await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();
+        at C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\tests\qa-focused.spec.ts:139:73
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\journey-confirmation\playwright-artifacts\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\journey-confirmation\playwright-artifacts\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\..\docs\qa\2026-12-08-final-room-scopes\journey-confirmation\playwright-artifacts\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\journey-confirmation\playwright-artifacts\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\docs\qa\2026-12-08-final-room-scopes\journey-confirmation\playwright-artifacts\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K  1 failed
+    tests\qa-focused.spec.ts:86:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login 

@@ -1,0 +1,28 @@
+
+> test:e2e
+> playwright test room-scopes-fixed.spec.ts events-pagination.spec.ts --config C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-fixes\checkout\qa.playwright.config.ts --grep FINAL-03|FINAL-05|events load|a future event
+
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:4204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:4204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 4 tests using 1 worker
+
+[1A[2K(node:2480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:2480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] tests\events-pagination.spec.ts:32:1 › events load in tens, preserve filters and can retry a failed next page
+[1A[2K[2/4] tests\events-pagination.spec.ts:105:1 › a future event remains accessible after 100 past events and cancelled events stay off the home card
+[1A[2K[3/4] tests\room-scopes-fixed.spec.ts:299:1 › FINAL-03 regression BUG-003: future event after 100 historical records
+[1A[2K[4/4] tests\room-scopes-fixed.spec.ts:364:1 › FINAL-05 an open purchase menu survives an in-flight background refresh
+[1A[2K  4 passed (43.0s)

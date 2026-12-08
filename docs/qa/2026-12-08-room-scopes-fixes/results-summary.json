@@ -1,0 +1,304 @@
+{
+  "date": "2026-12-08",
+  "baseCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "sourcePatch": {
+    "path": "../../../changes/room-scopes-fixes.patch",
+    "sha256": "2949e1d45b439213dc358a5095d443f27f26203a551176ed1ed2641cbaba4c35"
+  },
+  "qaBranch": "modules",
+  "typecheck": "passed",
+  "unit": {
+    "passed": 11,
+    "failed": 0
+  },
+  "integration": {
+    "passed": 7,
+    "failed": 0
+  },
+  "browser": {
+    "passed": 15,
+    "failed": 0,
+    "total": 15
+  },
+  "uniqueTopLevelTests": {
+    "passed": 33,
+    "failed": 0,
+    "total": 33
+  },
+  "browserAttempts": {
+    "passed": 19,
+    "failed": 0
+  },
+  "sourceVerification": {
+    "originalFiles": 183,
+    "applicationFilesChanged": [
+      "client/home.js",
+      "client/social.js",
+      "server/modules/events.ts"
+    ],
+    "unchangedOriginalFiles": 180,
+    "patchedFilesCompared": 185,
+    "mismatches": [],
+    "exactMatchToFreshArchivePlusPatch": true,
+    "focusedApplicationSameAfterLineEndingNormalization": true
+  },
+  "bugs": {
+    "BUG-003": "fixed and retested on base plus local patch",
+    "BUG-004": "fixed and retested on base plus local patch"
+  },
+  "runs": [
+    {
+      "folder": "focused",
+      "browserPassed": 4,
+      "browserFailed": 0,
+      "patchSha256": "b1ef139e38c59c0cc4642e84d58a3106f3bd0dde776ffae5ac9fe6708c0cd3a9",
+      "composeProject": "dormly-qa-dfdd47d775",
+      "mailpitStopped": true,
+      "stages": [
+        {
+          "name": "02-typecheck",
+          "command": [
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+            "run",
+            "typecheck"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 12.2,
+          "log": "02-typecheck.log"
+        },
+        {
+          "name": "03-unit",
+          "command": [
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+            "test"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 7.39,
+          "log": "03-unit.log"
+        },
+        {
+          "name": "04-docker-version",
+          "command": [
+            "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+            "version",
+            "--format",
+            "{{json .Server}}"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 0.15,
+          "log": "04-docker-version.log"
+        },
+        {
+          "name": "05-test-services",
+          "command": [
+            "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+            "compose",
+            "--project-name",
+            "dormly-qa-dfdd47d775",
+            "--env-file",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes\\qa-compose.env",
+            "-f",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes\\checkout\\ops\\qa-compose.yml",
+            "--profile",
+            "test",
+            "up",
+            "-d",
+            "--wait",
+            "test-db"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 3.81,
+          "log": "05-test-services.log"
+        },
+        {
+          "name": "06-integration",
+          "command": [
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+            "run",
+            "test:integration"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 16.07,
+          "log": "06-integration.log"
+        },
+        {
+          "name": "07-e2e",
+          "command": [
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+            "run",
+            "test:e2e",
+            "--",
+            "room-scopes-fixed.spec.ts",
+            "events-pagination.spec.ts",
+            "--config",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes\\checkout\\qa.playwright.config.ts",
+            "--grep",
+            "FINAL-03|FINAL-05|events load|a future event"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 56.28,
+          "log": "07-e2e.log"
+        },
+        {
+          "name": "99-cleanup",
+          "command": [
+            "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+            "compose",
+            "--project-name",
+            "dormly-qa-dfdd47d775",
+            "--env-file",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes\\qa-compose.env",
+            "-f",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes\\checkout\\ops\\qa-compose.yml",
+            "--profile",
+            "test",
+            "down",
+            "--volumes",
+            "--remove-orphans"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 2.28,
+          "log": "99-cleanup.log"
+        }
+      ]
+    },
+    {
+      "folder": "regression",
+      "browserPassed": 15,
+      "browserFailed": 0,
+      "patchSha256": "2949e1d45b439213dc358a5095d443f27f26203a551176ed1ed2641cbaba4c35",
+      "composeProject": "dormly-qa-018ba064ea",
+      "mailpitStopped": true,
+      "stages": [
+        {
+          "name": "02-typecheck",
+          "command": [
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+            "run",
+            "typecheck"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 11.54,
+          "log": "02-typecheck.log"
+        },
+        {
+          "name": "03-unit",
+          "command": [
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+            "test"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 5.53,
+          "log": "03-unit.log"
+        },
+        {
+          "name": "04-docker-version",
+          "command": [
+            "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+            "version",
+            "--format",
+            "{{json .Server}}"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 0.2,
+          "log": "04-docker-version.log"
+        },
+        {
+          "name": "05-test-services",
+          "command": [
+            "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+            "compose",
+            "--project-name",
+            "dormly-qa-018ba064ea",
+            "--env-file",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final\\qa-compose.env",
+            "-f",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final\\checkout\\ops\\qa-compose.yml",
+            "--profile",
+            "test",
+            "up",
+            "-d",
+            "--wait",
+            "test-db"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 5.67,
+          "log": "05-test-services.log"
+        },
+        {
+          "name": "06-integration",
+          "command": [
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+            "run",
+            "test:integration"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 15.01,
+          "log": "06-integration.log"
+        },
+        {
+          "name": "07-e2e",
+          "command": [
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+            "run",
+            "test:e2e",
+            "--",
+            "--config",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final\\checkout\\qa.playwright.config.ts"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 409.61,
+          "log": "07-e2e.log"
+        },
+        {
+          "name": "99-cleanup",
+          "command": [
+            "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+            "compose",
+            "--project-name",
+            "dormly-qa-018ba064ea",
+            "--env-file",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final\\qa-compose.env",
+            "-f",
+            "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final\\checkout\\ops\\qa-compose.yml",
+            "--profile",
+            "test",
+            "down",
+            "--volumes",
+            "--remove-orphans"
+          ],
+          "exitCode": 0,
+          "status": "passed",
+          "seconds": 2.87,
+          "log": "99-cleanup.log"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Not a claim about unmodified 1336b5c or GitHub integration",
+    "Working site/database not updated",
+    "Not a full security/load/accessibility audit"
+  ]
+}

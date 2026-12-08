@@ -1,0 +1,50 @@
+{
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "openedBefore": true,
+  "responseCompleted": true,
+  "remainedOpen": true,
+  "refreshAfterClosing": true,
+  "requests": [
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/auth/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/aeafef5c-76f4-43d9-a66d-f9fb67c437b1/shopping-lists",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/shopping-lists/4a50be17-8811-457d-ab87-70907e2a5736/items",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/shopping-items/30ec6672-aa0e-44eb-9573-fb8127b4f5d9",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/shopping-lists/4a50be17-8811-457d-ab87-70907e2a5736/items",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/shopping-items/30ec6672-aa0e-44eb-9573-fb8127b4f5d9",
+      "method": "PATCH",
+      "status": 200
+    }
+  ],
+  "mailErrors": []
+}

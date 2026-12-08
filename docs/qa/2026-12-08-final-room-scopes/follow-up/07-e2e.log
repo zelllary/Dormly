@@ -1,0 +1,133 @@
+
+> test:e2e
+> playwright test social.spec.ts qa-additional.spec.ts --config C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\qa.playwright.config.ts
+
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:20600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:20600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 4 tests using 1 worker
+
+[1A[2K(node:21076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:21076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/4] tests\qa-additional.spec.ts:85:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+[1A[2K  1) tests\qa-additional.spec.ts:85:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login 
+
+    [31mTest timeout of 240000ms exceeded.[39m
+
+    Error: locator.click: Test ended.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Перенести в расходы', exact: true })[22m
+
+
+      133 |     await a.getByRole('checkbox',{name:'Отметить купленным'}).click();
+      134 |     await a.getByRole('button',{name:'Действия с покупкой',exact:true}).click();
+    > 135 |     await a.getByRole('button',{name:'Перенести в расходы',exact:true}).click();
+          |                                                                         ^
+      136 |     await dialog.getByLabel('Фактическая сумма, ₽').fill('1 200,50');
+      137 |     await dialog.getByRole('checkbox',{name:new RegExp(neighbor.username)}).check();
+      138 |     await dialog.getByRole('button',{name:'Сохранить',exact:true}).click();
+        at C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\tests\qa-additional.spec.ts:135:73
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\follow-up\playwright-artifacts\qa-additional-FINAL-01-ful-4e382-sive-pages-and-repeat-login\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\follow-up\playwright-artifacts\qa-additional-FINAL-01-ful-4e382-sive-pages-and-repeat-login\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\..\docs\qa\2026-12-08-final-room-scopes\follow-up\playwright-artifacts\qa-additional-FINAL-01-ful-4e382-sive-pages-and-repeat-login\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\follow-up\playwright-artifacts\qa-additional-FINAL-01-ful-4e382-sive-pages-and-repeat-login\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\docs\qa\2026-12-08-final-room-scopes\follow-up\playwright-artifacts\qa-additional-FINAL-01-ful-4e382-sive-pages-and-repeat-login\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K(node:27152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:27152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[2/4] tests\qa-additional.spec.ts:174:1 › FINAL-02 two rooms, API isolation, relocation, debt and financial history
+[1A[2K[3/4] tests\qa-additional.spec.ts:276:1 › FINAL-03 regression BUG-003: future event after 100 historical records
+[1A[2K  2) tests\qa-additional.spec.ts:276:1 › FINAL-03 regression BUG-003: future event after 100 historical records 
+
+    Error: Upcoming event must remain discoverable on home
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      292 |     await f.evidence(info,'history-regression',{past:100,future:1,returned:events.length,futureInApi:events.some((row:{id:string})=>row.id===future.id),
+      293 |       directStatus:direct.status,futureInHome:home.includes('Future after history QA'),futureInList:visible,loadMorePresent:more});
+    > 294 |     expect.soft(home.includes('Future after history QA'),'Upcoming event must remain discoverable on home').toBe(true);
+          |                                                                                                             ^
+      295 |     expect.soft(visible||more,'Event list must allow reaching accessible future events').toBe(true);
+      296 |   } finally {await f.close();}
+      297 | });
+        at C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\tests\qa-additional.spec.ts:294:109
+
+    Error: Event list must allow reaching accessible future events
+
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32mtrue[39m
+    Received: [31mfalse[39m
+
+      293 |       directStatus:direct.status,futureInHome:home.includes('Future after history QA'),futureInList:visible,loadMorePresent:more});
+      294 |     expect.soft(home.includes('Future after history QA'),'Upcoming event must remain discoverable on home').toBe(true);
+    > 295 |     expect.soft(visible||more,'Event list must allow reaching accessible future events').toBe(true);
+          |                                                                                          ^
+      296 |   } finally {await f.close();}
+      297 | });
+      298 |
+        at C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\tests\qa-additional.spec.ts:295:90
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\follow-up\playwright-artifacts\qa-additional-FINAL-03-reg-d4d48-fter-100-historical-records\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\..\docs\qa\2026-12-08-final-room-scopes\follow-up\playwright-artifacts\qa-additional-FINAL-03-reg-d4d48-fter-100-historical-records\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\follow-up\playwright-artifacts\qa-additional-FINAL-03-reg-d4d48-fter-100-historical-records\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\docs\qa\2026-12-08-final-room-scopes\follow-up\playwright-artifacts\qa-additional-FINAL-03-reg-d4d48-fter-100-historical-records\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K(node:28860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:28860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[4/4] tests\social.spec.ts:17:1 › three browsers collaborate across shopping, expenses, chats, events and notifications
+[1A[2K  2 failed
+    tests\qa-additional.spec.ts:85:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login 
+    tests\qa-additional.spec.ts:276:1 › FINAL-03 regression BUG-003: future event after 100 historical records 
+  2 passed (5.2m)

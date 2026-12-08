@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-08",
+  "startedAt": "2026-12-08T20:22:06.820513+03:00",
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "sourceRef": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "runtime": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final",
+  "stages": [
+    {
+      "name": "02-typecheck",
+      "command": [
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "typecheck"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 11.54,
+      "log": "02-typecheck.log"
+    },
+    {
+      "name": "03-unit",
+      "command": [
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+        "test"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 5.53,
+      "log": "03-unit.log"
+    },
+    {
+      "name": "04-docker-version",
+      "command": [
+        "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+        "version",
+        "--format",
+        "{{json .Server}}"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 0.2,
+      "log": "04-docker-version.log"
+    },
+    {
+      "name": "05-test-services",
+      "command": [
+        "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+        "compose",
+        "--project-name",
+        "dormly-qa-018ba064ea",
+        "--env-file",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final\\qa-compose.env",
+        "-f",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final\\checkout\\ops\\qa-compose.yml",
+        "--profile",
+        "test",
+        "up",
+        "-d",
+        "--wait",
+        "test-db"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 5.67,
+      "log": "05-test-services.log"
+    },
+    {
+      "name": "06-integration",
+      "command": [
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "test:integration"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 15.01,
+      "log": "06-integration.log"
+    },
+    {
+      "name": "07-e2e",
+      "command": [
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "test:e2e",
+        "--",
+        "--config",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final\\checkout\\qa.playwright.config.ts"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 409.61,
+      "log": "07-e2e.log"
+    },
+    {
+      "name": "99-cleanup",
+      "command": [
+        "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+        "compose",
+        "--project-name",
+        "dormly-qa-018ba064ea",
+        "--env-file",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final\\qa-compose.env",
+        "-f",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-fixes-final\\checkout\\ops\\qa-compose.yml",
+        "--profile",
+        "test",
+        "down",
+        "--volumes",
+        "--remove-orphans"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 2.87,
+      "log": "99-cleanup.log"
+    }
+  ],
+  "limits": [],
+  "sourcePatch": {
+    "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\changes\\room-scopes-fixes.patch",
+    "sha256": "2949e1d45b439213dc358a5095d443f27f26203a551176ed1ed2641cbaba4c35"
+  },
+  "nodeVersion": "v24.22.3",
+  "nodeDirectory": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node",
+  "dependencyCache": {
+    "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local",
+    "lockSha256": "b48cc3ba19d5f28143ee300dbb998aeb7c0e116e179609a884cb27f3117801a2"
+  },
+  "testHarnessPortOverride": {
+    "originalMailpit": 8025,
+    "mailpit": 28025,
+    "smtp": 21025,
+    "postgres": 15435,
+    "helperOriginalSha256": "ff211287ea53859f675ebae769e1a221f9cb3c70d20c6b77f5b7ed2d69c9518f",
+    "helperAdaptedSha256": "ff211287ea53859f675ebae769e1a221f9cb3c70d20c6b77f5b7ed2d69c9518f"
+  },
+  "composeProject": "dormly-qa-018ba064ea",
+  "nativeMailpit": {
+    "version": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\mailpit.exe v1.27.10 compiled with go1.25.2 on windows/amd64\n\nUpdate available: v1.34.1\nRun `C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\mailpit.exe version -u` to update (requires read/write access to install directory).",
+    "binarySha256": "23f0f1aa312f01ff4aa43750564a2496e37c18d9e14d2f5664f1f877e0ddf197",
+    "reusedExecutable": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\mailpit.exe"
+  },
+  "additionalQaSpecSha256": "ec8fb6b8ead0e485fd2bbad13185c43eb26ea73fa481ce9c94db73cee563fa2f",
+  "browserTestTimeoutMs": 300000,
+  "existingBrowserOnly": false,
+  "nativeMailpitStopped": true,
+  "completedAt": "2026-12-08T20:29:52.051627+03:00"
+}

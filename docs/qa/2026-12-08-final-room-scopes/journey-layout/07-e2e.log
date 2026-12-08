@@ -1,0 +1,78 @@
+
+> test:e2e
+> playwright test qa-focused.spec.ts --config C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\qa.playwright.config.ts --grep FINAL-01|FINAL-04
+
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:5884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:5884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 2 tests using 1 worker
+
+[1A[2K(node:13444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:13444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/2] tests\qa-focused.spec.ts:86:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+[1A[2Ktests\qa-focused.spec.ts:86:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+FINAL-01: two users registered and verified through UI
+
+[1A[2KFINAL-01: housing created and invitation accepted
+
+[1A[2KFINAL-01: task and purchase saved, purchase transferred to expense
+
+[1A[2K  1) tests\qa-focused.spec.ts:86:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login 
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Чат блока', exact: true })[22m
+
+
+      150 |     await a.getByRole('button',{name:'Отправить',exact:true}).click();
+      151 |     await b.goto('/app/chats');
+    > 152 |     await b.getByRole('button',{name:'Чат блока',exact:true}).click();
+          |                                                               ^
+      153 |     await expect(b.getByRole('region',{name:'Переписка'})).toContainText('Покупка сохранена, проверка QA завершена');
+      154 |     await b.reload();
+      155 |     await expect(b.getByRole('region',{name:'Переписка'})).toContainText('Покупка сохранена, проверка QA завершена');
+        at C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-qa\checkout\tests\qa-focused.spec.ts:152:63
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\journey-layout\playwright-artifacts\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\journey-layout\playwright-artifacts\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\..\docs\qa\2026-12-08-final-room-scopes\journey-layout\playwright-artifacts\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\docs\qa\2026-12-08-final-room-scopes\journey-layout\playwright-artifacts\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\docs\qa\2026-12-08-final-room-scopes\journey-layout\playwright-artifacts\qa-focused-FINAL-01-full-U-c76b6-sive-pages-and-repeat-login\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K(node:3868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:3868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[2/2] tests\qa-focused.spec.ts:304:1 › FINAL-04 independent desktop and mobile layout, empty forms and keyboard
+[1A[2K  1 failed
+    tests\qa-focused.spec.ts:86:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login 
+  1 passed (51.5s)

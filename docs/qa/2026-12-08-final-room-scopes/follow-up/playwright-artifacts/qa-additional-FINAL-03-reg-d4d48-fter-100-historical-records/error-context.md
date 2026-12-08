@@ -1,0 +1,1499 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: qa-additional.spec.ts >> FINAL-03 regression BUG-003: future event after 100 historical records
+- Location: tests\qa-additional.spec.ts:276:1
+
+# Error details
+
+```
+Error: Upcoming event must remain discoverable on home
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+```
+
+```
+Error: Event list must allow reaching accessible future events
+
+expect(received).toBe(expected) // Object.is equality
+
+Expected: true
+Received: false
+```
+
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - link "К содержимому" [ref=e2] [cursor=pointer]:
+    - /url: "#prototype-main"
+  - banner [ref=e3]:
+    - link "Dormly — главная" [ref=e4] [cursor=pointer]:
+      - /url: /app
+      - img [ref=e5]
+      - text: Dormly
+    - link "Уведомления" [ref=e8] [cursor=pointer]:
+      - /url: /app/notifications
+      - img [ref=e9]
+      - generic [ref=e11]: Уведомления
+    - link "Профиль · historyqa" [ref=e12] [cursor=pointer]:
+      - /url: /app/profile
+      - generic [ref=e13]: H
+  - generic [ref=e14]:
+    - navigation "Разделы Dormly" [ref=e15]:
+      - link "Главная" [ref=e16] [cursor=pointer]:
+        - /url: /app
+      - link "Моё жильё" [ref=e17] [cursor=pointer]:
+        - /url: /app/block
+      - generic [ref=e18]:
+        - heading "Быт" [level=2] [ref=e19]
+        - link "Задачи" [ref=e20] [cursor=pointer]:
+          - /url: /app/tasks
+        - link "Дежурства" [ref=e21] [cursor=pointer]:
+          - /url: /app/tasks/calendar
+        - link "Покупки" [ref=e22] [cursor=pointer]:
+          - /url: /app/shopping
+        - link "Расходы" [ref=e23] [cursor=pointer]:
+          - /url: /app/expenses
+      - generic [ref=e24]:
+        - heading "Общение" [level=2] [ref=e25]
+        - link "Чаты" [ref=e26] [cursor=pointer]:
+          - /url: /app/chats
+        - link "Мероприятия" [ref=e27] [cursor=pointer]:
+          - /url: /app/events
+        - link "Студенты" [ref=e28] [cursor=pointer]:
+          - /url: /app/people
+    - main [ref=e29]:
+      - generic [ref=e30]:
+        - heading "Мероприятия" [level=1] [ref=e32]
+        - button "Создать мероприятие" [ref=e34] [cursor=pointer]
+      - group "Представление мероприятий" [ref=e35]:
+        - button "Все мероприятия" [pressed] [ref=e36] [cursor=pointer]
+        - button "Мои мероприятия" [ref=e37] [cursor=pointer]
+        - button "Фильтры" [ref=e38] [cursor=pointer]
+      - generic [ref=e39]:
+        - article "Past 100" [ref=e40]:
+          - time [ref=e42]: 30 августа в 16:34 UTC+0
+          - heading "Past 100" [level=2] [ref=e43]
+          - paragraph [ref=e44]: QA
+          - paragraph [ref=e45]: Вы организатор
+          - paragraph [ref=e46]: QA · Все аккаунты Dormly
+          - paragraph [ref=e47]: 0 участников
+          - generic [ref=e48]: Регистрация закрыта
+          - group [ref=e49]:
+            - generic "Описание" [ref=e50] [cursor=pointer]
+          - group [ref=e52]:
+            - button "Действия с мероприятием" [ref=e53] [cursor=pointer]:
+              - img [ref=e54]
+        - article "Past 99" [ref=e55]:
+          - time [ref=e57]: 31 августа в 16:34 UTC+0
+          - heading "Past 99" [level=2] [ref=e58]
+          - paragraph [ref=e59]: QA
+          - paragraph [ref=e60]: Вы организатор
+          - paragraph [ref=e61]: QA · Все аккаунты Dormly
+          - paragraph [ref=e62]: 0 участников
+          - generic [ref=e63]: Регистрация закрыта
+          - group [ref=e64]:
+            - generic "Описание" [ref=e65] [cursor=pointer]
+          - group [ref=e67]:
+            - button "Действия с мероприятием" [ref=e68] [cursor=pointer]:
+              - img [ref=e69]
+        - article "Past 98" [ref=e70]:
+          - time [ref=e72]: 1 сентября в 16:34 UTC+0
+          - heading "Past 98" [level=2] [ref=e73]
+          - paragraph [ref=e74]: QA
+          - paragraph [ref=e75]: Вы организатор
+          - paragraph [ref=e76]: QA · Все аккаунты Dormly
+          - paragraph [ref=e77]: 0 участников
+          - generic [ref=e78]: Регистрация закрыта
+          - group [ref=e79]:
+            - generic "Описание" [ref=e80] [cursor=pointer]
+          - group [ref=e82]:
+            - button "Действия с мероприятием" [ref=e83] [cursor=pointer]:
+              - img [ref=e84]
+        - article "Past 97" [ref=e85]:
+          - time [ref=e87]: 2 сентября в 16:34 UTC+0
+          - heading "Past 97" [level=2] [ref=e88]
+          - paragraph [ref=e89]: QA
+          - paragraph [ref=e90]: Вы организатор
+          - paragraph [ref=e91]: QA · Все аккаунты Dormly
+          - paragraph [ref=e92]: 0 участников
+          - generic [ref=e93]: Регистрация закрыта
+          - group [ref=e94]:
+            - generic "Описание" [ref=e95] [cursor=pointer]
+          - group [ref=e97]:
+            - button "Действия с мероприятием" [ref=e98] [cursor=pointer]:
+              - img [ref=e99]
+        - article "Past 96" [ref=e100]:
+          - time [ref=e102]: 3 сентября в 16:34 UTC+0
+          - heading "Past 96" [level=2] [ref=e103]
+          - paragraph [ref=e104]: QA
+          - paragraph [ref=e105]: Вы организатор
+          - paragraph [ref=e106]: QA · Все аккаунты Dormly
+          - paragraph [ref=e107]: 0 участников
+          - generic [ref=e108]: Регистрация закрыта
+          - group [ref=e109]:
+            - generic "Описание" [ref=e110] [cursor=pointer]
+          - group [ref=e112]:
+            - button "Действия с мероприятием" [ref=e113] [cursor=pointer]:
+              - img [ref=e114]
+        - article "Past 95" [ref=e115]:
+          - time [ref=e117]: 4 сентября в 16:34 UTC+0
+          - heading "Past 95" [level=2] [ref=e118]
+          - paragraph [ref=e119]: QA
+          - paragraph [ref=e120]: Вы организатор
+          - paragraph [ref=e121]: QA · Все аккаунты Dormly
+          - paragraph [ref=e122]: 0 участников
+          - generic [ref=e123]: Регистрация закрыта
+          - group [ref=e124]:
+            - generic "Описание" [ref=e125] [cursor=pointer]
+          - group [ref=e127]:
+            - button "Действия с мероприятием" [ref=e128] [cursor=pointer]:
+              - img [ref=e129]
+        - article "Past 94" [ref=e130]:
+          - time [ref=e132]: 5 сентября в 16:34 UTC+0
+          - heading "Past 94" [level=2] [ref=e133]
+          - paragraph [ref=e134]: QA
+          - paragraph [ref=e135]: Вы организатор
+          - paragraph [ref=e136]: QA · Все аккаунты Dormly
+          - paragraph [ref=e137]: 0 участников
+          - generic [ref=e138]: Регистрация закрыта
+          - group [ref=e139]:
+            - generic "Описание" [ref=e140] [cursor=pointer]
+          - group [ref=e142]:
+            - button "Действия с мероприятием" [ref=e143] [cursor=pointer]:
+              - img [ref=e144]
+        - article "Past 93" [ref=e145]:
+          - time [ref=e147]: 6 сентября в 16:34 UTC+0
+          - heading "Past 93" [level=2] [ref=e148]
+          - paragraph [ref=e149]: QA
+          - paragraph [ref=e150]: Вы организатор
+          - paragraph [ref=e151]: QA · Все аккаунты Dormly
+          - paragraph [ref=e152]: 0 участников
+          - generic [ref=e153]: Регистрация закрыта
+          - group [ref=e154]:
+            - generic "Описание" [ref=e155] [cursor=pointer]
+          - group [ref=e157]:
+            - button "Действия с мероприятием" [ref=e158] [cursor=pointer]:
+              - img [ref=e159]
+        - article "Past 92" [ref=e160]:
+          - time [ref=e162]: 7 сентября в 16:34 UTC+0
+          - heading "Past 92" [level=2] [ref=e163]
+          - paragraph [ref=e164]: QA
+          - paragraph [ref=e165]: Вы организатор
+          - paragraph [ref=e166]: QA · Все аккаунты Dormly
+          - paragraph [ref=e167]: 0 участников
+          - generic [ref=e168]: Регистрация закрыта
+          - group [ref=e169]:
+            - generic "Описание" [ref=e170] [cursor=pointer]
+          - group [ref=e172]:
+            - button "Действия с мероприятием" [ref=e173] [cursor=pointer]:
+              - img [ref=e174]
+        - article "Past 91" [ref=e175]:
+          - time [ref=e177]: 8 сентября в 16:34 UTC+0
+          - heading "Past 91" [level=2] [ref=e178]
+          - paragraph [ref=e179]: QA
+          - paragraph [ref=e180]: Вы организатор
+          - paragraph [ref=e181]: QA · Все аккаунты Dormly
+          - paragraph [ref=e182]: 0 участников
+          - generic [ref=e183]: Регистрация закрыта
+          - group [ref=e184]:
+            - generic "Описание" [ref=e185] [cursor=pointer]
+          - group [ref=e187]:
+            - button "Действия с мероприятием" [ref=e188] [cursor=pointer]:
+              - img [ref=e189]
+        - article "Past 90" [ref=e190]:
+          - time [ref=e192]: 9 сентября в 16:34 UTC+0
+          - heading "Past 90" [level=2] [ref=e193]
+          - paragraph [ref=e194]: QA
+          - paragraph [ref=e195]: Вы организатор
+          - paragraph [ref=e196]: QA · Все аккаунты Dormly
+          - paragraph [ref=e197]: 0 участников
+          - generic [ref=e198]: Регистрация закрыта
+          - group [ref=e199]:
+            - generic "Описание" [ref=e200] [cursor=pointer]
+          - group [ref=e202]:
+            - button "Действия с мероприятием" [ref=e203] [cursor=pointer]:
+              - img [ref=e204]
+        - article "Past 89" [ref=e205]:
+          - time [ref=e207]: 10 сентября в 16:34 UTC+0
+          - heading "Past 89" [level=2] [ref=e208]
+          - paragraph [ref=e209]: QA
+          - paragraph [ref=e210]: Вы организатор
+          - paragraph [ref=e211]: QA · Все аккаунты Dormly
+          - paragraph [ref=e212]: 0 участников
+          - generic [ref=e213]: Регистрация закрыта
+          - group [ref=e214]:
+            - generic "Описание" [ref=e215] [cursor=pointer]
+          - group [ref=e217]:
+            - button "Действия с мероприятием" [ref=e218] [cursor=pointer]:
+              - img [ref=e219]
+        - article "Past 88" [ref=e220]:
+          - time [ref=e222]: 11 сентября в 16:34 UTC+0
+          - heading "Past 88" [level=2] [ref=e223]
+          - paragraph [ref=e224]: QA
+          - paragraph [ref=e225]: Вы организатор
+          - paragraph [ref=e226]: QA · Все аккаунты Dormly
+          - paragraph [ref=e227]: 0 участников
+          - generic [ref=e228]: Регистрация закрыта
+          - group [ref=e229]:
+            - generic "Описание" [ref=e230] [cursor=pointer]
+          - group [ref=e232]:
+            - button "Действия с мероприятием" [ref=e233] [cursor=pointer]:
+              - img [ref=e234]
+        - article "Past 87" [ref=e235]:
+          - time [ref=e237]: 12 сентября в 16:34 UTC+0
+          - heading "Past 87" [level=2] [ref=e238]
+          - paragraph [ref=e239]: QA
+          - paragraph [ref=e240]: Вы организатор
+          - paragraph [ref=e241]: QA · Все аккаунты Dormly
+          - paragraph [ref=e242]: 0 участников
+          - generic [ref=e243]: Регистрация закрыта
+          - group [ref=e244]:
+            - generic "Описание" [ref=e245] [cursor=pointer]
+          - group [ref=e247]:
+            - button "Действия с мероприятием" [ref=e248] [cursor=pointer]:
+              - img [ref=e249]
+        - article "Past 86" [ref=e250]:
+          - time [ref=e252]: 13 сентября в 16:34 UTC+0
+          - heading "Past 86" [level=2] [ref=e253]
+          - paragraph [ref=e254]: QA
+          - paragraph [ref=e255]: Вы организатор
+          - paragraph [ref=e256]: QA · Все аккаунты Dormly
+          - paragraph [ref=e257]: 0 участников
+          - generic [ref=e258]: Регистрация закрыта
+          - group [ref=e259]:
+            - generic "Описание" [ref=e260] [cursor=pointer]
+          - group [ref=e262]:
+            - button "Действия с мероприятием" [ref=e263] [cursor=pointer]:
+              - img [ref=e264]
+        - article "Past 85" [ref=e265]:
+          - time [ref=e267]: 14 сентября в 16:34 UTC+0
+          - heading "Past 85" [level=2] [ref=e268]
+          - paragraph [ref=e269]: QA
+          - paragraph [ref=e270]: Вы организатор
+          - paragraph [ref=e271]: QA · Все аккаунты Dormly
+          - paragraph [ref=e272]: 0 участников
+          - generic [ref=e273]: Регистрация закрыта
+          - group [ref=e274]:
+            - generic "Описание" [ref=e275] [cursor=pointer]
+          - group [ref=e277]:
+            - button "Действия с мероприятием" [ref=e278] [cursor=pointer]:
+              - img [ref=e279]
+        - article "Past 84" [ref=e280]:
+          - time [ref=e282]: 15 сентября в 16:34 UTC+0
+          - heading "Past 84" [level=2] [ref=e283]
+          - paragraph [ref=e284]: QA
+          - paragraph [ref=e285]: Вы организатор
+          - paragraph [ref=e286]: QA · Все аккаунты Dormly
+          - paragraph [ref=e287]: 0 участников
+          - generic [ref=e288]: Регистрация закрыта
+          - group [ref=e289]:
+            - generic "Описание" [ref=e290] [cursor=pointer]
+          - group [ref=e292]:
+            - button "Действия с мероприятием" [ref=e293] [cursor=pointer]:
+              - img [ref=e294]
+        - article "Past 83" [ref=e295]:
+          - time [ref=e297]: 16 сентября в 16:34 UTC+0
+          - heading "Past 83" [level=2] [ref=e298]
+          - paragraph [ref=e299]: QA
+          - paragraph [ref=e300]: Вы организатор
+          - paragraph [ref=e301]: QA · Все аккаунты Dormly
+          - paragraph [ref=e302]: 0 участников
+          - generic [ref=e303]: Регистрация закрыта
+          - group [ref=e304]:
+            - generic "Описание" [ref=e305] [cursor=pointer]
+          - group [ref=e307]:
+            - button "Действия с мероприятием" [ref=e308] [cursor=pointer]:
+              - img [ref=e309]
+        - article "Past 82" [ref=e310]:
+          - time [ref=e312]: 17 сентября в 16:34 UTC+0
+          - heading "Past 82" [level=2] [ref=e313]
+          - paragraph [ref=e314]: QA
+          - paragraph [ref=e315]: Вы организатор
+          - paragraph [ref=e316]: QA · Все аккаунты Dormly
+          - paragraph [ref=e317]: 0 участников
+          - generic [ref=e318]: Регистрация закрыта
+          - group [ref=e319]:
+            - generic "Описание" [ref=e320] [cursor=pointer]
+          - group [ref=e322]:
+            - button "Действия с мероприятием" [ref=e323] [cursor=pointer]:
+              - img [ref=e324]
+        - article "Past 81" [ref=e325]:
+          - time [ref=e327]: 18 сентября в 16:34 UTC+0
+          - heading "Past 81" [level=2] [ref=e328]
+          - paragraph [ref=e329]: QA
+          - paragraph [ref=e330]: Вы организатор
+          - paragraph [ref=e331]: QA · Все аккаунты Dormly
+          - paragraph [ref=e332]: 0 участников
+          - generic [ref=e333]: Регистрация закрыта
+          - group [ref=e334]:
+            - generic "Описание" [ref=e335] [cursor=pointer]
+          - group [ref=e337]:
+            - button "Действия с мероприятием" [ref=e338] [cursor=pointer]:
+              - img [ref=e339]
+        - article "Past 80" [ref=e340]:
+          - time [ref=e342]: 19 сентября в 16:34 UTC+0
+          - heading "Past 80" [level=2] [ref=e343]
+          - paragraph [ref=e344]: QA
+          - paragraph [ref=e345]: Вы организатор
+          - paragraph [ref=e346]: QA · Все аккаунты Dormly
+          - paragraph [ref=e347]: 0 участников
+          - generic [ref=e348]: Регистрация закрыта
+          - group [ref=e349]:
+            - generic "Описание" [ref=e350] [cursor=pointer]
+          - group [ref=e352]:
+            - button "Действия с мероприятием" [ref=e353] [cursor=pointer]:
+              - img [ref=e354]
+        - article "Past 79" [ref=e355]:
+          - time [ref=e357]: 20 сентября в 16:34 UTC+0
+          - heading "Past 79" [level=2] [ref=e358]
+          - paragraph [ref=e359]: QA
+          - paragraph [ref=e360]: Вы организатор
+          - paragraph [ref=e361]: QA · Все аккаунты Dormly
+          - paragraph [ref=e362]: 0 участников
+          - generic [ref=e363]: Регистрация закрыта
+          - group [ref=e364]:
+            - generic "Описание" [ref=e365] [cursor=pointer]
+          - group [ref=e367]:
+            - button "Действия с мероприятием" [ref=e368] [cursor=pointer]:
+              - img [ref=e369]
+        - article "Past 78" [ref=e370]:
+          - time [ref=e372]: 21 сентября в 16:34 UTC+0
+          - heading "Past 78" [level=2] [ref=e373]
+          - paragraph [ref=e374]: QA
+          - paragraph [ref=e375]: Вы организатор
+          - paragraph [ref=e376]: QA · Все аккаунты Dormly
+          - paragraph [ref=e377]: 0 участников
+          - generic [ref=e378]: Регистрация закрыта
+          - group [ref=e379]:
+            - generic "Описание" [ref=e380] [cursor=pointer]
+          - group [ref=e382]:
+            - button "Действия с мероприятием" [ref=e383] [cursor=pointer]:
+              - img [ref=e384]
+        - article "Past 77" [ref=e385]:
+          - time [ref=e387]: 22 сентября в 16:34 UTC+0
+          - heading "Past 77" [level=2] [ref=e388]
+          - paragraph [ref=e389]: QA
+          - paragraph [ref=e390]: Вы организатор
+          - paragraph [ref=e391]: QA · Все аккаунты Dormly
+          - paragraph [ref=e392]: 0 участников
+          - generic [ref=e393]: Регистрация закрыта
+          - group [ref=e394]:
+            - generic "Описание" [ref=e395] [cursor=pointer]
+          - group [ref=e397]:
+            - button "Действия с мероприятием" [ref=e398] [cursor=pointer]:
+              - img [ref=e399]
+        - article "Past 76" [ref=e400]:
+          - time [ref=e402]: 23 сентября в 16:34 UTC+0
+          - heading "Past 76" [level=2] [ref=e403]
+          - paragraph [ref=e404]: QA
+          - paragraph [ref=e405]: Вы организатор
+          - paragraph [ref=e406]: QA · Все аккаунты Dormly
+          - paragraph [ref=e407]: 0 участников
+          - generic [ref=e408]: Регистрация закрыта
+          - group [ref=e409]:
+            - generic "Описание" [ref=e410] [cursor=pointer]
+          - group [ref=e412]:
+            - button "Действия с мероприятием" [ref=e413] [cursor=pointer]:
+              - img [ref=e414]
+        - article "Past 75" [ref=e415]:
+          - time [ref=e417]: 24 сентября в 16:34 UTC+0
+          - heading "Past 75" [level=2] [ref=e418]
+          - paragraph [ref=e419]: QA
+          - paragraph [ref=e420]: Вы организатор
+          - paragraph [ref=e421]: QA · Все аккаунты Dormly
+          - paragraph [ref=e422]: 0 участников
+          - generic [ref=e423]: Регистрация закрыта
+          - group [ref=e424]:
+            - generic "Описание" [ref=e425] [cursor=pointer]
+          - group [ref=e427]:
+            - button "Действия с мероприятием" [ref=e428] [cursor=pointer]:
+              - img [ref=e429]
+        - article "Past 74" [ref=e430]:
+          - time [ref=e432]: 25 сентября в 16:34 UTC+0
+          - heading "Past 74" [level=2] [ref=e433]
+          - paragraph [ref=e434]: QA
+          - paragraph [ref=e435]: Вы организатор
+          - paragraph [ref=e436]: QA · Все аккаунты Dormly
+          - paragraph [ref=e437]: 0 участников
+          - generic [ref=e438]: Регистрация закрыта
+          - group [ref=e439]:
+            - generic "Описание" [ref=e440] [cursor=pointer]
+          - group [ref=e442]:
+            - button "Действия с мероприятием" [ref=e443] [cursor=pointer]:
+              - img [ref=e444]
+        - article "Past 73" [ref=e445]:
+          - time [ref=e447]: 26 сентября в 16:34 UTC+0
+          - heading "Past 73" [level=2] [ref=e448]
+          - paragraph [ref=e449]: QA
+          - paragraph [ref=e450]: Вы организатор
+          - paragraph [ref=e451]: QA · Все аккаунты Dormly
+          - paragraph [ref=e452]: 0 участников
+          - generic [ref=e453]: Регистрация закрыта
+          - group [ref=e454]:
+            - generic "Описание" [ref=e455] [cursor=pointer]
+          - group [ref=e457]:
+            - button "Действия с мероприятием" [ref=e458] [cursor=pointer]:
+              - img [ref=e459]
+        - article "Past 72" [ref=e460]:
+          - time [ref=e462]: 27 сентября в 16:34 UTC+0
+          - heading "Past 72" [level=2] [ref=e463]
+          - paragraph [ref=e464]: QA
+          - paragraph [ref=e465]: Вы организатор
+          - paragraph [ref=e466]: QA · Все аккаунты Dormly
+          - paragraph [ref=e467]: 0 участников
+          - generic [ref=e468]: Регистрация закрыта
+          - group [ref=e469]:
+            - generic "Описание" [ref=e470] [cursor=pointer]
+          - group [ref=e472]:
+            - button "Действия с мероприятием" [ref=e473] [cursor=pointer]:
+              - img [ref=e474]
+        - article "Past 71" [ref=e475]:
+          - time [ref=e477]: 28 сентября в 16:34 UTC+0
+          - heading "Past 71" [level=2] [ref=e478]
+          - paragraph [ref=e479]: QA
+          - paragraph [ref=e480]: Вы организатор
+          - paragraph [ref=e481]: QA · Все аккаунты Dormly
+          - paragraph [ref=e482]: 0 участников
+          - generic [ref=e483]: Регистрация закрыта
+          - group [ref=e484]:
+            - generic "Описание" [ref=e485] [cursor=pointer]
+          - group [ref=e487]:
+            - button "Действия с мероприятием" [ref=e488] [cursor=pointer]:
+              - img [ref=e489]
+        - article "Past 70" [ref=e490]:
+          - time [ref=e492]: 29 сентября в 16:34 UTC+0
+          - heading "Past 70" [level=2] [ref=e493]
+          - paragraph [ref=e494]: QA
+          - paragraph [ref=e495]: Вы организатор
+          - paragraph [ref=e496]: QA · Все аккаунты Dormly
+          - paragraph [ref=e497]: 0 участников
+          - generic [ref=e498]: Регистрация закрыта
+          - group [ref=e499]:
+            - generic "Описание" [ref=e500] [cursor=pointer]
+          - group [ref=e502]:
+            - button "Действия с мероприятием" [ref=e503] [cursor=pointer]:
+              - img [ref=e504]
+        - article "Past 69" [ref=e505]:
+          - time [ref=e507]: 30 сентября в 16:34 UTC+0
+          - heading "Past 69" [level=2] [ref=e508]
+          - paragraph [ref=e509]: QA
+          - paragraph [ref=e510]: Вы организатор
+          - paragraph [ref=e511]: QA · Все аккаунты Dormly
+          - paragraph [ref=e512]: 0 участников
+          - generic [ref=e513]: Регистрация закрыта
+          - group [ref=e514]:
+            - generic "Описание" [ref=e515] [cursor=pointer]
+          - group [ref=e517]:
+            - button "Действия с мероприятием" [ref=e518] [cursor=pointer]:
+              - img [ref=e519]
+        - article "Past 68" [ref=e520]:
+          - time [ref=e522]: 1 октября в 16:34 UTC+0
+          - heading "Past 68" [level=2] [ref=e523]
+          - paragraph [ref=e524]: QA
+          - paragraph [ref=e525]: Вы организатор
+          - paragraph [ref=e526]: QA · Все аккаунты Dormly
+          - paragraph [ref=e527]: 0 участников
+          - generic [ref=e528]: Регистрация закрыта
+          - group [ref=e529]:
+            - generic "Описание" [ref=e530] [cursor=pointer]
+          - group [ref=e532]:
+            - button "Действия с мероприятием" [ref=e533] [cursor=pointer]:
+              - img [ref=e534]
+        - article "Past 67" [ref=e535]:
+          - time [ref=e537]: 2 октября в 16:34 UTC+0
+          - heading "Past 67" [level=2] [ref=e538]
+          - paragraph [ref=e539]: QA
+          - paragraph [ref=e540]: Вы организатор
+          - paragraph [ref=e541]: QA · Все аккаунты Dormly
+          - paragraph [ref=e542]: 0 участников
+          - generic [ref=e543]: Регистрация закрыта
+          - group [ref=e544]:
+            - generic "Описание" [ref=e545] [cursor=pointer]
+          - group [ref=e547]:
+            - button "Действия с мероприятием" [ref=e548] [cursor=pointer]:
+              - img [ref=e549]
+        - article "Past 66" [ref=e550]:
+          - time [ref=e552]: 3 октября в 16:34 UTC+0
+          - heading "Past 66" [level=2] [ref=e553]
+          - paragraph [ref=e554]: QA
+          - paragraph [ref=e555]: Вы организатор
+          - paragraph [ref=e556]: QA · Все аккаунты Dormly
+          - paragraph [ref=e557]: 0 участников
+          - generic [ref=e558]: Регистрация закрыта
+          - group [ref=e559]:
+            - generic "Описание" [ref=e560] [cursor=pointer]
+          - group [ref=e562]:
+            - button "Действия с мероприятием" [ref=e563] [cursor=pointer]:
+              - img [ref=e564]
+        - article "Past 65" [ref=e565]:
+          - time [ref=e567]: 4 октября в 16:34 UTC+0
+          - heading "Past 65" [level=2] [ref=e568]
+          - paragraph [ref=e569]: QA
+          - paragraph [ref=e570]: Вы организатор
+          - paragraph [ref=e571]: QA · Все аккаунты Dormly
+          - paragraph [ref=e572]: 0 участников
+          - generic [ref=e573]: Регистрация закрыта
+          - group [ref=e574]:
+            - generic "Описание" [ref=e575] [cursor=pointer]
+          - group [ref=e577]:
+            - button "Действия с мероприятием" [ref=e578] [cursor=pointer]:
+              - img [ref=e579]
+        - article "Past 64" [ref=e580]:
+          - time [ref=e582]: 5 октября в 16:34 UTC+0
+          - heading "Past 64" [level=2] [ref=e583]
+          - paragraph [ref=e584]: QA
+          - paragraph [ref=e585]: Вы организатор
+          - paragraph [ref=e586]: QA · Все аккаунты Dormly
+          - paragraph [ref=e587]: 0 участников
+          - generic [ref=e588]: Регистрация закрыта
+          - group [ref=e589]:
+            - generic "Описание" [ref=e590] [cursor=pointer]
+          - group [ref=e592]:
+            - button "Действия с мероприятием" [ref=e593] [cursor=pointer]:
+              - img [ref=e594]
+        - article "Past 63" [ref=e595]:
+          - time [ref=e597]: 6 октября в 16:34 UTC+0
+          - heading "Past 63" [level=2] [ref=e598]
+          - paragraph [ref=e599]: QA
+          - paragraph [ref=e600]: Вы организатор
+          - paragraph [ref=e601]: QA · Все аккаунты Dormly
+          - paragraph [ref=e602]: 0 участников
+          - generic [ref=e603]: Регистрация закрыта
+          - group [ref=e604]:
+            - generic "Описание" [ref=e605] [cursor=pointer]
+          - group [ref=e607]:
+            - button "Действия с мероприятием" [ref=e608] [cursor=pointer]:
+              - img [ref=e609]
+        - article "Past 62" [ref=e610]:
+          - time [ref=e612]: 7 октября в 16:34 UTC+0
+          - heading "Past 62" [level=2] [ref=e613]
+          - paragraph [ref=e614]: QA
+          - paragraph [ref=e615]: Вы организатор
+          - paragraph [ref=e616]: QA · Все аккаунты Dormly
+          - paragraph [ref=e617]: 0 участников
+          - generic [ref=e618]: Регистрация закрыта
+          - group [ref=e619]:
+            - generic "Описание" [ref=e620] [cursor=pointer]
+          - group [ref=e622]:
+            - button "Действия с мероприятием" [ref=e623] [cursor=pointer]:
+              - img [ref=e624]
+        - article "Past 61" [ref=e625]:
+          - time [ref=e627]: 8 октября в 16:34 UTC+0
+          - heading "Past 61" [level=2] [ref=e628]
+          - paragraph [ref=e629]: QA
+          - paragraph [ref=e630]: Вы организатор
+          - paragraph [ref=e631]: QA · Все аккаунты Dormly
+          - paragraph [ref=e632]: 0 участников
+          - generic [ref=e633]: Регистрация закрыта
+          - group [ref=e634]:
+            - generic "Описание" [ref=e635] [cursor=pointer]
+          - group [ref=e637]:
+            - button "Действия с мероприятием" [ref=e638] [cursor=pointer]:
+              - img [ref=e639]
+        - article "Past 60" [ref=e640]:
+          - time [ref=e642]: 9 октября в 16:34 UTC+0
+          - heading "Past 60" [level=2] [ref=e643]
+          - paragraph [ref=e644]: QA
+          - paragraph [ref=e645]: Вы организатор
+          - paragraph [ref=e646]: QA · Все аккаунты Dormly
+          - paragraph [ref=e647]: 0 участников
+          - generic [ref=e648]: Регистрация закрыта
+          - group [ref=e649]:
+            - generic "Описание" [ref=e650] [cursor=pointer]
+          - group [ref=e652]:
+            - button "Действия с мероприятием" [ref=e653] [cursor=pointer]:
+              - img [ref=e654]
+        - article "Past 59" [ref=e655]:
+          - time [ref=e657]: 10 октября в 16:34 UTC+0
+          - heading "Past 59" [level=2] [ref=e658]
+          - paragraph [ref=e659]: QA
+          - paragraph [ref=e660]: Вы организатор
+          - paragraph [ref=e661]: QA · Все аккаунты Dormly
+          - paragraph [ref=e662]: 0 участников
+          - generic [ref=e663]: Регистрация закрыта
+          - group [ref=e664]:
+            - generic "Описание" [ref=e665] [cursor=pointer]
+          - group [ref=e667]:
+            - button "Действия с мероприятием" [ref=e668] [cursor=pointer]:
+              - img [ref=e669]
+        - article "Past 58" [ref=e670]:
+          - time [ref=e672]: 11 октября в 16:34 UTC+0
+          - heading "Past 58" [level=2] [ref=e673]
+          - paragraph [ref=e674]: QA
+          - paragraph [ref=e675]: Вы организатор
+          - paragraph [ref=e676]: QA · Все аккаунты Dormly
+          - paragraph [ref=e677]: 0 участников
+          - generic [ref=e678]: Регистрация закрыта
+          - group [ref=e679]:
+            - generic "Описание" [ref=e680] [cursor=pointer]
+          - group [ref=e682]:
+            - button "Действия с мероприятием" [ref=e683] [cursor=pointer]:
+              - img [ref=e684]
+        - article "Past 57" [ref=e685]:
+          - time [ref=e687]: 12 октября в 16:34 UTC+0
+          - heading "Past 57" [level=2] [ref=e688]
+          - paragraph [ref=e689]: QA
+          - paragraph [ref=e690]: Вы организатор
+          - paragraph [ref=e691]: QA · Все аккаунты Dormly
+          - paragraph [ref=e692]: 0 участников
+          - generic [ref=e693]: Регистрация закрыта
+          - group [ref=e694]:
+            - generic "Описание" [ref=e695] [cursor=pointer]
+          - group [ref=e697]:
+            - button "Действия с мероприятием" [ref=e698] [cursor=pointer]:
+              - img [ref=e699]
+        - article "Past 56" [ref=e700]:
+          - time [ref=e702]: 13 октября в 16:34 UTC+0
+          - heading "Past 56" [level=2] [ref=e703]
+          - paragraph [ref=e704]: QA
+          - paragraph [ref=e705]: Вы организатор
+          - paragraph [ref=e706]: QA · Все аккаунты Dormly
+          - paragraph [ref=e707]: 0 участников
+          - generic [ref=e708]: Регистрация закрыта
+          - group [ref=e709]:
+            - generic "Описание" [ref=e710] [cursor=pointer]
+          - group [ref=e712]:
+            - button "Действия с мероприятием" [ref=e713] [cursor=pointer]:
+              - img [ref=e714]
+        - article "Past 55" [ref=e715]:
+          - time [ref=e717]: 14 октября в 16:34 UTC+0
+          - heading "Past 55" [level=2] [ref=e718]
+          - paragraph [ref=e719]: QA
+          - paragraph [ref=e720]: Вы организатор
+          - paragraph [ref=e721]: QA · Все аккаунты Dormly
+          - paragraph [ref=e722]: 0 участников
+          - generic [ref=e723]: Регистрация закрыта
+          - group [ref=e724]:
+            - generic "Описание" [ref=e725] [cursor=pointer]
+          - group [ref=e727]:
+            - button "Действия с мероприятием" [ref=e728] [cursor=pointer]:
+              - img [ref=e729]
+        - article "Past 54" [ref=e730]:
+          - time [ref=e732]: 15 октября в 16:34 UTC+0
+          - heading "Past 54" [level=2] [ref=e733]
+          - paragraph [ref=e734]: QA
+          - paragraph [ref=e735]: Вы организатор
+          - paragraph [ref=e736]: QA · Все аккаунты Dormly
+          - paragraph [ref=e737]: 0 участников
+          - generic [ref=e738]: Регистрация закрыта
+          - group [ref=e739]:
+            - generic "Описание" [ref=e740] [cursor=pointer]
+          - group [ref=e742]:
+            - button "Действия с мероприятием" [ref=e743] [cursor=pointer]:
+              - img [ref=e744]
+        - article "Past 53" [ref=e745]:
+          - time [ref=e747]: 16 октября в 16:34 UTC+0
+          - heading "Past 53" [level=2] [ref=e748]
+          - paragraph [ref=e749]: QA
+          - paragraph [ref=e750]: Вы организатор
+          - paragraph [ref=e751]: QA · Все аккаунты Dormly
+          - paragraph [ref=e752]: 0 участников
+          - generic [ref=e753]: Регистрация закрыта
+          - group [ref=e754]:
+            - generic "Описание" [ref=e755] [cursor=pointer]
+          - group [ref=e757]:
+            - button "Действия с мероприятием" [ref=e758] [cursor=pointer]:
+              - img [ref=e759]
+        - article "Past 52" [ref=e760]:
+          - time [ref=e762]: 17 октября в 16:34 UTC+0
+          - heading "Past 52" [level=2] [ref=e763]
+          - paragraph [ref=e764]: QA
+          - paragraph [ref=e765]: Вы организатор
+          - paragraph [ref=e766]: QA · Все аккаунты Dormly
+          - paragraph [ref=e767]: 0 участников
+          - generic [ref=e768]: Регистрация закрыта
+          - group [ref=e769]:
+            - generic "Описание" [ref=e770] [cursor=pointer]
+          - group [ref=e772]:
+            - button "Действия с мероприятием" [ref=e773] [cursor=pointer]:
+              - img [ref=e774]
+        - article "Past 51" [ref=e775]:
+          - time [ref=e777]: 18 октября в 16:34 UTC+0
+          - heading "Past 51" [level=2] [ref=e778]
+          - paragraph [ref=e779]: QA
+          - paragraph [ref=e780]: Вы организатор
+          - paragraph [ref=e781]: QA · Все аккаунты Dormly
+          - paragraph [ref=e782]: 0 участников
+          - generic [ref=e783]: Регистрация закрыта
+          - group [ref=e784]:
+            - generic "Описание" [ref=e785] [cursor=pointer]
+          - group [ref=e787]:
+            - button "Действия с мероприятием" [ref=e788] [cursor=pointer]:
+              - img [ref=e789]
+        - article "Past 50" [ref=e790]:
+          - time [ref=e792]: 19 октября в 16:34 UTC+0
+          - heading "Past 50" [level=2] [ref=e793]
+          - paragraph [ref=e794]: QA
+          - paragraph [ref=e795]: Вы организатор
+          - paragraph [ref=e796]: QA · Все аккаунты Dormly
+          - paragraph [ref=e797]: 0 участников
+          - generic [ref=e798]: Регистрация закрыта
+          - group [ref=e799]:
+            - generic "Описание" [ref=e800] [cursor=pointer]
+          - group [ref=e802]:
+            - button "Действия с мероприятием" [ref=e803] [cursor=pointer]:
+              - img [ref=e804]
+        - article "Past 49" [ref=e805]:
+          - time [ref=e807]: 20 октября в 16:34 UTC+0
+          - heading "Past 49" [level=2] [ref=e808]
+          - paragraph [ref=e809]: QA
+          - paragraph [ref=e810]: Вы организатор
+          - paragraph [ref=e811]: QA · Все аккаунты Dormly
+          - paragraph [ref=e812]: 0 участников
+          - generic [ref=e813]: Регистрация закрыта
+          - group [ref=e814]:
+            - generic "Описание" [ref=e815] [cursor=pointer]
+          - group [ref=e817]:
+            - button "Действия с мероприятием" [ref=e818] [cursor=pointer]:
+              - img [ref=e819]
+        - article "Past 48" [ref=e820]:
+          - time [ref=e822]: 21 октября в 16:34 UTC+0
+          - heading "Past 48" [level=2] [ref=e823]
+          - paragraph [ref=e824]: QA
+          - paragraph [ref=e825]: Вы организатор
+          - paragraph [ref=e826]: QA · Все аккаунты Dormly
+          - paragraph [ref=e827]: 0 участников
+          - generic [ref=e828]: Регистрация закрыта
+          - group [ref=e829]:
+            - generic "Описание" [ref=e830] [cursor=pointer]
+          - group [ref=e832]:
+            - button "Действия с мероприятием" [ref=e833] [cursor=pointer]:
+              - img [ref=e834]
+        - article "Past 47" [ref=e835]:
+          - time [ref=e837]: 22 октября в 16:34 UTC+0
+          - heading "Past 47" [level=2] [ref=e838]
+          - paragraph [ref=e839]: QA
+          - paragraph [ref=e840]: Вы организатор
+          - paragraph [ref=e841]: QA · Все аккаунты Dormly
+          - paragraph [ref=e842]: 0 участников
+          - generic [ref=e843]: Регистрация закрыта
+          - group [ref=e844]:
+            - generic "Описание" [ref=e845] [cursor=pointer]
+          - group [ref=e847]:
+            - button "Действия с мероприятием" [ref=e848] [cursor=pointer]:
+              - img [ref=e849]
+        - article "Past 46" [ref=e850]:
+          - time [ref=e852]: 23 октября в 16:34 UTC+0
+          - heading "Past 46" [level=2] [ref=e853]
+          - paragraph [ref=e854]: QA
+          - paragraph [ref=e855]: Вы организатор
+          - paragraph [ref=e856]: QA · Все аккаунты Dormly
+          - paragraph [ref=e857]: 0 участников
+          - generic [ref=e858]: Регистрация закрыта
+          - group [ref=e859]:
+            - generic "Описание" [ref=e860] [cursor=pointer]
+          - group [ref=e862]:
+            - button "Действия с мероприятием" [ref=e863] [cursor=pointer]:
+              - img [ref=e864]
+        - article "Past 45" [ref=e865]:
+          - time [ref=e867]: 24 октября в 16:34 UTC+0
+          - heading "Past 45" [level=2] [ref=e868]
+          - paragraph [ref=e869]: QA
+          - paragraph [ref=e870]: Вы организатор
+          - paragraph [ref=e871]: QA · Все аккаунты Dormly
+          - paragraph [ref=e872]: 0 участников
+          - generic [ref=e873]: Регистрация закрыта
+          - group [ref=e874]:
+            - generic "Описание" [ref=e875] [cursor=pointer]
+          - group [ref=e877]:
+            - button "Действия с мероприятием" [ref=e878] [cursor=pointer]:
+              - img [ref=e879]
+        - article "Past 44" [ref=e880]:
+          - time [ref=e882]: 25 октября в 16:34 UTC+0
+          - heading "Past 44" [level=2] [ref=e883]
+          - paragraph [ref=e884]: QA
+          - paragraph [ref=e885]: Вы организатор
+          - paragraph [ref=e886]: QA · Все аккаунты Dormly
+          - paragraph [ref=e887]: 0 участников
+          - generic [ref=e888]: Регистрация закрыта
+          - group [ref=e889]:
+            - generic "Описание" [ref=e890] [cursor=pointer]
+          - group [ref=e892]:
+            - button "Действия с мероприятием" [ref=e893] [cursor=pointer]:
+              - img [ref=e894]
+        - article "Past 43" [ref=e895]:
+          - time [ref=e897]: 26 октября в 16:34 UTC+0
+          - heading "Past 43" [level=2] [ref=e898]
+          - paragraph [ref=e899]: QA
+          - paragraph [ref=e900]: Вы организатор
+          - paragraph [ref=e901]: QA · Все аккаунты Dormly
+          - paragraph [ref=e902]: 0 участников
+          - generic [ref=e903]: Регистрация закрыта
+          - group [ref=e904]:
+            - generic "Описание" [ref=e905] [cursor=pointer]
+          - group [ref=e907]:
+            - button "Действия с мероприятием" [ref=e908] [cursor=pointer]:
+              - img [ref=e909]
+        - article "Past 42" [ref=e910]:
+          - time [ref=e912]: 27 октября в 16:34 UTC+0
+          - heading "Past 42" [level=2] [ref=e913]
+          - paragraph [ref=e914]: QA
+          - paragraph [ref=e915]: Вы организатор
+          - paragraph [ref=e916]: QA · Все аккаунты Dormly
+          - paragraph [ref=e917]: 0 участников
+          - generic [ref=e918]: Регистрация закрыта
+          - group [ref=e919]:
+            - generic "Описание" [ref=e920] [cursor=pointer]
+          - group [ref=e922]:
+            - button "Действия с мероприятием" [ref=e923] [cursor=pointer]:
+              - img [ref=e924]
+        - article "Past 41" [ref=e925]:
+          - time [ref=e927]: 28 октября в 16:34 UTC+0
+          - heading "Past 41" [level=2] [ref=e928]
+          - paragraph [ref=e929]: QA
+          - paragraph [ref=e930]: Вы организатор
+          - paragraph [ref=e931]: QA · Все аккаунты Dormly
+          - paragraph [ref=e932]: 0 участников
+          - generic [ref=e933]: Регистрация закрыта
+          - group [ref=e934]:
+            - generic "Описание" [ref=e935] [cursor=pointer]
+          - group [ref=e937]:
+            - button "Действия с мероприятием" [ref=e938] [cursor=pointer]:
+              - img [ref=e939]
+        - article "Past 40" [ref=e940]:
+          - time [ref=e942]: 29 октября в 16:34 UTC+0
+          - heading "Past 40" [level=2] [ref=e943]
+          - paragraph [ref=e944]: QA
+          - paragraph [ref=e945]: Вы организатор
+          - paragraph [ref=e946]: QA · Все аккаунты Dormly
+          - paragraph [ref=e947]: 0 участников
+          - generic [ref=e948]: Регистрация закрыта
+          - group [ref=e949]:
+            - generic "Описание" [ref=e950] [cursor=pointer]
+          - group [ref=e952]:
+            - button "Действия с мероприятием" [ref=e953] [cursor=pointer]:
+              - img [ref=e954]
+        - article "Past 39" [ref=e955]:
+          - time [ref=e957]: 30 октября в 16:34 UTC+0
+          - heading "Past 39" [level=2] [ref=e958]
+          - paragraph [ref=e959]: QA
+          - paragraph [ref=e960]: Вы организатор
+          - paragraph [ref=e961]: QA · Все аккаунты Dormly
+          - paragraph [ref=e962]: 0 участников
+          - generic [ref=e963]: Регистрация закрыта
+          - group [ref=e964]:
+            - generic "Описание" [ref=e965] [cursor=pointer]
+          - group [ref=e967]:
+            - button "Действия с мероприятием" [ref=e968] [cursor=pointer]:
+              - img [ref=e969]
+        - article "Past 38" [ref=e970]:
+          - time [ref=e972]: 31 октября в 16:34 UTC+0
+          - heading "Past 38" [level=2] [ref=e973]
+          - paragraph [ref=e974]: QA
+          - paragraph [ref=e975]: Вы организатор
+          - paragraph [ref=e976]: QA · Все аккаунты Dormly
+          - paragraph [ref=e977]: 0 участников
+          - generic [ref=e978]: Регистрация закрыта
+          - group [ref=e979]:
+            - generic "Описание" [ref=e980] [cursor=pointer]
+          - group [ref=e982]:
+            - button "Действия с мероприятием" [ref=e983] [cursor=pointer]:
+              - img [ref=e984]
+        - article "Past 37" [ref=e985]:
+          - time [ref=e987]: 1 ноября в 16:34 UTC+0
+          - heading "Past 37" [level=2] [ref=e988]
+          - paragraph [ref=e989]: QA
+          - paragraph [ref=e990]: Вы организатор
+          - paragraph [ref=e991]: QA · Все аккаунты Dormly
+          - paragraph [ref=e992]: 0 участников
+          - generic [ref=e993]: Регистрация закрыта
+          - group [ref=e994]:
+            - generic "Описание" [ref=e995] [cursor=pointer]
+          - group [ref=e997]:
+            - button "Действия с мероприятием" [ref=e998] [cursor=pointer]:
+              - img [ref=e999]
+        - article "Past 36" [ref=e1000]:
+          - time [ref=e1002]: 2 ноября в 16:34 UTC+0
+          - heading "Past 36" [level=2] [ref=e1003]
+          - paragraph [ref=e1004]: QA
+          - paragraph [ref=e1005]: Вы организатор
+          - paragraph [ref=e1006]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1007]: 0 участников
+          - generic [ref=e1008]: Регистрация закрыта
+          - group [ref=e1009]:
+            - generic "Описание" [ref=e1010] [cursor=pointer]
+          - group [ref=e1012]:
+            - button "Действия с мероприятием" [ref=e1013] [cursor=pointer]:
+              - img [ref=e1014]
+        - article "Past 35" [ref=e1015]:
+          - time [ref=e1017]: 3 ноября в 16:34 UTC+0
+          - heading "Past 35" [level=2] [ref=e1018]
+          - paragraph [ref=e1019]: QA
+          - paragraph [ref=e1020]: Вы организатор
+          - paragraph [ref=e1021]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1022]: 0 участников
+          - generic [ref=e1023]: Регистрация закрыта
+          - group [ref=e1024]:
+            - generic "Описание" [ref=e1025] [cursor=pointer]
+          - group [ref=e1027]:
+            - button "Действия с мероприятием" [ref=e1028] [cursor=pointer]:
+              - img [ref=e1029]
+        - article "Past 34" [ref=e1030]:
+          - time [ref=e1032]: 4 ноября в 16:34 UTC+0
+          - heading "Past 34" [level=2] [ref=e1033]
+          - paragraph [ref=e1034]: QA
+          - paragraph [ref=e1035]: Вы организатор
+          - paragraph [ref=e1036]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1037]: 0 участников
+          - generic [ref=e1038]: Регистрация закрыта
+          - group [ref=e1039]:
+            - generic "Описание" [ref=e1040] [cursor=pointer]
+          - group [ref=e1042]:
+            - button "Действия с мероприятием" [ref=e1043] [cursor=pointer]:
+              - img [ref=e1044]
+        - article "Past 33" [ref=e1045]:
+          - time [ref=e1047]: 5 ноября в 16:34 UTC+0
+          - heading "Past 33" [level=2] [ref=e1048]
+          - paragraph [ref=e1049]: QA
+          - paragraph [ref=e1050]: Вы организатор
+          - paragraph [ref=e1051]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1052]: 0 участников
+          - generic [ref=e1053]: Регистрация закрыта
+          - group [ref=e1054]:
+            - generic "Описание" [ref=e1055] [cursor=pointer]
+          - group [ref=e1057]:
+            - button "Действия с мероприятием" [ref=e1058] [cursor=pointer]:
+              - img [ref=e1059]
+        - article "Past 32" [ref=e1060]:
+          - time [ref=e1062]: 6 ноября в 16:34 UTC+0
+          - heading "Past 32" [level=2] [ref=e1063]
+          - paragraph [ref=e1064]: QA
+          - paragraph [ref=e1065]: Вы организатор
+          - paragraph [ref=e1066]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1067]: 0 участников
+          - generic [ref=e1068]: Регистрация закрыта
+          - group [ref=e1069]:
+            - generic "Описание" [ref=e1070] [cursor=pointer]
+          - group [ref=e1072]:
+            - button "Действия с мероприятием" [ref=e1073] [cursor=pointer]:
+              - img [ref=e1074]
+        - article "Past 31" [ref=e1075]:
+          - time [ref=e1077]: 7 ноября в 16:34 UTC+0
+          - heading "Past 31" [level=2] [ref=e1078]
+          - paragraph [ref=e1079]: QA
+          - paragraph [ref=e1080]: Вы организатор
+          - paragraph [ref=e1081]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1082]: 0 участников
+          - generic [ref=e1083]: Регистрация закрыта
+          - group [ref=e1084]:
+            - generic "Описание" [ref=e1085] [cursor=pointer]
+          - group [ref=e1087]:
+            - button "Действия с мероприятием" [ref=e1088] [cursor=pointer]:
+              - img [ref=e1089]
+        - article "Past 30" [ref=e1090]:
+          - time [ref=e1092]: 8 ноября в 16:34 UTC+0
+          - heading "Past 30" [level=2] [ref=e1093]
+          - paragraph [ref=e1094]: QA
+          - paragraph [ref=e1095]: Вы организатор
+          - paragraph [ref=e1096]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1097]: 0 участников
+          - generic [ref=e1098]: Регистрация закрыта
+          - group [ref=e1099]:
+            - generic "Описание" [ref=e1100] [cursor=pointer]
+          - group [ref=e1102]:
+            - button "Действия с мероприятием" [ref=e1103] [cursor=pointer]:
+              - img [ref=e1104]
+        - article "Past 29" [ref=e1105]:
+          - time [ref=e1107]: 9 ноября в 16:34 UTC+0
+          - heading "Past 29" [level=2] [ref=e1108]
+          - paragraph [ref=e1109]: QA
+          - paragraph [ref=e1110]: Вы организатор
+          - paragraph [ref=e1111]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1112]: 0 участников
+          - generic [ref=e1113]: Регистрация закрыта
+          - group [ref=e1114]:
+            - generic "Описание" [ref=e1115] [cursor=pointer]
+          - group [ref=e1117]:
+            - button "Действия с мероприятием" [ref=e1118] [cursor=pointer]:
+              - img [ref=e1119]
+        - article "Past 28" [ref=e1120]:
+          - time [ref=e1122]: 10 ноября в 16:34 UTC+0
+          - heading "Past 28" [level=2] [ref=e1123]
+          - paragraph [ref=e1124]: QA
+          - paragraph [ref=e1125]: Вы организатор
+          - paragraph [ref=e1126]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1127]: 0 участников
+          - generic [ref=e1128]: Регистрация закрыта
+          - group [ref=e1129]:
+            - generic "Описание" [ref=e1130] [cursor=pointer]
+          - group [ref=e1132]:
+            - button "Действия с мероприятием" [ref=e1133] [cursor=pointer]:
+              - img [ref=e1134]
+        - article "Past 27" [ref=e1135]:
+          - time [ref=e1137]: 11 ноября в 16:34 UTC+0
+          - heading "Past 27" [level=2] [ref=e1138]
+          - paragraph [ref=e1139]: QA
+          - paragraph [ref=e1140]: Вы организатор
+          - paragraph [ref=e1141]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1142]: 0 участников
+          - generic [ref=e1143]: Регистрация закрыта
+          - group [ref=e1144]:
+            - generic "Описание" [ref=e1145] [cursor=pointer]
+          - group [ref=e1147]:
+            - button "Действия с мероприятием" [ref=e1148] [cursor=pointer]:
+              - img [ref=e1149]
+        - article "Past 26" [ref=e1150]:
+          - time [ref=e1152]: 12 ноября в 16:34 UTC+0
+          - heading "Past 26" [level=2] [ref=e1153]
+          - paragraph [ref=e1154]: QA
+          - paragraph [ref=e1155]: Вы организатор
+          - paragraph [ref=e1156]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1157]: 0 участников
+          - generic [ref=e1158]: Регистрация закрыта
+          - group [ref=e1159]:
+            - generic "Описание" [ref=e1160] [cursor=pointer]
+          - group [ref=e1162]:
+            - button "Действия с мероприятием" [ref=e1163] [cursor=pointer]:
+              - img [ref=e1164]
+        - article "Past 25" [ref=e1165]:
+          - time [ref=e1167]: 13 ноября в 16:34 UTC+0
+          - heading "Past 25" [level=2] [ref=e1168]
+          - paragraph [ref=e1169]: QA
+          - paragraph [ref=e1170]: Вы организатор
+          - paragraph [ref=e1171]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1172]: 0 участников
+          - generic [ref=e1173]: Регистрация закрыта
+          - group [ref=e1174]:
+            - generic "Описание" [ref=e1175] [cursor=pointer]
+          - group [ref=e1177]:
+            - button "Действия с мероприятием" [ref=e1178] [cursor=pointer]:
+              - img [ref=e1179]
+        - article "Past 24" [ref=e1180]:
+          - time [ref=e1182]: 14 ноября в 16:34 UTC+0
+          - heading "Past 24" [level=2] [ref=e1183]
+          - paragraph [ref=e1184]: QA
+          - paragraph [ref=e1185]: Вы организатор
+          - paragraph [ref=e1186]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1187]: 0 участников
+          - generic [ref=e1188]: Регистрация закрыта
+          - group [ref=e1189]:
+            - generic "Описание" [ref=e1190] [cursor=pointer]
+          - group [ref=e1192]:
+            - button "Действия с мероприятием" [ref=e1193] [cursor=pointer]:
+              - img [ref=e1194]
+        - article "Past 23" [ref=e1195]:
+          - time [ref=e1197]: 15 ноября в 16:34 UTC+0
+          - heading "Past 23" [level=2] [ref=e1198]
+          - paragraph [ref=e1199]: QA
+          - paragraph [ref=e1200]: Вы организатор
+          - paragraph [ref=e1201]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1202]: 0 участников
+          - generic [ref=e1203]: Регистрация закрыта
+          - group [ref=e1204]:
+            - generic "Описание" [ref=e1205] [cursor=pointer]
+          - group [ref=e1207]:
+            - button "Действия с мероприятием" [ref=e1208] [cursor=pointer]:
+              - img [ref=e1209]
+        - article "Past 22" [ref=e1210]:
+          - time [ref=e1212]: 16 ноября в 16:34 UTC+0
+          - heading "Past 22" [level=2] [ref=e1213]
+          - paragraph [ref=e1214]: QA
+          - paragraph [ref=e1215]: Вы организатор
+          - paragraph [ref=e1216]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1217]: 0 участников
+          - generic [ref=e1218]: Регистрация закрыта
+          - group [ref=e1219]:
+            - generic "Описание" [ref=e1220] [cursor=pointer]
+          - group [ref=e1222]:
+            - button "Действия с мероприятием" [ref=e1223] [cursor=pointer]:
+              - img [ref=e1224]
+        - article "Past 21" [ref=e1225]:
+          - time [ref=e1227]: 17 ноября в 16:34 UTC+0
+          - heading "Past 21" [level=2] [ref=e1228]
+          - paragraph [ref=e1229]: QA
+          - paragraph [ref=e1230]: Вы организатор
+          - paragraph [ref=e1231]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1232]: 0 участников
+          - generic [ref=e1233]: Регистрация закрыта
+          - group [ref=e1234]:
+            - generic "Описание" [ref=e1235] [cursor=pointer]
+          - group [ref=e1237]:
+            - button "Действия с мероприятием" [ref=e1238] [cursor=pointer]:
+              - img [ref=e1239]
+        - article "Past 20" [ref=e1240]:
+          - time [ref=e1242]: 18 ноября в 16:34 UTC+0
+          - heading "Past 20" [level=2] [ref=e1243]
+          - paragraph [ref=e1244]: QA
+          - paragraph [ref=e1245]: Вы организатор
+          - paragraph [ref=e1246]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1247]: 0 участников
+          - generic [ref=e1248]: Регистрация закрыта
+          - group [ref=e1249]:
+            - generic "Описание" [ref=e1250] [cursor=pointer]
+          - group [ref=e1252]:
+            - button "Действия с мероприятием" [ref=e1253] [cursor=pointer]:
+              - img [ref=e1254]
+        - article "Past 19" [ref=e1255]:
+          - time [ref=e1257]: 19 ноября в 16:34 UTC+0
+          - heading "Past 19" [level=2] [ref=e1258]
+          - paragraph [ref=e1259]: QA
+          - paragraph [ref=e1260]: Вы организатор
+          - paragraph [ref=e1261]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1262]: 0 участников
+          - generic [ref=e1263]: Регистрация закрыта
+          - group [ref=e1264]:
+            - generic "Описание" [ref=e1265] [cursor=pointer]
+          - group [ref=e1267]:
+            - button "Действия с мероприятием" [ref=e1268] [cursor=pointer]:
+              - img [ref=e1269]
+        - article "Past 18" [ref=e1270]:
+          - time [ref=e1272]: 20 ноября в 16:34 UTC+0
+          - heading "Past 18" [level=2] [ref=e1273]
+          - paragraph [ref=e1274]: QA
+          - paragraph [ref=e1275]: Вы организатор
+          - paragraph [ref=e1276]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1277]: 0 участников
+          - generic [ref=e1278]: Регистрация закрыта
+          - group [ref=e1279]:
+            - generic "Описание" [ref=e1280] [cursor=pointer]
+          - group [ref=e1282]:
+            - button "Действия с мероприятием" [ref=e1283] [cursor=pointer]:
+              - img [ref=e1284]
+        - article "Past 17" [ref=e1285]:
+          - time [ref=e1287]: 21 ноября в 16:34 UTC+0
+          - heading "Past 17" [level=2] [ref=e1288]
+          - paragraph [ref=e1289]: QA
+          - paragraph [ref=e1290]: Вы организатор
+          - paragraph [ref=e1291]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1292]: 0 участников
+          - generic [ref=e1293]: Регистрация закрыта
+          - group [ref=e1294]:
+            - generic "Описание" [ref=e1295] [cursor=pointer]
+          - group [ref=e1297]:
+            - button "Действия с мероприятием" [ref=e1298] [cursor=pointer]:
+              - img [ref=e1299]
+        - article "Past 16" [ref=e1300]:
+          - time [ref=e1302]: 22 ноября в 16:34 UTC+0
+          - heading "Past 16" [level=2] [ref=e1303]
+          - paragraph [ref=e1304]: QA
+          - paragraph [ref=e1305]: Вы организатор
+          - paragraph [ref=e1306]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1307]: 0 участников
+          - generic [ref=e1308]: Регистрация закрыта
+          - group [ref=e1309]:
+            - generic "Описание" [ref=e1310] [cursor=pointer]
+          - group [ref=e1312]:
+            - button "Действия с мероприятием" [ref=e1313] [cursor=pointer]:
+              - img [ref=e1314]
+        - article "Past 15" [ref=e1315]:
+          - time [ref=e1317]: 23 ноября в 16:34 UTC+0
+          - heading "Past 15" [level=2] [ref=e1318]
+          - paragraph [ref=e1319]: QA
+          - paragraph [ref=e1320]: Вы организатор
+          - paragraph [ref=e1321]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1322]: 0 участников
+          - generic [ref=e1323]: Регистрация закрыта
+          - group [ref=e1324]:
+            - generic "Описание" [ref=e1325] [cursor=pointer]
+          - group [ref=e1327]:
+            - button "Действия с мероприятием" [ref=e1328] [cursor=pointer]:
+              - img [ref=e1329]
+        - article "Past 14" [ref=e1330]:
+          - time [ref=e1332]: 24 ноября в 16:34 UTC+0
+          - heading "Past 14" [level=2] [ref=e1333]
+          - paragraph [ref=e1334]: QA
+          - paragraph [ref=e1335]: Вы организатор
+          - paragraph [ref=e1336]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1337]: 0 участников
+          - generic [ref=e1338]: Регистрация закрыта
+          - group [ref=e1339]:
+            - generic "Описание" [ref=e1340] [cursor=pointer]
+          - group [ref=e1342]:
+            - button "Действия с мероприятием" [ref=e1343] [cursor=pointer]:
+              - img [ref=e1344]
+        - article "Past 13" [ref=e1345]:
+          - time [ref=e1347]: 25 ноября в 16:34 UTC+0
+          - heading "Past 13" [level=2] [ref=e1348]
+          - paragraph [ref=e1349]: QA
+          - paragraph [ref=e1350]: Вы организатор
+          - paragraph [ref=e1351]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1352]: 0 участников
+          - generic [ref=e1353]: Регистрация закрыта
+          - group [ref=e1354]:
+            - generic "Описание" [ref=e1355] [cursor=pointer]
+          - group [ref=e1357]:
+            - button "Действия с мероприятием" [ref=e1358] [cursor=pointer]:
+              - img [ref=e1359]
+        - article "Past 12" [ref=e1360]:
+          - time [ref=e1362]: 26 ноября в 16:34 UTC+0
+          - heading "Past 12" [level=2] [ref=e1363]
+          - paragraph [ref=e1364]: QA
+          - paragraph [ref=e1365]: Вы организатор
+          - paragraph [ref=e1366]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1367]: 0 участников
+          - generic [ref=e1368]: Регистрация закрыта
+          - group [ref=e1369]:
+            - generic "Описание" [ref=e1370] [cursor=pointer]
+          - group [ref=e1372]:
+            - button "Действия с мероприятием" [ref=e1373] [cursor=pointer]:
+              - img [ref=e1374]
+        - article "Past 11" [ref=e1375]:
+          - time [ref=e1377]: 27 ноября в 16:34 UTC+0
+          - heading "Past 11" [level=2] [ref=e1378]
+          - paragraph [ref=e1379]: QA
+          - paragraph [ref=e1380]: Вы организатор
+          - paragraph [ref=e1381]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1382]: 0 участников
+          - generic [ref=e1383]: Регистрация закрыта
+          - group [ref=e1384]:
+            - generic "Описание" [ref=e1385] [cursor=pointer]
+          - group [ref=e1387]:
+            - button "Действия с мероприятием" [ref=e1388] [cursor=pointer]:
+              - img [ref=e1389]
+        - article "Past 10" [ref=e1390]:
+          - time [ref=e1392]: 28 ноября в 16:34 UTC+0
+          - heading "Past 10" [level=2] [ref=e1393]
+          - paragraph [ref=e1394]: QA
+          - paragraph [ref=e1395]: Вы организатор
+          - paragraph [ref=e1396]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1397]: 0 участников
+          - generic [ref=e1398]: Регистрация закрыта
+          - group [ref=e1399]:
+            - generic "Описание" [ref=e1400] [cursor=pointer]
+          - group [ref=e1402]:
+            - button "Действия с мероприятием" [ref=e1403] [cursor=pointer]:
+              - img [ref=e1404]
+        - article "Past 9" [ref=e1405]:
+          - time [ref=e1407]: 29 ноября в 16:34 UTC+0
+          - heading "Past 9" [level=2] [ref=e1408]
+          - paragraph [ref=e1409]: QA
+          - paragraph [ref=e1410]: Вы организатор
+          - paragraph [ref=e1411]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1412]: 0 участников
+          - generic [ref=e1413]: Регистрация закрыта
+          - group [ref=e1414]:
+            - generic "Описание" [ref=e1415] [cursor=pointer]
+          - group [ref=e1417]:
+            - button "Действия с мероприятием" [ref=e1418] [cursor=pointer]:
+              - img [ref=e1419]
+        - article "Past 8" [ref=e1420]:
+          - time [ref=e1422]: 30 ноября в 16:34 UTC+0
+          - heading "Past 8" [level=2] [ref=e1423]
+          - paragraph [ref=e1424]: QA
+          - paragraph [ref=e1425]: Вы организатор
+          - paragraph [ref=e1426]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1427]: 0 участников
+          - generic [ref=e1428]: Регистрация закрыта
+          - group [ref=e1429]:
+            - generic "Описание" [ref=e1430] [cursor=pointer]
+          - group [ref=e1432]:
+            - button "Действия с мероприятием" [ref=e1433] [cursor=pointer]:
+              - img [ref=e1434]
+        - article "Past 7" [ref=e1435]:
+          - time [ref=e1437]: 1 декабря в 16:34 UTC+0
+          - heading "Past 7" [level=2] [ref=e1438]
+          - paragraph [ref=e1439]: QA
+          - paragraph [ref=e1440]: Вы организатор
+          - paragraph [ref=e1441]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1442]: 0 участников
+          - generic [ref=e1443]: Регистрация закрыта
+          - group [ref=e1444]:
+            - generic "Описание" [ref=e1445] [cursor=pointer]
+          - group [ref=e1447]:
+            - button "Действия с мероприятием" [ref=e1448] [cursor=pointer]:
+              - img [ref=e1449]
+        - article "Past 6" [ref=e1450]:
+          - time [ref=e1452]: 2 декабря в 16:34 UTC+0
+          - heading "Past 6" [level=2] [ref=e1453]
+          - paragraph [ref=e1454]: QA
+          - paragraph [ref=e1455]: Вы организатор
+          - paragraph [ref=e1456]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1457]: 0 участников
+          - generic [ref=e1458]: Регистрация закрыта
+          - group [ref=e1459]:
+            - generic "Описание" [ref=e1460] [cursor=pointer]
+          - group [ref=e1462]:
+            - button "Действия с мероприятием" [ref=e1463] [cursor=pointer]:
+              - img [ref=e1464]
+        - article "Past 5" [ref=e1465]:
+          - time [ref=e1467]: 3 декабря в 16:34 UTC+0
+          - heading "Past 5" [level=2] [ref=e1468]
+          - paragraph [ref=e1469]: QA
+          - paragraph [ref=e1470]: Вы организатор
+          - paragraph [ref=e1471]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1472]: 0 участников
+          - generic [ref=e1473]: Регистрация закрыта
+          - group [ref=e1474]:
+            - generic "Описание" [ref=e1475] [cursor=pointer]
+          - group [ref=e1477]:
+            - button "Действия с мероприятием" [ref=e1478] [cursor=pointer]:
+              - img [ref=e1479]
+        - article "Past 4" [ref=e1480]:
+          - time [ref=e1482]: 4 декабря в 16:34 UTC+0
+          - heading "Past 4" [level=2] [ref=e1483]
+          - paragraph [ref=e1484]: QA
+          - paragraph [ref=e1485]: Вы организатор
+          - paragraph [ref=e1486]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1487]: 0 участников
+          - generic [ref=e1488]: Регистрация закрыта
+          - group [ref=e1489]:
+            - generic "Описание" [ref=e1490] [cursor=pointer]
+          - group [ref=e1492]:
+            - button "Действия с мероприятием" [ref=e1493] [cursor=pointer]:
+              - img [ref=e1494]
+        - article "Past 3" [ref=e1495]:
+          - time [ref=e1497]: 5 декабря в 16:34 UTC+0
+          - heading "Past 3" [level=2] [ref=e1498]
+          - paragraph [ref=e1499]: QA
+          - paragraph [ref=e1500]: Вы организатор
+          - paragraph [ref=e1501]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1502]: 0 участников
+          - generic [ref=e1503]: Регистрация закрыта
+          - group [ref=e1504]:
+            - generic "Описание" [ref=e1505] [cursor=pointer]
+          - group [ref=e1507]:
+            - button "Действия с мероприятием" [ref=e1508] [cursor=pointer]:
+              - img [ref=e1509]
+        - article "Past 2" [ref=e1510]:
+          - time [ref=e1512]: 6 декабря в 16:34 UTC+0
+          - heading "Past 2" [level=2] [ref=e1513]
+          - paragraph [ref=e1514]: QA
+          - paragraph [ref=e1515]: Вы организатор
+          - paragraph [ref=e1516]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1517]: 0 участников
+          - generic [ref=e1518]: Регистрация закрыта
+          - group [ref=e1519]:
+            - generic "Описание" [ref=e1520] [cursor=pointer]
+          - group [ref=e1522]:
+            - button "Действия с мероприятием" [ref=e1523] [cursor=pointer]:
+              - img [ref=e1524]
+        - article "Past 1" [ref=e1525]:
+          - time [ref=e1527]: 7 декабря в 16:34 UTC+0
+          - heading "Past 1" [level=2] [ref=e1528]
+          - paragraph [ref=e1529]: QA
+          - paragraph [ref=e1530]: Вы организатор
+          - paragraph [ref=e1531]: QA · Все аккаунты Dormly
+          - paragraph [ref=e1532]: 0 участников
+          - generic [ref=e1533]: Регистрация закрыта
+          - group [ref=e1534]:
+            - generic "Описание" [ref=e1535] [cursor=pointer]
+          - group [ref=e1537]:
+            - button "Действия с мероприятием" [ref=e1538] [cursor=pointer]:
+              - img [ref=e1539]
+  - contentinfo [ref=e1540]:
+    - link "Dormly" [ref=e1541] [cursor=pointer]:
+      - /url: /app
+    - paragraph [ref=e1542]: Уют — это когда вместе
+    - generic [ref=e1543]: Аккаунты, жильё и общие дела
+  - status
+```
+
+# Test source
+
+```ts
+  195 |       [base+'/tasks?scope=invalid','GET',undefined,422],
+  196 |       [base+'/expenses','POST',{title:'Bad',amountMinor:'-1',category:'QA',date:'2026-12-08',payerId:aa.id,participantIds:[bb.id]},422]
+  197 |     ] as const) {
+  198 |       const r=await f.api(a,path,method,payload);invalid.push({path,status:r.status});expect.soft(r.status,path).toBe(status);
+  199 |     }
+  200 |     expect((await f.api(b,base+'/members/'+bb.id+'/room','PATCH',{roomId:second.id})).status).toBe(403);
+  201 |     const task=await f.ok(a,base+'/tasks','POST',{title:'Private task 101',category:'general',roomId:first.id,assigneeIds:[bb.id]},201);
+  202 |     const sharedTask=await f.ok(a,base+'/tasks','POST',{title:'Shared task QA',category:'general'},201);
+  203 |     const otherTask=await f.ok(c,base+'/tasks','POST',{title:'Private task 102',category:'general',roomId:second.id},201);
+  204 |     expect((await f.api(a,'/tasks/'+otherTask.id)).status).toBe(404);
+  205 |     const tomorrow=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  206 |     const schedule={title:'Duty 101',category:'cleaning',cadence:'daily',interval:1,localTime:'10:00',startDate:tomorrow,endDate:tomorrow,roomId:first.id,assigneeIds:[bb.id]};
+  207 |     const series=await f.ok(a,base+'/task-series','POST',schedule,201);
+  208 |     await f.ok(a,base+'/task-series','POST',{...schedule,title:'Shared duty',roomId:null,assigneeIds:[]},201);
+  209 |     await generateDuties(f.db);
+  210 |     const list=await f.ok(a,base+'/shopping-lists','POST',{title:'Private list 101',roomId:first.id},201);
+  211 |     const item=await f.ok(a,'/shopping-lists/'+list.id+'/items','POST',{title:'Private product',quantity:'1',unit:'шт',assigneeId:bb.id},201);
+  212 |     await f.ok(a,base+'/shopping-lists','POST',{title:'Shared list'},201);
+  213 |     const charge={title:'Private expense 101',amountMinor:'1000',category:'QA',date:new Date().toISOString().slice(0,10),payerId:aa.id,participantIds:[aa.id,bb.id],roomId:first.id,operationId:randomUUID()};
+  214 |     const expense=await f.ok(a,base+'/expenses','POST',charge,201);
+  215 |     await f.ok(a,base+'/expenses','POST',{...charge,title:'Shared expense',roomId:null,participantIds:[aa.id,cc.id],operationId:randomUUID()},201);
+  216 |     const chats=await f.ok(a,'/chats');
+  217 |     const chat=chats.find((row:{kind:string})=>row.kind==='room');expect(chat).toBeTruthy();
+  218 |     await f.ok(a,'/chats/'+chat.id+'/messages','POST',{body:'Private message 101',clientMessageId:randomUUID()},201);
+  219 |     const privatePaths=['/tasks/'+task.id,'/tasks/'+task.id+'/history','/shopping-lists/'+list.id+'/items',
+  220 |       '/shopping-lists/'+list.id+'/history','/expenses/'+expense.id,'/expenses/'+expense.id+'/history','/chats/'+chat.id+'/messages','/chats/'+chat.id+'/search?query=Private'];
+  221 |     const access:unknown[]=[];
+  222 |     for(const path of privatePaths) {
+  223 |       const own=await f.api(b,path),other=await f.api(c,path);
+  224 |       access.push({path,own:own.status,other:other.status});expect.soft(own.status,path).toBe(200);expect.soft(other.status,path).toBe(404);
+  225 |     }
+  226 |     for(const [path,method,payload] of [
+  227 |       ['/tasks/'+task.id,'PATCH',{version:1,title:'Forbidden'}],
+  228 |       ['/task-series/'+series.id,'DELETE',{version:1}],
+  229 |       ['/shopping-items/'+item.id,'PATCH',{version:1,bought:true}],
+  230 |       ['/expenses/'+expense.id+'/void','POST',{version:1,reason:'Forbidden'}],
+  231 |       ['/chats/'+chat.id+'/messages','POST',{body:'Forbidden',clientMessageId:randomUUID()}]
+  232 |     ] as const) expect.soft((await f.api(c,path,method,payload)).status,path).toBe(404);
+  233 |     const nextDay=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
+  234 |     const calendar=await f.ok(c,base+'/calendar?from='+tomorrow+'&to='+nextDay+'&scope=all');
+  235 |     expect(calendar.tasks.some((row:{seriesId:string})=>row.seriesId===series.id)).toBe(false);
+  236 |     expect((await f.ok(c,base+'/task-series')).some((row:{id:string})=>row.id===series.id)).toBe(false);
+  237 |     expect((await f.ok(c,base+'/shopping-lists')).some((row:{id:string})=>row.id===list.id)).toBe(false);
+  238 |     expect((await f.ok(c,base+'/expenses')).some((row:{id:string})=>row.id===expense.id)).toBe(false);
+  239 |     for(const [path,hidden,visible] of [
+  240 |       ['/app/tasks','Private task 101','Shared task QA'],['/app/shopping','Private list 101','Shared list'],
+  241 |       ['/app/expenses','Private expense 101','Shared expense'],['/app/tasks/calendar','Duty 101','Shared duty']
+  242 |     ]) {
+  243 |       await c.goto(path);await expect(c.locator('#prototype-main')).toContainText(visible);
+  244 |       await expect(c.locator('#prototype-main')).not.toContainText(hidden);
+  245 |     }
+  246 |     await c.goto('/app/chats');await expect(c.getByRole('button',{name:'Чат комнаты 101',exact:true})).toHaveCount(0);
+  247 |     await expect(c.getByRole('button',{name:'Чат комнаты 102',exact:true})).toBeVisible();
+  248 |     const history=await f.ok(a,'/expenses/'+expense.id+'/history');
+  249 |     await move(bb.id,second.id);
+  250 |     for(const path of privatePaths) expect.soft((await f.api(b,path)).status,'After move '+path).toBe(404);
+  251 |     expect((await f.ok(a,'/tasks/'+task.id)).assigneeIds).not.toContain(bb.id);
+  252 |     expect((await f.ok(a,'/shopping-lists/'+list.id+'/items'))[0].assigneeId).toBeNull();
+  253 |     let obligations=await f.ok(b,'/me/financial-obligations');
+  254 |     expect(obligations.debts).toHaveLength(1);expect(obligations.debts[0].amountMinor).toBe('500');
+  255 |     expect(Object.hasOwn(obligations.debts[0],'title')).toBe(false);
+  256 |     await b.goto('/app/expenses');await expect(b.getByRole('heading',{name:'Личные расчёты после переезда'})).toBeVisible();
+  257 |     await b.screenshot({path:info.outputPath('debt-after-room-change.png'),fullPage:true});
+  258 |     await f.ok(b,base+'/leave','POST',undefined,204);
+  259 |     const apartment=await f.ok(b,'/blocks','POST',{universityId,label:'Apartment QA',kind:'apartment'},201);
+  260 |     expect(apartment.kind).toBe('apartment');
+  261 |     obligations=await f.ok(b,'/me/financial-obligations');expect(obligations.debts[0].amountMinor).toBe('500');
+  262 |     expect(await f.ok(a,'/expenses/'+expense.id+'/history')).toEqual(history);
+  263 |     const payment=await f.ok(b,'/expenses/'+expense.id+'/settlements','POST',{debtorId:bb.id,creditorId:aa.id,amountMinor:'500',operationId:randomUUID()},201);
+  264 |     await f.ok(a,'/settlements/'+payment.id+'/confirm','POST');
+  265 |     await f.ok(b,'/auth/logout','POST',undefined,204);await f.ok(b,'/auth/login','POST',{email:bb.email,password});
+  266 |     obligations=await f.ok(b,'/me/financial-obligations');expect(obligations.debts).toHaveLength(0);
+  267 |     expect(obligations.settlements.some((row:{id:string;status:string})=>row.id===payment.id&&row.status==='confirmed')).toBe(true);
+  268 |     await f.ok(c,base+'/leave','POST',undefined,204);
+  269 |     const room=await f.ok(c,'/blocks','POST',{universityId,label:'Standalone QA',kind:'room'},201);expect(room.kind).toBe('room');
+  270 |     expect((await f.api(c,'/blocks/'+room.id+'/rooms','POST',{label:'Nested'})).status).toBe(422);
+  271 |     await f.evidence(info,'room-isolation',{access,invalid,groupKinds:['block','apartment','room'],roomMoveClosedAccess:true,
+  272 |       debtPreservedAfterMoveAndHousingChange:true,historyPreserved:true,settlementPersistedAfterLogin:true,sharedTaskId:sharedTask.id});
+  273 |   } finally {await f.close();}
+  274 | });
+  275 | 
+  276 | test('FINAL-03 regression BUG-003: future event after 100 historical records',async({browser},info)=>{
+  277 |   const f=await fixture(browser);
+  278 |   try {
+  279 |     const owner=await f.account('historyqa');const page=owner.page;
+  280 |     await f.db.query(`INSERT INTO events(organizer_id,title,description,starts_at,timezone,venue,type,visibility)
+  281 |       SELECT $1,'Past '||n,'QA',now()-n*interval '1 day','UTC','QA','QA','platform' FROM generate_series(1,100) n`,[owner.id]);
+  282 |     const {rows:[future]}=await f.db.query(`INSERT INTO events(organizer_id,title,description,starts_at,timezone,venue,type,visibility)
+  283 |       VALUES($1,'Future after history QA','QA',now()+interval '1 day','UTC','QA','QA','platform') RETURNING id`,[owner.id]);
+  284 |     const events=await f.ok(page,'/events'),direct=await f.api(page,'/events/'+future.id);
+  285 |     await page.goto('/app');await expect(page.locator('[data-home-card=events] a')).toBeVisible();
+  286 |     const home=await page.locator('[data-home-card=events]').innerText();
+  287 |     await page.screenshot({path:info.outputPath('history-home.png')});
+  288 |     await page.goto('/app/events');await expect(page.getByRole('heading',{name:'Мероприятия',exact:true})).toBeVisible();
+  289 |     const visible=await page.getByRole('heading',{name:'Future after history QA',exact:true}).count()>0;
+  290 |     const more=await page.getByRole('button',{name:'Показать ещё 10',exact:true}).count()>0;
+  291 |     await page.screenshot({path:info.outputPath('history-list.png')});
+  292 |     await f.evidence(info,'history-regression',{past:100,future:1,returned:events.length,futureInApi:events.some((row:{id:string})=>row.id===future.id),
+  293 |       directStatus:direct.status,futureInHome:home.includes('Future after history QA'),futureInList:visible,loadMorePresent:more});
+  294 |     expect.soft(home.includes('Future after history QA'),'Upcoming event must remain discoverable on home').toBe(true);
+> 295 |     expect.soft(visible||more,'Event list must allow reaching accessible future events').toBe(true);
+      |                                                                                          ^ Error: Event list must allow reaching accessible future events
+  296 |   } finally {await f.close();}
+  297 | });
+  298 | 
+```

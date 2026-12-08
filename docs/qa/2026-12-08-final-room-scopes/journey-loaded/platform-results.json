@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-08",
+  "startedAt": "2026-12-08T20:05:36.452591+03:00",
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "sourceRef": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "runtime": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa",
+  "stages": [
+    {
+      "name": "04-docker-version",
+      "command": [
+        "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+        "version",
+        "--format",
+        "{{json .Server}}"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 0.21,
+      "log": "04-docker-version.log"
+    },
+    {
+      "name": "05-test-services",
+      "command": [
+        "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+        "compose",
+        "--project-name",
+        "dormly-qa-d4da4efccd",
+        "--env-file",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\qa-compose.env",
+        "-f",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\ops\\qa-compose.yml",
+        "--profile",
+        "test",
+        "up",
+        "-d",
+        "--wait",
+        "test-db"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 5.72,
+      "log": "05-test-services.log"
+    },
+    {
+      "name": "07-e2e",
+      "command": [
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node.exe",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "test:e2e",
+        "--",
+        "qa-focused.spec.ts",
+        "--config",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\qa.playwright.config.ts",
+        "--grep",
+        "FINAL-01"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 41.14,
+      "log": "07-e2e.log"
+    },
+    {
+      "name": "99-cleanup",
+      "command": [
+        "C:\\Users\\LECOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe",
+        "compose",
+        "--project-name",
+        "dormly-qa-d4da4efccd",
+        "--env-file",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\qa-compose.env",
+        "-f",
+        "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\.local-development\\room-scopes-qa\\checkout\\ops\\qa-compose.yml",
+        "--profile",
+        "test",
+        "down",
+        "--volumes",
+        "--remove-orphans"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "seconds": 1.55,
+      "log": "99-cleanup.log"
+    }
+  ],
+  "limits": [
+    "Only the focused browser scenario was requested; this is not a full regression run",
+    "Browser titles filtered for an explicitly focused follow-up"
+  ],
+  "nodeVersion": "v24.22.3",
+  "nodeDirectory": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\node",
+  "testHarnessPortOverride": {
+    "originalMailpit": 8025,
+    "mailpit": 28025,
+    "smtp": 21025,
+    "postgres": 15435,
+    "helperOriginalSha256": "ff211287ea53859f675ebae769e1a221f9cb3c70d20c6b77f5b7ed2d69c9518f",
+    "helperAdaptedSha256": "ff211287ea53859f675ebae769e1a221f9cb3c70d20c6b77f5b7ed2d69c9518f"
+  },
+  "composeProject": "dormly-qa-d4da4efccd",
+  "nativeMailpit": {
+    "version": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\mailpit.exe v1.27.10 compiled with go1.25.2 on windows/amd64\n\nUpdate available: v1.34.1\nRun `C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\mailpit.exe version -u` to update (requires read/write access to install directory).",
+    "binarySha256": "23f0f1aa312f01ff4aa43750564a2496e37c18d9e14d2f5664f1f877e0ddf197",
+    "reusedExecutable": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly-local-runtime\\mailpit.exe"
+  },
+  "additionalQaSpecSha256": "ec8fb6b8ead0e485fd2bbad13185c43eb26ea73fa481ce9c94db73cee563fa2f",
+  "browserTestTimeoutMs": 300000,
+  "existingBrowserOnly": false,
+  "focusedSpec": {
+    "path": "C:\\Users\\LECOO\\Desktop\\MAI\\kyrsach\\Dormly\\docs\\qa\\tools\\room-scopes-final.spec.ts",
+    "sha256": "75a5ed36c241bf89f7df06d137a4adaea54777af4aca32057d53d8363ace48f1"
+  },
+  "selectedBrowserGrep": "FINAL-01",
+  "nativeMailpitStopped": true,
+  "completedAt": "2026-12-08T20:06:32.672085+03:00"
+}

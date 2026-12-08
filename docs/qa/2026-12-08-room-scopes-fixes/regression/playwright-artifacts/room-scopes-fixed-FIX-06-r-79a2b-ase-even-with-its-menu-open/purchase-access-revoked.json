@@ -1,0 +1,89 @@
+{
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "menuWasOpen": true,
+  "privatePurchaseCleared": true,
+  "oldResourceStatus": 404,
+  "requests": [
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/auth/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/auth/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/6ea3c458-e235-4766-8f99-f9d120253f24/invitations",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/invitations/26c29909-9248-4bdc-b2fc-2ee3add8957a/accept",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/blocks/6ea3c458-e235-4766-8f99-f9d120253f24/rooms",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/6ea3c458-e235-4766-8f99-f9d120253f24/rooms",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/6ea3c458-e235-4766-8f99-f9d120253f24/members/dee81661-865b-4eb2-8f09-9eefa256ddbb/room",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/blocks/6ea3c458-e235-4766-8f99-f9d120253f24/members/aa77992c-9008-4cfa-b788-f69e739aa9a9/room",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/blocks/6ea3c458-e235-4766-8f99-f9d120253f24/shopping-lists",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/shopping-lists/2deaec92-4e10-40bf-ba79-b397e12d95b9/items",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/shopping-items/b22e8751-52fd-45f2-a82c-1cf7c8fb9b17",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/blocks/6ea3c458-e235-4766-8f99-f9d120253f24/members/aa77992c-9008-4cfa-b788-f69e739aa9a9/room",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/shopping-lists/2deaec92-4e10-40bf-ba79-b397e12d95b9/items",
+      "method": "GET",
+      "status": 404
+    }
+  ],
+  "mailErrors": []
+}

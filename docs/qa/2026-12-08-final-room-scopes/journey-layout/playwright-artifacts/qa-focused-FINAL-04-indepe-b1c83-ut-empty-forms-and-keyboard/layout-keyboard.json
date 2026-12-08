@@ -1,0 +1,134 @@
+{
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "layouts": [
+    {
+      "width": 390,
+      "path": "/app",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/block",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/tasks",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/tasks/calendar",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/shopping",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/expenses",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/chats",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/events",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 390,
+      "path": "/app/notifications",
+      "viewport": 390,
+      "document": 390
+    },
+    {
+      "width": 1440,
+      "path": "/app",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/block",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/tasks",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/tasks/calendar",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/shopping",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/expenses",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/chats",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/events",
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 1440,
+      "path": "/app/notifications",
+      "viewport": 1440,
+      "document": 1440
+    }
+  ],
+  "emptyRoomRejected": true,
+  "keyboardDialog": true,
+  "pageErrors": [],
+  "requests": [
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/auth/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks",
+      "method": "POST",
+      "status": 201
+    }
+  ],
+  "mailErrors": []
+}

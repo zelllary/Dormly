@@ -1,0 +1,23 @@
+
+> test
+> node --import tsx --test tests/*.test.ts
+
+✔ every second week stays anchored to the local calendar (28.5184ms)
+✔ nonexistent spring local time moves forward; autumn ambiguity chooses earlier offset (1.9081ms)
+✔ equal split keeps exact kopecks and deterministic remainders (3.236ms)
+✔ manual split rejects duplicates, missing parties and mismatched totals (1.3053ms)
+✔ formats are chosen per group and legacy tasks are group-wide (2.5472ms)
+✔ housing labels follow the format and fall back to block for older records (2.7498ms)
+✔ returning to the same room invalidates the previous chat access period (0.3163ms)
+✔ ruble patterns and conversion accept the same grouped and ungrouped formats (3.7605ms)
+✔ monetary operations preserve their optional, zero and maximum rules (0.7385ms)
+✔ residence input normalizes spacing and accepts a house number without operator data (10.2319ms)
+✔ manual floors are whole numbers between 1 and 99 (2.0546ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5148.9097

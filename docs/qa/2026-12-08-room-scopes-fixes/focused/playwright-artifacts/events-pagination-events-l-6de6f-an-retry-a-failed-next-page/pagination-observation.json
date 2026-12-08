@@ -1,0 +1,20 @@
+{
+  "sizes": [
+    10,
+    10,
+    6
+  ],
+  "uniqueIds": 26,
+  "uiCounts": [
+    10,
+    20,
+    26
+  ],
+  "filterCount": 6,
+  "resetCount": 10,
+  "failedPageRetained": true,
+  "backgroundDuringLoad": true,
+  "keyboardFocus": true,
+  "mobileOverflow": false,
+  "errors": []
+}

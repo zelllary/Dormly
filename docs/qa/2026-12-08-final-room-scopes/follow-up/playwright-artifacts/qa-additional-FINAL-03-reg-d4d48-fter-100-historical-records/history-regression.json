@@ -1,0 +1,34 @@
+{
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "past": 100,
+  "future": 1,
+  "returned": 100,
+  "futureInApi": false,
+  "directStatus": 200,
+  "futureInHome": false,
+  "futureInList": false,
+  "loadMorePresent": false,
+  "requests": [
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/auth/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/events",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/events/c48b7cb3-2517-490f-bf00-68555f1ac1b9",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "mailErrors": []
+}

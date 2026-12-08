@@ -1,0 +1,514 @@
+{
+  "sourceCommit": "1336b5c6d228c7ebb8d97c24fe5e4b48ab13190e",
+  "access": [
+    {
+      "path": "/tasks/a495cd15-3e3e-4607-bc91-58ae688cfc4f",
+      "own": 200,
+      "other": 404
+    },
+    {
+      "path": "/tasks/a495cd15-3e3e-4607-bc91-58ae688cfc4f/history",
+      "own": 200,
+      "other": 404
+    },
+    {
+      "path": "/shopping-lists/e1b143b3-e360-4e7e-9007-b018abd1bcc2/items",
+      "own": 200,
+      "other": 404
+    },
+    {
+      "path": "/shopping-lists/e1b143b3-e360-4e7e-9007-b018abd1bcc2/history",
+      "own": 200,
+      "other": 404
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da",
+      "own": 200,
+      "other": 404
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da/history",
+      "own": 200,
+      "other": 404
+    },
+    {
+      "path": "/chats/5bf5b06b-3a01-4c5c-beee-bd72ff30b91a/messages",
+      "own": 200,
+      "other": 404
+    },
+    {
+      "path": "/chats/5bf5b06b-3a01-4c5c-beee-bd72ff30b91a/search?query=Private",
+      "own": 200,
+      "other": 404
+    }
+  ],
+  "invalid": [
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/rooms",
+      "status": 422
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/rooms",
+      "status": 409
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/tasks",
+      "status": 422
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/tasks",
+      "status": 422
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/tasks?scope=invalid",
+      "status": 422
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/expenses",
+      "status": 422
+    }
+  ],
+  "groupKinds": [
+    "block",
+    "apartment",
+    "room"
+  ],
+  "roomMoveClosedAccess": true,
+  "debtPreservedAfterMoveAndHousingChange": true,
+  "historyPreserved": true,
+  "settlementPersistedAfterLogin": true,
+  "sharedTaskId": "200a7195-afe0-4d4c-ab99-69c8ebe239bf",
+  "requests": [
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/auth/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/auth/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/auth/session",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/invitations",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/invitations/1f507a19-e2e8-4f4e-9d62-63550ae75e60/accept",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/invitations",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/invitations/7a63493a-0f79-4120-9b8f-8d2a0154fe4a/accept",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/rooms",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/rooms",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/members/9ef357a5-181f-4a0c-8d98-64dcdea8b517/room",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/members/730e8bae-d77b-466d-b4ed-34325181cb2d/room",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/members/a355081c-df4b-4de2-8ad4-55afd2dfeca7/room",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/rooms",
+      "method": "POST",
+      "status": 422
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/rooms",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/tasks",
+      "method": "POST",
+      "status": 422
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/tasks",
+      "method": "POST",
+      "status": 422
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/tasks?scope=invalid",
+      "method": "GET",
+      "status": 422
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/expenses",
+      "method": "POST",
+      "status": 422
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/members/730e8bae-d77b-466d-b4ed-34325181cb2d/room",
+      "method": "PATCH",
+      "status": 403
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/tasks",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/tasks",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/tasks",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/tasks/d6092bf2-74b2-4da4-9c62-d463ce480d11",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/task-series",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/task-series",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/shopping-lists",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/shopping-lists/e1b143b3-e360-4e7e-9007-b018abd1bcc2/items",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/shopping-lists",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/expenses",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/expenses",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/chats",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/chats/5bf5b06b-3a01-4c5c-beee-bd72ff30b91a/messages",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/tasks/a495cd15-3e3e-4607-bc91-58ae688cfc4f",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/tasks/a495cd15-3e3e-4607-bc91-58ae688cfc4f",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/tasks/a495cd15-3e3e-4607-bc91-58ae688cfc4f/history",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/tasks/a495cd15-3e3e-4607-bc91-58ae688cfc4f/history",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/shopping-lists/e1b143b3-e360-4e7e-9007-b018abd1bcc2/items",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/shopping-lists/e1b143b3-e360-4e7e-9007-b018abd1bcc2/items",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/shopping-lists/e1b143b3-e360-4e7e-9007-b018abd1bcc2/history",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/shopping-lists/e1b143b3-e360-4e7e-9007-b018abd1bcc2/history",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da/history",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da/history",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/chats/5bf5b06b-3a01-4c5c-beee-bd72ff30b91a/messages",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/chats/5bf5b06b-3a01-4c5c-beee-bd72ff30b91a/messages",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/chats/5bf5b06b-3a01-4c5c-beee-bd72ff30b91a/search?query=Private",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/chats/5bf5b06b-3a01-4c5c-beee-bd72ff30b91a/search?query=Private",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/tasks/a495cd15-3e3e-4607-bc91-58ae688cfc4f",
+      "method": "PATCH",
+      "status": 404
+    },
+    {
+      "path": "/task-series/e51d8e77-733c-4483-b868-d0b0fe0d3981",
+      "method": "DELETE",
+      "status": 404
+    },
+    {
+      "path": "/shopping-items/5b04db6a-e527-4cf8-967e-674cb83e10e4",
+      "method": "PATCH",
+      "status": 404
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da/void",
+      "method": "POST",
+      "status": 404
+    },
+    {
+      "path": "/chats/5bf5b06b-3a01-4c5c-beee-bd72ff30b91a/messages",
+      "method": "POST",
+      "status": 404
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/calendar?from=2026-12-09&to=2026-12-11&scope=all",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/task-series",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/shopping-lists",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/expenses",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da/history",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/members/730e8bae-d77b-466d-b4ed-34325181cb2d/room",
+      "method": "PATCH",
+      "status": 200
+    },
+    {
+      "path": "/tasks/a495cd15-3e3e-4607-bc91-58ae688cfc4f",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/tasks/a495cd15-3e3e-4607-bc91-58ae688cfc4f/history",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/shopping-lists/e1b143b3-e360-4e7e-9007-b018abd1bcc2/items",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/shopping-lists/e1b143b3-e360-4e7e-9007-b018abd1bcc2/history",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da/history",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/chats/5bf5b06b-3a01-4c5c-beee-bd72ff30b91a/messages",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/chats/5bf5b06b-3a01-4c5c-beee-bd72ff30b91a/search?query=Private",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/tasks/a495cd15-3e3e-4607-bc91-58ae688cfc4f",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/shopping-lists/e1b143b3-e360-4e7e-9007-b018abd1bcc2/items",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/me/financial-obligations",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/leave",
+      "method": "POST",
+      "status": 204
+    },
+    {
+      "path": "/blocks",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/me/financial-obligations",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da/history",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/expenses/153bd250-bb55-4001-a2eb-18bdc4b5c2da/settlements",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/settlements/6c55a32d-c4ac-423d-b0a7-9c05ddab19b1/confirm",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/auth/logout",
+      "method": "POST",
+      "status": 204
+    },
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "path": "/me/financial-obligations",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/blocks/0196aee3-b810-4334-9418-804ca13eb8a6/leave",
+      "method": "POST",
+      "status": 204
+    },
+    {
+      "path": "/blocks",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "path": "/blocks/620d4cb2-fbcc-4dfb-a0e2-f2ea8a761224/rooms",
+      "method": "POST",
+      "status": 422
+    }
+  ],
+  "mailErrors": []
+}

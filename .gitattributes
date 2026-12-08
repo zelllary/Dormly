@@ -1,0 +1,4 @@
+# Preserve exact bytes of recorded QA evidence and checksummed patches.
+/docs/qa/2026-12-08-final-room-scopes/** -text
+/docs/qa/2026-12-08-room-scopes-fixes/** -text
+/changes/room-scopes-fixes.patch -text

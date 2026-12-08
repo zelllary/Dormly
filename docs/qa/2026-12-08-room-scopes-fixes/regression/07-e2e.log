@@ -1,0 +1,46 @@
+
+> test:e2e
+> playwright test --config C:\Users\LECOO\Desktop\MAI\kyrsach\Dormly\.local-development\room-scopes-fixes-final\checkout\qa.playwright.config.ts
+
+[1A[2K[2m[WebServer] [22mconfig/.env not found. Continuing without it.
+
+[1A[2K[2m[WebServer] [22m(node:10872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1A[2K[2m[WebServer] [22m(node:10872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[2m[WebServer] [22m(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 15 tests using 1 worker
+
+[1A[2K(node:14472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K(node:14472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1A[2K[1/15] tests\block-switch.spec.ts:5:1 › visible relocation flow supports cancellation, successor, approved joining and an empty block
+[1A[2K[2/15] tests\calendar.spec.ts:5:1 › demo calendar highlights the local current date across the year boundary
+[1A[2K[3/15] tests\events-pagination.spec.ts:32:1 › events load in tens, preserve filters and can retry a failed next page
+[1A[2K[4/15] tests\events-pagination.spec.ts:105:1 › a future event remains accessible after 100 past events and cancelled events stay off the home card
+[1A[2K[5/15] tests\group-rooms.spec.ts:5:1 › apartment roommates see their own tasks and a standalone room works without nested rooms
+[1A[2K[6/15] tests\platform.spec.ts:5:1 › A and B share server tasks, C has no access, standalone demo still loads
+[1A[2K[7/15] tests\qa-extra.spec.ts:19:1 › LIVE-RUB-01: shopping accepts grouped rubles according to UX criterion 07
+[1A[2K[8/15] tests\residences.spec.ts:5:1 › add a residence, reuse a duplicate, create a block and edit or omit its location
+[1A[2K[9/15] tests\room-scopes-fixed.spec.ts:94:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+[1A[2Ktests\room-scopes-fixed.spec.ts:94:1 › FINAL-01 full UI journey, validation, responsive pages and repeat login
+FINAL-01: two users registered and verified through UI
+
+[1A[2KFINAL-01: housing created and invitation accepted
+
+[1A[2KFINAL-01: task and purchase saved, purchase transferred to expense
+
+[1A[2K[10/15] tests\room-scopes-fixed.spec.ts:197:1 › FINAL-02 two rooms, API isolation, relocation, debt and financial history
+[1A[2K[11/15] tests\room-scopes-fixed.spec.ts:299:1 › FINAL-03 regression BUG-003: future event after 100 historical records
+[1A[2K[12/15] tests\room-scopes-fixed.spec.ts:331:1 › FINAL-04 independent desktop and mobile layout, empty forms and keyboard
+[1A[2K[13/15] tests\room-scopes-fixed.spec.ts:364:1 › FINAL-05 an open purchase menu survives an in-flight background refresh
+[1A[2K[14/15] tests\room-scopes-fixed.spec.ts:407:1 › FIX-06 room access revocation clears a private purchase even with its menu open
+[1A[2K[15/15] tests\social.spec.ts:17:1 › three browsers collaborate across shopping, expenses, chats, events and notifications
+[1A[2K  15 passed (6.6m)
