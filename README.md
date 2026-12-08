@@ -52,7 +52,7 @@ npm run test:integration
 npm run test:e2e
 ```
 
-Playwright можно запустить с уже установленным Chrome командой `DORMLY_BROWSER=chrome npm run test:e2e`. Интеграция и Playwright мигрируют свои временные схемы на отдельной БД `TEST_DATABASE_URL`. Тесты используют API на портах 3210–3217 и локальный Mailpit, без настоящей почты. Если заняты 1025 или 8025, задайте свободные `SMTP_PORT` и `MAILPIT_HTTP_PORT` в `config/.env` и снова запустите сервис `mail`. Рабочие предположения, источники справочника и инструкция QA находятся в [docs/local-platform.md](docs/local-platform.md).
+Playwright можно запустить с уже установленным Chrome командой `DORMLY_BROWSER=chrome npm run test:e2e`. Интеграция и Playwright мигрируют свои временные схемы на отдельной БД `TEST_DATABASE_URL`. Тесты используют API на портах 3210–3218 и локальный Mailpit, без настоящей почты. Если заняты 1025 или 8025, задайте свободные `SMTP_PORT` и `MAILPIT_HTTP_PORT` в `config/.env` и снова запустите сервис `mail`. Рабочие предположения, источники справочника и инструкция QA находятся в [docs/local-platform.md](docs/local-platform.md).
 
 ## Демо без сервера приложения
 
