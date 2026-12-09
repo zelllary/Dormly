@@ -75,13 +75,16 @@ export async function buildApp(config:Config,{logs=true,sockets=true}={}) {
   },{prefix:'/api/v1'});
   await app.register(staticFiles,{root:fileURLToPath(new URL('assets/',root)),prefix:'/assets/',decorateReply:false,index:false});
   await app.register(staticFiles,{root:fileURLToPath(new URL('client/',root)),prefix:'/client/',decorateReply:false,index:false});
-  for (const name of ['styles.css','prototype.css','prototype.js','app.js']) {
+  for (const name of ['styles.css','prototype.css','prototype.js']) {
     app.get('/'+name,async(_req,reply)=>reply.type(name.endsWith('.css')?'text/css':'text/javascript').send(await read(name)));
   }
-  for (const screen of demo) app.get('/'+screen+'.html',async(_req,reply)=>reply.type('text/html').send(await read(screen+'.html')));
+  if (!config.production) {
+    app.get('/app.js',async(_req,reply)=>reply.type('text/javascript').send(await read('app.js')));
+    for (const screen of demo) app.get('/'+screen+'.html',async(_req,reply)=>reply.type('text/html').send(await read(screen+'.html')));
+  }
   app.get('/vendor/temporal.js',async(_req,reply)=>reply.type('text/javascript').send(
     await read('node_modules/@js-temporal/polyfill/dist/index.umd.js')));
-  app.get('/',async(_req,reply)=>reply.type('text/html').send((await read('index.html')).replace('</nav>',' <a href="/login">Войти в Dormly</a></nav>')));
+  app.get('/',async(_req,reply)=>reply.type('text/html').send(await read('landing.html')));
   for (const [path,screen] of Object.entries(screens)) {
     app.get(path,async(req,reply)=>{
       if (path.startsWith('/app')) {
@@ -89,7 +92,14 @@ export async function buildApp(config:Config,{logs=true,sockets=true}={}) {
         if (!actor) return reply.redirect('/login');
         if (!actor.email_verified_at) return reply.redirect('/verify-email');
       }
-      const html=(await read(screen+'.html')).replace('<head>','<head><base href="/">').replace('<body ','<body data-live="true" ');
+      const html=(await read(screen+'.html'))
+        .replace('<head>','<head><base href="/">')
+        .replace('<body ','<body data-live="true" ')
+        .replace(' — интерактивный прототип Dormly</title>','</title>')
+        .replace(/<meta name="description" content="[^"]*">/,
+          '<meta name="description" content="Dormly — платформа для совместной жизни в общежитии">')
+        .replace(/<noscript>[\s\S]*?<\/noscript>/,
+          '<noscript><main class="page-width"><p>Для работы Dormly включите JavaScript.</p><a href="/">На главную</a></main></noscript>');
       const page=(path.startsWith('/app/tasks')||path==='/app/events')
         ? html.replace('</head>','<script src="/vendor/temporal.js" defer></script></head>').replace(
           '<script src="prototype.js" defer></script>','').replace('</head>','<script src="/prototype.js" defer></script></head>')

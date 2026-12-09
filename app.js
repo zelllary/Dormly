@@ -1,15 +1,4 @@
 'use strict';
-if (location.pathname === '/') {
-  const page = document.querySelector('#public-page').content.cloneNode(true);
-  document.body.replaceChildren(page);
-  import('/client/api.js').then(({api}) => api('/auth/session')).then(actor => {
-    const destination = actor.emailVerified ? '/app' : '/verify-email';
-    document.querySelector('.header .brand').href = destination;
-    const primary = document.querySelector('.public-actions .primary');
-    primary.href = destination;
-    primary.textContent = actor.emailVerified ? 'Открыть кабинет' : 'Подтвердить почту';
-  }).catch(() => {});
-} else {
 document.body.replaceChildren(document.querySelector('#demo-page').content.cloneNode(true));
 const STORAGE_KEY = 'dormly.tasks.v1';
 const residents = ['Аня', 'Миша', 'Соня', 'Дима'];
@@ -264,4 +253,3 @@ function setupReveals() {
 }
 setupReveals();
 motionPreference.addEventListener('change', setupReveals);
-}
