@@ -1,0 +1,386 @@
+{
+  "sourceCommit": null,
+  "timezone": "Europe/Moscow",
+  "observations": [
+    {
+      "id": "P-TASK-01",
+      "title": "No responsible person rejected",
+      "expected": "Dialog remains open with an error",
+      "actual": {
+        "open": true,
+        "error": "Выбери хотя бы одного ответственного"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-TASK-02",
+      "title": "Trim, literal title, multiple assignees and deadline",
+      "expected": "Trimmed literal title and all selected fields persisted",
+      "actual": {
+        "title": "QA <b>задача</b>.",
+        "assignees": [
+          "Аня",
+          "Миша"
+        ],
+        "due": "2026-12-01",
+        "category": "kitchen",
+        "html": false
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-TASK-03",
+      "title": "Cancel task deletion",
+      "expected": "Task remains after cancel",
+      "actual": "QA <b>задача</b>.",
+      "status": "passed"
+    },
+    {
+      "id": "P-TASK-04",
+      "title": "Homepage toggle preserves added task fields",
+      "expected": "Status changes, added fields remain",
+      "actual": {
+        "id": "e6ac226c-f89c-4a10-95dc-8bd7a1db6333",
+        "title": "QA <b>задача</b>.",
+        "owner": "Аня",
+        "assignees": [
+          "Аня",
+          "Миша"
+        ],
+        "category": "kitchen",
+        "due": "2026-12-01",
+        "done": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-TASK-05-1",
+      "title": "Task title boundary 1",
+      "expected": "Title accepted at length 1",
+      "actual": {
+        "open": false,
+        "title": "x"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-TASK-05-80",
+      "title": "Task title boundary 80",
+      "expected": "Title accepted at length 80",
+      "actual": {
+        "open": false,
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-CAL-01",
+      "title": "Block calendar link opens calendar",
+      "expected": "Calendar displayed after the block link",
+      "actual": {
+        "hash": "#calendar",
+        "calendar": true,
+        "pressed": "true"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-CAL-02",
+      "title": "Highlighted calendar day matches today",
+      "expected": "Today uses browser date, not a fixed demo day; inspect month separately",
+      "actual": {
+        "browserDate": "2026-11-24",
+        "month": "ноябрь 2026",
+        "highlight": "24"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-SHOP-01",
+      "title": "Whitespace list title rejected",
+      "expected": "List is not created; field error appears",
+      "actual": {
+        "open": true,
+        "error": "Заполните это поле"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-SHOP-02",
+      "title": "Empty quantity rejected",
+      "expected": "Item is not created; quantity error appears",
+      "actual": {
+        "open": true,
+        "error": "Заполните это поле"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-SHOP-03",
+      "title": "Editing a bought item preserves its status",
+      "expected": "Edited quantity; bought remains true",
+      "actual": {
+        "id": "bb413b01-621b-4424-9efb-a86235e18092",
+        "name": "QA молоко",
+        "quantity": "3 литра",
+        "owner": "Аня",
+        "changedBy": "Аня Лисова",
+        "bought": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-SHOP-04",
+      "title": "Cancel item deletion",
+      "expected": "One item remains",
+      "actual": 1,
+      "status": "passed"
+    },
+    {
+      "id": "P-SHOP-05",
+      "title": "Shopping values survive navigation/reload",
+      "expected": "Saved list, item, quantity and state retained",
+      "actual": {
+        "id": "bb413b01-621b-4424-9efb-a86235e18092",
+        "name": "QA молоко",
+        "quantity": "3 литра",
+        "owner": "Аня",
+        "changedBy": "Аня Лисова",
+        "bought": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-EVENT-01-0",
+      "title": "Invalid capacity 0",
+      "expected": "Invalid capacity rejected",
+      "actual": {
+        "open": true,
+        "error": "Выбери от 1 до 100 мест"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-EVENT-01-101",
+      "title": "Invalid capacity 101",
+      "expected": "Invalid capacity rejected",
+      "actual": {
+        "open": true,
+        "error": "Выбери от 1 до 100 мест"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-EVENT-01-1.5",
+      "title": "Invalid capacity 1.5",
+      "expected": "Invalid capacity rejected",
+      "actual": {
+        "open": true,
+        "error": "Выбери от 1 до 100 мест"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-EVENT-02",
+      "title": "Creator occupies one seat",
+      "expected": "Creator joined; one of one occupied",
+      "actual": {
+        "id": "4c4df695-5f69-4e6c-85dc-a666bf1adc94",
+        "title": "QA одно место",
+        "description": "Проверка записи",
+        "date": "2026-12-01",
+        "time": "19:00",
+        "place": "Общая гостиная",
+        "category": "Настолки",
+        "capacity": 1,
+        "attendees": 1,
+        "joined": true,
+        "image": "together",
+        "color": "sage"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-EVENT-03",
+      "title": "Cancel then rejoin updates seat count",
+      "expected": "Cancellation leaves zero of one occupied",
+      "actual": {
+        "id": "4c4df695-5f69-4e6c-85dc-a666bf1adc94",
+        "title": "QA одно место",
+        "description": "Проверка записи",
+        "date": "2026-12-01",
+        "time": "19:00",
+        "place": "Общая гостиная",
+        "category": "Настолки",
+        "capacity": 1,
+        "attendees": 0,
+        "joined": false,
+        "image": "together",
+        "color": "sage"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-EVENT-04",
+      "title": "Rejoin fills the seat once",
+      "expected": "One of one occupied after rejoin",
+      "actual": {
+        "id": "4c4df695-5f69-4e6c-85dc-a666bf1adc94",
+        "title": "QA одно место",
+        "description": "Проверка записи",
+        "date": "2026-12-01",
+        "time": "19:00",
+        "place": "Общая гостиная",
+        "category": "Настолки",
+        "capacity": 1,
+        "attendees": 1,
+        "joined": true,
+        "image": "together",
+        "color": "sage"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-NOTIF-01",
+      "title": "Disabled task notifications are not added",
+      "expected": "Notification count unchanged after task creation",
+      "actual": 13,
+      "status": "passed"
+    },
+    {
+      "id": "P-NOTIF-02",
+      "title": "Read all survives navigation and unread filter is empty",
+      "expected": "No unread notifications",
+      "actual": 0,
+      "status": "passed"
+    },
+    {
+      "id": "P-KEY-01",
+      "title": "Enter opens task dialog with field focus",
+      "expected": "Dialog open, title field focused",
+      "actual": {
+        "open": true,
+        "field": "title"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-KEY-02",
+      "title": "Reverse Tab does not activate background controls",
+      "expected": "No background page controls focused; native browser chrome is allowed",
+      "actual": [
+        {
+          "inside": false,
+          "tag": "BODY",
+          "action": null
+        },
+        {
+          "inside": true,
+          "tag": "BUTTON",
+          "action": "close-dialog"
+        },
+        {
+          "inside": true,
+          "tag": "BUTTON",
+          "action": null
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "id": "P-KEY-03",
+      "title": "Forward Tab does not activate background controls",
+      "expected": "No background page controls focused; native browser chrome is allowed",
+      "actual": [
+        {
+          "inside": false,
+          "tag": "BODY",
+          "action": null
+        },
+        {
+          "inside": true,
+          "tag": "BUTTON",
+          "action": "close-dialog"
+        },
+        {
+          "inside": true,
+          "tag": "INPUT",
+          "action": null
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "id": "P-KEY-04",
+      "title": "Escape closes and returns focus",
+      "expected": "Dialog closed; add-task button focused",
+      "actual": {
+        "open": false,
+        "action": "new-task"
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-UI-360-tasks",
+      "title": "No horizontal overflow at 360: tasks",
+      "expected": "Document width does not exceed viewport",
+      "actual": {
+        "viewport": 360,
+        "document": 360
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-UI-360-shopping",
+      "title": "No horizontal overflow at 360: shopping",
+      "expected": "Document width does not exceed viewport",
+      "actual": {
+        "viewport": 360,
+        "document": 360
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-UI-360-events",
+      "title": "No horizontal overflow at 360: events",
+      "expected": "Document width does not exceed viewport",
+      "actual": {
+        "viewport": 360,
+        "document": 360
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-UI-360-notifications",
+      "title": "No horizontal overflow at 360: notifications",
+      "expected": "Document width does not exceed viewport",
+      "actual": {
+        "viewport": 360,
+        "document": 360
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-STORAGE-01",
+      "title": "Damaged task storage is preserved with warning",
+      "expected": "Unreadable raw value unchanged, visible warning",
+      "actual": {
+        "raw": "not-json",
+        "warning": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "P-STORAGE-02",
+      "title": "Write failure warns and leaves current-page task usable",
+      "expected": "Warning displayed, task usable in memory",
+      "actual": {
+        "warning": true,
+        "title": "QA только в памяти"
+      },
+      "status": "passed"
+    }
+  ],
+  "runtimeErrors": [],
+  "sourceVersion": "current workspace snapshot; see source-hashes.json"
+}

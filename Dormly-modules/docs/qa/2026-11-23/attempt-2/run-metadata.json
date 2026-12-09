@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-23",
+  "timezone": "Europe/Moscow",
+  "sourceCommit": "ab5163c798fb3f7259fc7ccfa7fde70e15121959",
+  "sourceRef": "origin/interface",
+  "browser": "Edg/158.0.4370.33",
+  "python": "3.14.5 (main, May 12 2026, 01:59:30)  [MINGW GCC UCRT 16.1.0 64 bit (AMD64)]",
+  "extraExitCode": 0,
+  "extraScriptSha256": "be6ef927df419bb2a9272fde65da121556466c3c03b8db973fb8d2350cbf52f4",
+  "temporaryCheckout": "C:\\Users\\LECOO\\AppData\\Local\\Temp\\dormly-qa-repeat-3jg8z0gx",
+  "baselineReused": true
+}
